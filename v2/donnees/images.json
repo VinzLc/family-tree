@@ -1,0 +1,20 @@
+{
+  "_lisezmoi": "Images dérivées propres à la V2. src = scan d'origine (jamais modifié), cadre = [gauche, haut, droite, bas] en pixels, masques = zones recouvertes (vie privée). Lancer : tools/venv/bin/python v2/outils/images.py",
+  "derives": [
+    {"sortie": "declarations-harnes-1760-art-78-82.jpg", "src": "sources/originaux-pdf/declarations-harnes-1760-2c1759-360-p2.pdf", "cadre": [430, 60, 1560, 2060]},
+    {"sortie": "declarations-harnes-1760-art-166-168.jpg", "src": "sources/originaux-pdf/declarations-harnes-1760-2c1759-360-p3.pdf", "cadre": [1560, 60, 2990, 1420]},
+    {"sortie": "declarations-harnes-1760-art-137-141.jpg", "src": "sources/originaux-pdf/declarations-harnes-1760-2c1759-360-p8.pdf", "cadre": [330, 120, 1560, 1240]},
+    {"sortie": "td-harnes-mariages-1792-1802-vue19.jpg", "src": "sources/originaux-pdf/td-harnes-1792-1802-vue19-naissances.pdf"},
+    {"sortie": "jmo-4e-cuirassiers-9-sept-1914.jpg", "src": "sources/jmo-4e-cuirassiers-9-10-sept-1914-shd-26n876.jpg"},
+    {"sortie": "recensement-1911-menage-leclercq.jpg", "src": "sources/Recensement1911Noyelles-sous-Lens.jpeg", "cadre": [2725, 2045, 4800, 2755]},
+    {"sortie": "recensement-1936-menage-leclercq.jpg", "src": "sources/recherche/recensement-1936-noyelles-menage-jules-eugenie-leclercq.png", "cadre": [0, 620, 1594, 858]},
+    {"sortie": "recensement-1946-menage-jastrzebski.jpg", "src": "sources/recherche/recensement-1946-noyelles-menage-jastrzebski.png", "cadre": [0, 143, 1102, 247]},
+    {"sortie": "recensement-1946-menage-leclercq.jpg", "src": "sources/recherche/recensement-1946-noyelles-menage-jules-eugenie-leclercq.png", "cadre": [0, 368, 1188, 480]},
+    {"sortie": "naissance-1838-clemence-aufreville.jpg", "src": "sources/naissance-1838-clemence-aufreville-douai-5mi020r053.jpg", "cadre": [20, 868, 1050, 1690]},
+    {"sortie": "arbre-manuscrit-andre.jpg", "src": "sources/arbremanuscritAndré.jpeg", "masques": [[110, 960, 560, 1290]]}
+  ],
+  "albums": [
+    "img/photo-femmes-galicie-full.jpg", "img/photo-couple-enfant-full.jpg", "img/photo-bapteme-full.jpg",
+    "img/photo-famille-1940-full.jpg", "img/photo-andre-janina-full.jpg"
+  ]
+}
