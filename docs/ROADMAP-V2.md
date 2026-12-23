@@ -41,7 +41,7 @@ chantiers abordables un par un.
       d'images aujourd'hui.
 - [ ] **CI GitHub Actions** : `python3 build.py --check` + build + comparaison
       du hash sur chaque push ; échec si la donnée est cassée ou si
-      `index.html` committé n'est pas à jour.
+      `v1.html` committé n'est pas à jour.
 - [ ] **Tests du générateur** : quelques tests unitaires ciblés (fr_date,
       imgsize, check.py, ordre déterministe de FATREE) — le golden hash
       couvre déjà le rendu global.

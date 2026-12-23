@@ -1,7 +1,7 @@
 # Architecture du générateur
 
-> Pipeline : `genealogie.json` → `python3 build.py` → `index.html` (autoporteur).
-> **Ne jamais éditer `index.html` à la main** — il est entièrement régénéré.
+> Pipeline : `genealogie.json` → `python3 build.py` → `v1.html` (autoporteur).
+> **Ne jamais éditer `v1.html` à la main** — il est entièrement régénéré.
 > `python3 build.py --check` valide la donnée sans régénérer (voir « Validateur »).
 
 ## Vue d'ensemble
@@ -10,7 +10,7 @@
 genealogie.json         la donnée (source de vérité unique — voir docs/SCHEMA.md)
 build.py                point d'entrée : python3 build.py [--check]
 builder/                le générateur (Python stdlib uniquement, zéro dépendance)
-  __init__.py           main() : charge le JSON, rend, écrit index.html
+  __init__.py           main() : charge le JSON, rend, écrit v1.html
   constants.py          libellés FR, CONF_CLASS, AIEUL_TERMS, catégories de sources
   util.py               esc(), fr_date(), short_place(), haversine_km()
   assets.py             lit assets/ et inline CSS/JS dans la page
@@ -38,7 +38,7 @@ absent de ce set = un collatéral). Les mixins ne font que du rendu ; ils
 n'écrivent jamais dans la donnée.
 
 **Déterminisme** : le build est reproductible octet par octet (même entrée ⇒
-même `index.html`, quel que soit `PYTHONHASHSEED`). Ne jamais itérer un `set`
+même `v1.html`, quel que soit `PYTHONHASHSEED`). Ne jamais itérer un `set`
 pour émettre du HTML/JSON — trier ou passer par une liste ordonnée. Ce
 déterminisme sert de test : après un refactoring, comparer les hash avant/après.
 
@@ -153,13 +153,13 @@ ERREUR/avert., code retour 1 si erreur. À lancer avant tout commit de donnée.
 
 ## QA de rendu
 
-Pas de serveur de dev : ouvrir `index.html`, ou rendu headless (voir le skill
+Pas de serveur de dev : ouvrir `v1.html`, ou rendu headless (voir le skill
 `qa-render`) :
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --screenshot=render.png --window-size=1320,3300 \
-  file://$PWD/index.html
+  file://$PWD/v1.html
 ```
 
 Chrome `--screenshot` capture depuis le HAUT et ignore le scroll — utiliser un

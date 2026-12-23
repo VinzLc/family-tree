@@ -2,7 +2,7 @@
 """Chargement des assets front (assets/) et assemblage des blocs <style>/<script>.
 
 Les fichiers CSS/JS vivent dans assets/ pour être éditables avec la coloration
-syntaxique ; ils sont inlinés au build pour que index.html reste autoporteur.
+syntaxique ; ils sont inlinés au build pour que v1.html reste autoporteur.
 Les deux scripts « à données » (lightbox, fiche personne) sont des gabarits :
 __FADOCS__ / __FAPEOPLE__ y sont remplacés par le JSON généré.
 """

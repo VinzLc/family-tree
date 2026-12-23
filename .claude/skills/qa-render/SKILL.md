@@ -2,7 +2,7 @@
 name: qa-render
 description: >
   Boucle de QA visuelle du site après un build : rendu headless Chrome de
-  index.html, points de contrôle par section (arbre, liens de filiation,
+  v1.html, points de contrôle par section (arbre, liens de filiation,
   galerie, carte Leaflet, panneaux, fiche personne), pièges connus
   (screenshot depuis le haut uniquement, overlays fixed à 0,0, tuiles réseau).
   À utiliser après toute modification de builder/, assets/ ou genealogie.json,
@@ -12,7 +12,7 @@ description: >
 
 # QA de rendu headless
 
-Pas de serveur de dev : le site est un `index.html` autoporteur. Chrome est
+Pas de serveur de dev : le site est un `v1.html` autoporteur. Chrome est
 installé ; Pillow vit dans `tools/venv` pour découper les grandes captures.
 
 ## Recette de base
@@ -21,9 +21,9 @@ installé ; Pillow vit dans `tools/venv` pour découper les grandes captures.
 python3 build.py --check && python3 build.py
 S=<scratchpad>   # les render*.png sont gitignorés mais préférer le scratchpad
 C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-"$C" --headless=new --screenshot=$S/top.png    --window-size=1320,2000 --hide-scrollbars file://$PWD/index.html
-"$C" --headless=new --screenshot=$S/full.png   --window-size=1320,6200 --hide-scrollbars --virtual-time-budget=9000 file://$PWD/index.html
-"$C" --headless=new --screenshot=$S/mobile.png --window-size=390,3000  --hide-scrollbars file://$PWD/index.html
+"$C" --headless=new --screenshot=$S/top.png    --window-size=1320,2000 --hide-scrollbars file://$PWD/v1.html
+"$C" --headless=new --screenshot=$S/full.png   --window-size=1320,6200 --hide-scrollbars --virtual-time-budget=9000 file://$PWD/v1.html
+"$C" --headless=new --screenshot=$S/mobile.png --window-size=390,3000  --hide-scrollbars file://$PWD/v1.html
 ```
 
 Puis Read les PNG. Une page complète ≈ 6200 px de haut (2026-07) — ajuster si
@@ -62,5 +62,5 @@ im.crop((0, 3400, 1320, 4650)).save('$S/map.png')"
    panneau sources (catégories repliées), footer scellé ❦.
 5. **Mobile (390px)** : pas de scroll horizontal de page (le scroll de l'arbre
    est interne), cartes lisibles, panneaux en une colonne.
-6. Console : `"$C" --headless=new --dump-dom file://$PWD/index.html >/dev/null`
+6. Console : `"$C" --headless=new --dump-dom file://$PWD/v1.html >/dev/null`
    en cas de doute JS (les erreurs sortent sur stderr).

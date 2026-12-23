@@ -22,7 +22,8 @@ recadrés approuvés (`img/jeanmarc.jpg`, `img/sylvie.jpg`) sont, eux, publiés.
 
 ```bash
 python3 build.py --check   # 0 erreur exigé (refuse notamment les PRIVE*)
-python3 build.py           # régénère index.html
+python3 build.py           # régénère v1.html
+python3 v2/build.py        # régénère v2/index.html (refuse les données de vivants)
 ```
 
 Si `--check` sort des erreurs : corriger la donnée d'abord, ne pas publier.
@@ -49,7 +50,7 @@ print("\n".join(sorted(refs)))
 EOF
 ```
 
-À versionner en plus : `index.html`, `genealogie.json`, `build.py`,
+À versionner en plus : `index.html` (page d'accueil, écrite à la main), `v1.html`, `v2/`, `genealogie.json`, `build.py`,
 `builder/`, `assets/`, `img/`, `docs/`, `.claude/`, `tools/crop.py`,
 `README.md`, `CLAUDE.md`, `.gitignore`.
 Ne JAMAIS `git add sources/` en bloc ni `git add -A` : ajouter les fichiers de

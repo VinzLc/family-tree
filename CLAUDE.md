@@ -6,18 +6,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A single-page, vintage-parchment-styled **French** genealogy site for the **Jastrzębski** (Galicia → Drohobycz → Noyelles-sous-Lens) and **Leclercq** (Harnes, ~1640 →) families. Reference person: Vincent Leclercq. Scope is the paternal lines only — the Molnar/Delporte maternal side was deliberately removed; Sylvie remains only as Jean-Marc's spouse leaf. Published (public repo `VinzLc/family-tree`) at https://vinzlc.github.io/family-tree/.
 
+Three pages: `index.html` is the hand-written landing page (choice between the two versions), `v1.html` is this generated site, `v2/index.html` is the V2 (own rules in `v2/CLAUDE.md`, maternal side included).
+
 ## Build & QA
 
 ```bash
 python3 build.py --check   # validate genealogie.json (referential integrity, files, privacy rules)
-python3 build.py           # regenerate index.html
+python3 build.py           # regenerate v1.html
 ```
 
-Python stdlib only — no dependencies, no linter. The build is **deterministic** (same input ⇒ byte-identical `index.html`, any PYTHONHASHSEED): never iterate a `set` when emitting HTML/JSON; compare before/after hashes to verify refactors. No dev server: open `index.html`, or render headless (see the `qa-render` skill). Chrome `--screenshot` captures **from the top and ignores scroll** — use a tall `--window-size` (~6200px for the full page); `position:fixed` overlays render at 0,0.
+Python stdlib only — no dependencies, no linter. The build is **deterministic** (same input ⇒ byte-identical `v1.html`, any PYTHONHASHSEED): never iterate a `set` when emitting HTML/JSON; compare before/after hashes to verify refactors. No dev server: open `v1.html`, or render headless (see the `qa-render` skill). Chrome `--screenshot` captures **from the top and ignores scroll** — use a tall `--window-size` (~6200px for the full page); `position:fixed` overlays render at 0,0.
 
 ## Architecture (details: docs/ARCHITECTURE.md)
 
-`genealogie.json` → `python3 build.py` → `index.html` (self-contained). **Never hand-edit `index.html`** — it is fully generated and overwritten.
+`genealogie.json` → `python3 build.py` → `v1.html` (self-contained). **Never hand-edit `v1.html`** — it is fully generated and overwritten. The landing page `index.html` is the opposite: edited by hand, never generated; its fan is a static drawing taken from the V2.
 
 - `builder/` — the generator package: `page.py` (class `Tree` = mixins + `render()`, holds `people`/`unions`/`sources` dicts and `partner_ids`), `cards.py` (person/sibling/cousin cards), `treeview.py` (BFS generations from `meta.rendering.rootUnionId`, branches `s0`/`s1`, FATREE links), `panels.py` (sources/graphie/historyCards/gallery/lightbox), `modal.py` (FAPEOPLE person modal), `geomap.py` (FAMAP Leaflet map), plus `constants.py`, `util.py`, `assets.py`, `imgsize.py`, `check.py`.
 - `assets/` — editable front files **inlined at build**: `head.html`, `styles.css`, `tree.js` (filiation elbows + generation labels + allies toggles), `map-init.js`, and two data templates: `lightbox.js` (`__FADOCS__`) / `person-modal.js` (`__FAPEOPLE__`). Leaflet loads with `defer` and `map-init.js` boots on DOMContentLoaded — keep it that way. Gallery/panel images get `loading="lazy"` + intrinsic `width`/`height` from `imgsize.py`.

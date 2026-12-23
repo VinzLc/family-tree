@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""builder — le générateur du site : genealogie.json -> index.html.
+"""builder — le générateur de la V1 : genealogie.json -> v1.html.
+
+(index.html est la page d'accueil, écrite à la main : le générateur n'y touche pas.)
 
 Découpage :
   constants.py  libellés français, classes de confiance, catégories de sources
@@ -19,7 +21,7 @@ from .page import Tree  # noqa: F401  (ré-export public)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(ROOT, "genealogie.json")
-OUT_PATH = os.path.join(ROOT, "index.html")
+OUT_PATH = os.path.join(ROOT, "v1.html")
 
 
 def main(argv=None):

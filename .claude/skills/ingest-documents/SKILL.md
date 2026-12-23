@@ -3,7 +3,7 @@ name: ingest-documents
 description: >
   Runbook pour intégrer de nouveaux documents généalogiques (scans d'actes,
   recensements, fiches matricules, articles) déposés dans sources/ vers
-  genealogie.json puis index.html. À utiliser dès que l'utilisateur dit qu'il a
+  genealogie.json puis v1.html. À utiliser dès que l'utilisateur dit qu'il a
   ajouté / partagé des documents « dans le dossier », qu'il y a « N nouveaux
   documents à traiter », ou demande d'« étoffer l'arbre » à partir de scans.
   Couvre : repérage des nouveaux fichiers, lecture OCR des manuscrits par
@@ -147,7 +147,7 @@ scroll** ; fenêtre haute + recadrage) :
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --screenshot=/tmp/full.png --window-size=1500,7200 \
-  --virtual-time-budget=6000 file://$PWD/index.html
+  --virtual-time-budget=6000 file://$PWD/v1.html
 tools/venv/bin/python tools/crop.py /tmp/full.png --box 0 4180 1500 5080   # zoomer la zone touchée
 ```
 
