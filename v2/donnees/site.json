@@ -1,0 +1,13 @@
+{
+  "racine": "p_vincent_leclercq",
+  "prenom": "Vincent",
+  "titre": "Jastrzębski et Leclercq",
+  "marque": ["Jastrzębski", "Leclercq"],
+  "description": "Huit familles, du marais de Harnes aux villages de Galicie et de Hongrie. Chaque lien de l'arbre dit sur quoi il repose.",
+  "accroche": "Huit familles, onze générations",
+  "familles": [["leclercq", "Leclercq"], ["lesire", "Lesire"], ["jastrzebski", "Jastrzębski"], ["bezyk", "Bezyk"], ["molnar", "Molnar"], ["zadluzny", "Zadłużny"], ["delporte", "Delporte"], ["delcroix", "Delcroix"]],
+  "branches": {"p_jules_leclercq": "leclercq", "p_eugenie_lesire": "lesire", "p_nikodem_jastrzebski": "jastrzebski", "p_ahafia_bezyk": "bezyk", "p_andre_leclercq": "leclercq", "p_janina_jastrzebski": "jastrzebski", "p_francois_molnar": "molnar", "p_francoise_zadluzny": "zadluzny", "p_paul_delporte": "delporte", "p_julie_delcroix": "delcroix", "p_pierre_molnar": "molnar", "p_nicole_delporte": "delporte"},
+  "zones": {"jastrzebski": "galicie", "bezyk": "galicie", "molnar": "hongrie", "zadluzny": "kalisz"},
+  "cadres": [["Artois", [[50.30, 2.68], [50.52, 3.12]]], ["Galicie", [[49.2, 21.5], [50.05, 23.8]]], ["Tout", [[47.4, 2.4], [51.8, 23.8]]]],
+  "vues": ["eventail", "actes", "frise", "lieux", "recit", "enquete"]
+}

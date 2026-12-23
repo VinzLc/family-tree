@@ -8,6 +8,10 @@ Complète le `CLAUDE.md` de la racine pour tout ce qui est sous `v2/`. Répondre
 
 Bibliothèque standard seulement, sortie déterministe : ne jamais itérer un `set` en émettant. Vérifier avec deux `PYTHONHASHSEED` différents.
 
+## Une autre personne de départ
+
+`donnees/site.json` décrit la page : personne de départ, titre, familles et couleurs, cadres de la carte, vues. `python3 v2/build.py --site NOM` construit `v2/NOM/index.html` depuis `v2/NOM/donnees/` (`site.json`, `complements.json`), sans données V1. Une famille peut emprunter la couleur d'une autre (troisième valeur). Après un changement du moteur, vérifier les deux pages.
+
 ## Règles de preuve
 
 - **On ne crée jamais un fait sans source.** Une hypothèse va dans `contradictions`, `journal` ou un bloc `doute` du récit, pas dans `peoplePatch`.

@@ -4,6 +4,7 @@
 
     python3 v2/build.py              # construit la page, le carnet et les demandes
     python3 v2/build.py --controle   # contrôle seulement, n'écrit rien
+    python3 v2/build.py --site NOM   # une autre personne de départ : v2/NOM/donnees/, sans données V1
 
 Bibliothèque standard uniquement. Sortie déterministe : on n'itère jamais un set.
 La V1 est lue, jamais modifiée.
@@ -17,14 +18,6 @@ RACINE = V2.parent
 sys.path.insert(0, str(RACINE))
 from builder.imgsize import image_size  # noqa: E402  (outil V1, lecture seule)
 
-DE_CUJUS = "p_vincent_leclercq"
-# Les huit arrière-grands-parents de Vincent ouvrent les huit branches colorées.
-BRANCHES = {"p_jules_leclercq": "leclercq", "p_eugenie_lesire": "lesire",
-            "p_nikodem_jastrzebski": "jastrzebski", "p_ahafia_bezyk": "bezyk",
-            "p_andre_leclercq": "leclercq", "p_janina_jastrzebski": "jastrzebski",
-            "p_francois_molnar": "molnar", "p_francoise_zadluzny": "zadluzny",
-            "p_paul_delporte": "delporte", "p_julie_delcroix": "delcroix",
-            "p_pierre_molnar": "molnar", "p_nicole_delporte": "delporte"}
 RANG = {"acte": 0, "base": 1, "indice": 2, "arbre": 3, "famille": 4, "vide": 5, "vivant": -1}
 TYPE_NIVEAU = {"parish-record": "acte", "civil-record": "acte", "military-record": "acte",
                "passport": "acte", "census": "acte", "land-record": "acte", "assembly-record": "acte",
@@ -114,11 +107,15 @@ def propre(t):
 
 
 class Arbre:
-    def __init__(self):
-        self.v1 = lire(RACINE / "genealogie.json")
-        self.comp = lire(V2 / "donnees/complements.json")
-        self.ctx = lire(V2 / "donnees/contexte.json")
-        self.images = lire(V2 / "donnees/images.json")
+    def __init__(self, autre=None):
+        self.autre = autre
+        d = (V2 / autre if autre else V2) / "donnees"
+        self.site = lire(d / "site.json")
+        self.racine = self.site["racine"]
+        self.v1 = {"sources": [], "people": [], "unions": [], "gallery": {"items": []}} if autre else lire(RACINE / "genealogie.json")
+        self.comp = lire(d / "complements.json")
+        self.ctx = {"faits": [], "frise": [], "recit": []} if autre else lire(d / "contexte.json")
+        self.images = {"albums": [], "derives": []} if autre else lire(d / "images.json")
         self.erreurs, self.alertes = [], []
         self._sources()
         self._personnes()
@@ -135,7 +132,7 @@ class Arbre:
                 s.update(self.comp["sourcesPatch"].get(s["id"], {}))
                 self.S[s["id"]] = s
         for s in self.comp["sources"]:
-            self.S[s["id"]] = dict(s, nouveau=True)
+            self.S[s["id"]] = dict(s, nouveau=not self.autre)
         for i, s in self.S.items():
             s["niveau"] = s.get("niveau") or ("base" if i.startswith("s_td_") else TYPE_NIVEAU.get(s["type"], "arbre"))
         self.exclus = exclus
@@ -146,7 +143,7 @@ class Arbre:
         for p in self.v1["people"] + self.comp["people"]:
             if p["id"] not in exclus:
                 self.P[p["id"]] = copy.deepcopy(p)
-        self.nouvelles = {p["id"] for p in self.comp["people"]}
+        self.nouvelles = {p["id"] for p in self.comp["people"] if not self.autre or p.get("nouveau")}
         for i, patch in self.comp["peoplePatch"].items():
             p = self.P[i]
             if "noms" in patch:
@@ -207,13 +204,13 @@ class Arbre:
         return pere, mere
 
     def _branches(self):
-        self.sosa, self.gen, file = {DE_CUJUS: 1}, {DE_CUJUS: 0}, [DE_CUJUS]
-        self.br = {DE_CUJUS: "racine"}
+        self.sosa, self.gen, file = {self.racine: 1}, {self.racine: 0}, [self.racine]
+        self.br = {self.racine: "racine"}
         for i in file:
             for k, a in enumerate(self.parents(i)):
                 if a and a not in self.sosa:
                     self.sosa[a], self.gen[a] = 2 * self.sosa[i] + k, self.gen[i] + 1
-                    self.br[a] = BRANCHES.get(a, self.br[i])
+                    self.br[a] = self.site["branches"].get(a, self.br[i])
                     file.append(a)
         for _ in range(4):
             for i in self.P:
@@ -226,8 +223,8 @@ class Arbre:
                         self.br[i] = self.br[q]
                         break
         for i in self.P:
-            self.br.setdefault(i, "leclercq")
-        self.ancetres = [i for i in sorted(self.sosa, key=self.sosa.get) if i != DE_CUJUS]
+            self.br.setdefault(i, self.site["familles"][0][0])
+        self.ancetres = [i for i in sorted(self.sosa, key=self.sosa.get) if i != self.racine]
 
     def _filiations(self):
         self.F = {}
@@ -251,7 +248,7 @@ class Arbre:
 
     # ----------------------------------------------------------- calculs
     def chaine(self, i):
-        """Maillons de Vincent jusqu'à i (enfant par enfant)."""
+        """Maillons de la personne de départ jusqu'à i (enfant par enfant)."""
         c, s = [], self.sosa.get(i)
         inv = {v: k for k, v in self.sosa.items()}
         while s and s > 1:
@@ -533,7 +530,8 @@ class Arbre:
             it = albums[f]
             photos.append(dict(self.image(f), ti=propre(it["caption"]), no=propre(it["note"])))
         lieux = {k: {x: l[x] for x in ("nom", "pays", "lat", "lon")} for k, l in self.comp["lieux"].items()}
-        return {"racine": DE_CUJUS, "P": {i: self.personne(i) for i in self.P},
+        site = {k: v for k, v in self.site.items() if k not in ("racine", "branches", "marque", "description")}
+        return {"racine": self.racine, "site": site, "P": {i: self.personne(i) for i in self.P},
                 "U": {i: {"p": u["partners"], "e": u["children"], "m": date_fr((self.mariage(i) or {}).get("date")),
                           "ma": annee((self.mariage(i) or {}).get("date"))} for i, u in self.U.items()},
                 "S": {i: self.source(s) for i, s in self.S.items()}, "L": lieux, "photos": photos,
@@ -543,7 +541,7 @@ class Arbre:
                 "prochaines": proch, "gens": gens, "complets": self.complets()}
 
     def complets(self):
-        """Ancêtres décédés reliés à Vincent par des actes, sans aucun maillon manquant."""
+        """Ancêtres décédés reliés à la personne de départ par des actes, sans aucun maillon manquant."""
         return sum(all(self.F[c]["niveau"] in ("acte", "vivant") for c in self.chaine(i))
                    for i in self.ancetres if not self.P[i].get("living"))
 
@@ -558,7 +556,14 @@ class Arbre:
         js = re.sub(r" ([:;?!»])", "\u00a0\\1", js).replace("« ", "«\u00a0")  # espaces insécables du français
         app = V2 / "app"
         t = (app / "gabarit.html").read_text("utf-8")
-        for cle, val in (("/*STYLE*/", (app / "style.css").read_text("utf-8")), ("/*SCRIPT*/", (app / "app.js").read_text("utf-8")), ("__DONNEES__", js)):
+        for v in re.findall(r'data-vue="(\w+)"', t):
+            if v not in self.site["vues"]:
+                t = re.sub(rf'    <a [^>]*data-vue="{v}">[^<]*</a>\n', "", t)
+        # Une famille peut emprunter la couleur d'une autre : [identifiant, nom, couleur].
+        teintes = "".join(f"\n.b-{f[0]}{{--c:var(--{f[2]});--cc:var(--{f[2]}-c)}}" for f in self.site["familles"] if len(f) > 2)
+        marque = " <span>et</span> ".join(self.site["marque"])
+        for cle, val in (("__TITRE__", self.site["titre"]), ("__DESCRIPTION__", self.site["description"]), ("__MARQUE__", marque),
+                         ("/*STYLE*/", (app / "style.css").read_text("utf-8") + teintes), ("/*SCRIPT*/", (app / "app.js").read_text("utf-8")), ("__DONNEES__", js)):
             assert t.count(cle) == 1, cle
             t = t.replace(cle, val)
         return t
@@ -594,11 +599,12 @@ class Arbre:
 
 
 def main():
-    a = Arbre()
+    autre = sys.argv[sys.argv.index("--site") + 1] if "--site" in sys.argv else None
+    a = Arbre(autre)
     a.controle()
     page = a.page()
-    carnet, demandes = a.carnet(), a.demandes()
-    a.fuites([("index.html", page), ("carnet.md", carnet), ("demandes.md", demandes)])
+    textes = [("index.html", page)] + ([] if autre else [("carnet.md", a.carnet()), ("demandes.md", a.demandes())])
+    a.fuites(textes)
     for e in a.erreurs:
         print("ERREUR ", e)
     if "--controle" in sys.argv:
@@ -612,9 +618,9 @@ def main():
     if a.erreurs:
         sys.exit(1)
     if "--controle" not in sys.argv:
-        (V2 / "index.html").write_text(page, encoding="utf-8")
-        (V2 / "recherche/carnet.md").write_text(carnet, encoding="utf-8")
-        (V2 / "recherche/demandes.md").write_text(demandes, encoding="utf-8")
+        (V2 / (autre or "") / "index.html").write_text(page, encoding="utf-8")
+        for nom, t in textes[1:]:
+            (V2 / "recherche" / nom).write_text(t, encoding="utf-8")
         print(f"index.html : {len(page.encode()) // 1024} Ko")
 
 

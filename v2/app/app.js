@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const D = JSON.parse(document.getElementById("donnees").textContent);
-const { P, U, S, L } = D, RACINE = D.racine;
+const { P, U, S, L } = D, RACINE = D.racine, SITE = D.site, PRENOM = SITE.prenom;
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -11,7 +11,6 @@ const NIVEAUX = {
   acte: "Lu sur un acte", base: "Relevé dans un index d'archives", indice: "Déduit de plusieurs indices", arbre: "Repris d'un arbre en ligne",
   famille: "Mémoire familiale", vide: "Inconnu", vivant: "Personne vivante"
 };
-const FAMILLES = { leclercq: "Leclercq", lesire: "Lesire", jastrzebski: "Jastrzębski", bezyk: "Bezyk", molnar: "Molnar", zadluzny: "Zadłużny", delporte: "Delporte", delcroix: "Delcroix" };
 const nom = p => [p.pr, p.no].filter(Boolean).join(" ");
 const de = t => (/^[AEIOUYÉÈÊH]/i.test(t) ? "d'" : "de ") + t;
 const dates = p => p.viv ? "" : p.na && p.de ? `${p.na} – ${p.de}` : p.na ? `né${p.sx === "F" ? "e" : ""} ${/^\d/.test(p.na) ? "en " : ""}${p.na}` : p.de ? `mort${p.sx === "F" ? "e" : ""} ${/^\d/.test(p.de) ? "en " : ""}${p.de}` : "dates inconnues";
@@ -33,7 +32,7 @@ const parents = id => {
   const u = U[P[id].pu]; if (!u) return [null, null];
   return [u.p.find(x => P[x].sx === "M") || null, u.p.find(x => P[x].sx !== "M") || null];
 };
-const chaine = id => { // de Vincent à id
+const chaine = id => { // de la personne de départ à id
   const r = [id]; let c = id;
   while (c !== RACINE) {
     const s = P[c].so; if (!s) return null;
@@ -51,9 +50,9 @@ const parente = p => {
     return c ? `Conjoint${p.sx === "F" ? "e" : ""} de ${nom(P[c])}` : "Parenté collatérale";
   }
   const f = p.sx === "F";
-  if (p.ge === 1) return f ? "Mère de Vincent" : "Père de Vincent";
-  if (p.ge === 2) return f ? "Grand-mère de Vincent" : "Grand-père de Vincent";
-  if (p.ge <= 5) return (p.ge === 3 ? "Arrière" : Array(p.ge - 2).fill("arrière").join("-").replace(/^a/, "A")) + (f ? "-grand-mère" : "-grand-père") + " de Vincent";
+  if (p.ge === 1) return `${f ? "Mère" : "Père"} ${de(PRENOM)}`;
+  if (p.ge === 2) return `${f ? "Grand-mère" : "Grand-père"} ${de(PRENOM)}`;
+  if (p.ge <= 5) return (p.ge === 3 ? "Arrière" : Array(p.ge - 2).fill("arrière").join("-").replace(/^a/, "A")) + (f ? "-grand-mère" : "-grand-père") + " " + de(PRENOM);
   return `Ancêtre à la ${p.ge}ᵉ génération`;
 };
 
@@ -141,7 +140,7 @@ function vueEventail(v) {
   const c = cellules.map(c => {
     if (!c.id) return `<g class="cell inconnue" style="--g:${c.g}"><path class="fond" d="${secteur(RAY[c.g - 1] + 2, RAY[c.g] - 2, c.a0, c.a1)}"/>${etiquette(c)}</g>`;
     const p = P[c.id];
-    if (!c.g) return `<g class="cell b-racine" style="--g:0" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, point de départ"><path class="fond" d="${secteur(0, R0, -92, 92)}"/><text text-anchor="middle" font-size="16" font-weight="600" y="-17">Vincent</text></g>`;
+    if (!c.g) return `<g class="cell b-racine" style="--g:0" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, point de départ"><path class="fond" d="${secteur(0, R0, -92, 92)}"/><text text-anchor="middle" font-size="16" font-weight="600" y="-17">${esc(PRENOM)}</text></g>`;
     const r0 = RAY[c.g - 1], r1 = RAY[c.g];
     return `<g class="cell b-${p.b}${prouve(c.id) ? "" : " np"}" style="--g:${c.g}" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, ${esc(dates(p) || "personne vivante")}"><path class="fond" d="${secteur(r0, r1, c.a0, c.a1)}"/><path class="bord" d="${secteur(r1 - 5, r1 - 1.2, c.a0, c.a1)}"/>${etiquette(c)}</g>`;
   }).join("");
@@ -152,11 +151,11 @@ function vueEventail(v) {
   const largeur = Rmax * 2 + 30, haut = Rmax + 18, bas = 44;
   v.innerHTML = `<div class="eventail">
     <div class="toile">
-      <svg viewBox="${-largeur / 2} ${-haut} ${largeur} ${haut + bas}" aria-label="Éventail des ancêtres de Vincent">
+      <svg viewBox="${-largeur / 2} ${-haut} ${largeur} ${haut + bas}" aria-label="Éventail des ancêtres ${de(PRENOM)}">
         <defs><pattern id="hachures" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F8F9F7"/><path d="M0 0V7" stroke="#D3D7D1" stroke-width="2.4"/></pattern></defs>
         <g class="plan">${c}${att}</g>
       </svg>
-      <div class="intro"><h1>Huit familles, onze générations</h1><p>${D.gens.reduce((s, g) => s + g.vivant + g.acte + g.autre, 0)} ancêtres retrouvés pour Vincent. Pour ${D.complets}, chaque lien jusqu'à lui est appuyé sur un acte. Les autres restent à vérifier.</p></div>
+      <div class="intro"><h1>${esc(SITE.accroche)}</h1><p>${D.gens.reduce((s, g) => s + g.vivant + g.acte + g.autre, 0)} ancêtres retrouvés pour ${esc(PRENOM)}. ${D.complets ? `Pour ${D.complets}, chaque lien jusqu'à lui est appuyé sur un acte. Les autres restent à vérifier.` : esc(SITE.resume)}</p></div>
       <div class="outils">
         <button class="bouton" type="button" id="b-preuves" aria-pressed="${EV.preuves}">Preuves</button>
         <div class="zoom"><button type="button" data-z=".77" aria-label="Dézoomer">−</button><button type="button" data-z="1.3" aria-label="Zoomer">+</button><button type="button" data-z="0">Tout voir</button></div>
@@ -216,7 +215,7 @@ function vueEventail(v) {
     if (mobile()) { const t = $(".intro p", v); introduction = introduction || t.textContent; t.textContent = EV.preuves ? "En couleur, le lien est lu sur un acte. Hachuré, il n'est pas encore prouvé. Le nombre compte les ancêtres qui dépendent d'un lien à prouver." : introduction; }
     $("#legende", v).innerHTML = EV.preuves
       ? `<span>lu sur un acte<i class="b-racine"></i></span><span>pas encore prouvé<svg width="16" height="11"><rect width="16" height="11" rx="3" fill="url(#hachures)" stroke="#C9CDC8"/></svg></span><span>ancêtres suspendus à ce lien<svg width="18" height="18"><circle cx="9" cy="9" r="9" fill="#1A1C1E"/><text x="9" y="13" text-anchor="middle" font-size="11" fill="#fff">30</text></svg></span>`
-      : Object.entries(FAMILLES).map(([k, n]) => `<span>${n}<i class="b-${k}"></i></span>`).join("");
+      : SITE.familles.map(([k, n]) => `<span>${n}<i class="b-${k}"></i></span>`).join("");
   };
   bp.onclick = () => { EV.preuves = !EV.preuves; majPreuves(); };
 
@@ -274,7 +273,7 @@ const evenement = e => {
 function fiche() {
   const f = $("#fiche"), p = P[ici.p]; document.body.classList.toggle("avec-fiche", !!p);
   if (!p) { f.hidden = true; f.innerHTML = ""; return; }
-  const zone = { jastrzebski: "galicie", bezyk: "galicie", molnar: "hongrie", zadluzny: "kalisz" }[p.b] || "artois"; // pays d'avant l'arrivée dans les mines
+  const zone = (SITE.zones || {})[p.b] || "artois"; // pays d'avant l'arrivée dans les mines
   const epoque = p.vie ? D.faits.filter(x => x.fin >= p.vie[0] && x.debut <= p.vie[1] && (x.zone === zone || (zone !== "artois" && p.ge <= 3 && x.debut > 1929))) : [];
   const cons = (p.u || []).map(u => ({ u: U[u], q: U[u].p.find(x => x !== p.id) }));
   const [pe, me] = parents(p.id), freres = p.pu ? U[p.pu].e.filter(x => x !== p.id) : [];
@@ -291,7 +290,7 @@ function fiche() {
       let h = "";
       if (ch) {
         const l = ch.slice(0, -1), faible = l.find(x => !["acte", "vivant"].includes(P[x].f.niveau));
-        h += l.length ? `<p class="encart">${faible ? `La chaîne casse à <b>${esc(nom(P[faible]))}</b>&nbsp;: aucun acte lu ne dit encore qui étaient ses parents.` : "Chaque lien jusqu'à Vincent est appuyé sur un document. Ceux des personnes vivantes ne sont pas publiés."}</p><h3>De Vincent à ${esc(p.pr || p.no)}</h3><ol class="maillons">${l.map(x => m(x, P[x].f)).join("")}</ol>` : "";
+        h += l.length ? `<p class="encart">${faible ? `La chaîne casse à <b>${esc(nom(P[faible]))}</b>&nbsp;: aucun acte lu ne dit encore qui étaient ses parents.` : "Chaque lien jusqu'à " + esc(PRENOM) + " est appuyé sur un document. Ceux des personnes vivantes ne sont pas publiés."}</p><h3>${esc(de(PRENOM).replace(/^d/, "D"))} à ${esc(p.pr || p.no)}</h3><ol class="maillons">${l.map(x => m(x, P[x].f)).join("")}</ol>` : "";
         if (p.f && p.id !== RACINE) h += `<h3>Et au-dessus</h3><ol class="maillons">${m(p.id, p.f)}</ol>`;
       } else if (p.f) h += `<ol class="maillons">${m(p.id, p.f)}</ol>`;
       const act = Object.keys(cites).filter(s => cites[s].includes(p.id) && S[s].n === "acte");
@@ -314,7 +313,7 @@ function vueActes(v) {
   const l = [...Object.values(S).map(s => ({ id: s.id, a: s.a || 9999, g: genre(s), s })), ...D.photos.map((f, i) => ({ id: "photo" + i, a: [1928, 1933, 1935, 1946, 1951][i] || 1940, g: "photo", f }))].sort((x, y) => x.a - y.a || (x.id < y.id ? -1 : 1));
   const cnt = k => k === "tous" ? l.length : l.filter(x => x.g === k).length;
   v.innerHTML = `<div class="page"><h1>Les documents</h1><p class="chapo">Tout ce qui parle de la famille, du plus ancien au plus récent. Ouvrez un acte pour le voir en grand et lire sa transcription.</p>
-    <div class="filtres">${Object.entries(GENRES).map(([k, n]) => `<button class="bouton" type="button" data-f="${k}" aria-pressed="${k === filtre}">${n} <span>${cnt(k)}</span></button>`).join("")}</div><div class="mur"></div></div>`;
+    <div class="filtres">${Object.entries(GENRES).filter(([k]) => cnt(k)).map(([k, n]) => `<button class="bouton" type="button" data-f="${k}" aria-pressed="${k === filtre}">${n} <span>${cnt(k)}</span></button>`).join("")}</div><div class="mur"></div></div>`;
   const mur = () => {
     // colonnes remplies par la plus courte : l'ordre du temps se lit de gauche à droite
     const m = $(".mur", v), nb = Math.max(2, Math.min(4, Math.floor(m.clientWidth / 230))), cols = Array.from({ length: nb }, () => ({ h: 0, t: "" }));
@@ -384,7 +383,7 @@ const parLieu = {};
 for (const p of Object.values(P)) for (const e of p.ev || []) if (e.g) (parLieu[e.g] = parLieu[e.g] || []).push({ p: p.id, e });
 let carte = null, jusque = 2026;
 function vueLieux(v) {
-  v.innerHTML = `<div class="lieux"><div id="carte"></div><div class="l-regle"><b></b><input type="range" min="1640" max="2026" value="${jusque}" aria-label="Montrer les faits jusqu'à cette année"><div class="puces"><button class="bouton" type="button" data-c="artois">Artois</button><button class="bouton" type="button" data-c="galicie">Galicie</button><button class="bouton" type="button" data-c="tout">Tout</button></div></div><div class="l-liste"></div></div>`;
+  v.innerHTML = `<div class="lieux"><div id="carte"></div><div class="l-regle"><b></b><input type="range" min="1640" max="2026" value="${jusque}" aria-label="Montrer les faits jusqu'à cette année"><div class="puces">${SITE.cadres.map((c, i) => `<button class="bouton" type="button" data-c="${i}">${esc(c[0])}</button>`).join("")}</div></div><div class="l-liste"></div></div>`;
   const inp = $("input", v), liste = $(".l-liste", v), marq = {};
   const faits = k => (parLieu[k] || []).filter(x => (x.e.a || 0) <= jusque && (x.e.a || jusque === 2026));
   if (!window.L && document.readyState !== "complete") addEventListener("load", () => { if (montee === "lieux") vueLieux(v); }, { once: true });
@@ -396,8 +395,7 @@ function vueLieux(v) {
       marq[k] = window.L.marker([l.lat, l.lon], { title: l.nom, alt: l.nom, keyboard: true }).bindTooltip(l.nom, { direction: "top" }).on("click", () => aller({ arg: k })).addTo(carte);
     }
   } else $("#carte", v).innerHTML = '<p class="page">La carte a besoin d\'internet. La liste des lieux reste disponible.</p>';
-  const CADRES = { artois: [[50.30, 2.68], [50.52, 3.12]], galicie: [[49.2, 21.5], [50.05, 23.8]], tout: [[47.4, 2.4], [51.8, 23.8]] };
-  const cadrer = k => carte && carte.fitBounds(CADRES[k], { animate: !calme });
+  const cadrer = k => carte && carte.fitBounds(SITE.cadres[k][1], { animate: !calme });
   $$("[data-c]", v).forEach(b => b.onclick = () => cadrer(b.dataset.c));
   const maj = () => {
     $(".l-regle b", v).textContent = jusque === 2026 ? "Toutes les années" : `Jusqu'en ${jusque}`;
@@ -415,7 +413,7 @@ function vueLieux(v) {
   };
   inp.oninput = () => { jusque = +inp.value; maj(); };
   majLieu = () => { maj(); if (carte && L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], Math.max(carte.getZoom(), 11), { animate: !calme }); };
-  if (carte) { if (L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], 11); else cadrer("artois"); }
+  if (carte) { if (L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], 11); else cadrer(0); }
   const suivi = new ResizeObserver(() => { if (!carte) return; carte.invalidateSize({ animate: false }); });
   suivi.observe($("#carte", v));
   maj(); nettoyer = () => { suivi.disconnect(); if (carte) { carte.remove(); carte = null; } majLieu = null; };
@@ -443,7 +441,7 @@ function vueEnquete(v) {
   const G = ["", "Parents", "Grands-parents", "Arrière-grands-parents"], mx = Math.max(...D.gens.map(g => g.vivant + g.acte + g.autre)), total = D.gens.reduce((s, g) => s + g.acte, 0), aP_ = D.gens.reduce((s, g) => s + g.autre, 0);
   const ST = { trouve: "Trouvé", corrige: "Corrigé", "pas-trouve": "Pas trouvé", bloque: "Bloqué", "a-suivre": "À suivre" };
   v.innerHTML = `<div class="page enq"><h1>Où en est l'enquête</h1><p class="chapo">Ce qui est prouvé, ce qui ne l'est pas, et l'acte qui ferait le plus avancer l'arbre.</p>
-    <section><h2>${total} ancêtres prouvés, ${aP_} à vérifier</h2><p>Un ancêtre est prouvé quand un document lu nomme le lien avec son enfant. ${D.complets} le sont de bout en bout, jusqu'à Vincent ; les ${total - D.complets} autres dépendent d'un maillon encore ouvert plus bas.</p>
+    <section><h2>${total} ancêtres prouvés, ${aP_} à vérifier</h2><p>Un ancêtre est prouvé quand un document lu nomme le lien avec son enfant. ${D.complets ? `${D.complets} le sont de bout en bout, jusqu'à ${esc(PRENOM)} ; les ${total - D.complets} autres dépendent d'un maillon encore ouvert plus bas.` : esc(SITE.resume)}</p>
       <div class="gens">${D.gens.map(g => { const n = g.acte + g.vivant; return `<div><span>${G[g.g] || g.g + "ᵉ génération"}</span><span class="bar" title="${n} prouvés, ${g.autre} à vérifier">${n ? `<i style="width:${n / mx * 74}%"></i>` : ""}${g.autre ? `<i class="a" style="width:${g.autre / mx * 74}%"></i>` : ""}<em>${[g.vivant && `${g.vivant} vivant${g.vivant > 1 ? "s" : ""}`, g.acte && `${g.acte} prouvé${g.acte > 1 ? "s" : ""}`, g.autre && `${g.autre} à vérifier`].filter(Boolean).join(", ")}</em></span></div>`; }).join("")}</div>
       <div class="cles"><span><i></i>Lu sur un acte</span><span><i class="a"></i>À vérifier : index, indices, arbre en ligne ou mémoire familiale</span></div></section>
     <section><h2>Les prochaines preuves</h2><p>Les liens où la chaîne casse, classés par nombre d'ancêtres qui en dépendent.</p>
@@ -484,13 +482,13 @@ const VUES = { eventail: vueEventail, actes: vueActes, frise: vueFrise, lieux: v
 const TITRES = { eventail: "Éventail", actes: "Actes", frise: "Frise", lieux: "Lieux", recit: "Récit", enquete: "Enquête" };
 let nettoyer = null, montee = null;
 function suivre() {
-  const av = ici; ici = lireAdresse(); if (!VUES[ici.vue]) ici.vue = "eventail"; if (!P[ici.p]) ici.p = ""; bulle();
+  const av = ici; ici = lireAdresse(); if (!SITE.vues.includes(ici.vue)) ici.vue = "eventail"; if (!P[ici.p]) ici.p = ""; bulle();
   if (montee !== ici.vue) {
     if (nettoyer) { nettoyer(); nettoyer = null; }
     montee = ici.vue; VUES[montee]($("#vue")); scrollTo(0, 0);
     if (montee === "recit" && ici.arg) versChapitre();
     $$("nav a").forEach(a => a.dataset.vue === montee ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    document.title = `${TITRES[montee]} · Jastrzębski et Leclercq`;
+    document.title = `${TITRES[montee]} · ${SITE.titre}`;
   } else if (av.arg !== ici.arg) { if (montee === "lieux" && majLieu) majLieu(); if (montee === "recit") versChapitre(); }
   fiche(); visionneuse(); majChemin();
 }
