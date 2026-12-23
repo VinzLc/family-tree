@@ -7,3 +7,5 @@ __pycache__/
 render*.png
 # scans bruts non utilisés par le site (dont documents privés de personnes vivantes)
 # -> le dépôt ne versionne QUE les fichiers référencés (voir liste d'ajout)
+# documents privés : jamais versionnés
+sources/PRIVE*

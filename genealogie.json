@@ -19,7 +19,7 @@
         "q_": "researchQuestion"
       },
       "dateFormat": "ISO 8601 (AAAA-MM-JJ). Une valeur null signifie inconnue.",
-      "privacyNote": "Les personnes avec living=true peuvent être masquées dans une version publique."
+      "privacyNote": "Personne vivante (living=true) : prénom et nom seulement, ni date ni lieu ni document. Exceptions voulues par la famille : les portraits de Jean-Marc et Sylvie, et l'année de leur mariage. Règle contrôlée par « build.py --check »."
     },
     "rendering": {
       "rootUnionId": "u_jeanmarc_sylvie",
@@ -685,7 +685,7 @@
           "note": "Décès en 2008 confirmé par le bulletin municipal de Sallaumines."
         }
       ],
-      "notes": "Deuxième génération de la communauté minière (son père déjà dans le Pas-de-Calais). Menuisier aux Mines, il s'établit à Sallaumines où il consacre trente ans à la vie municipale : conseiller (1971-1986) puis adjoint au maire (1986-2001), et président de l'harmonie municipale et de l'association d'amitié franco-polonaise. En hommage, la commune a donné son nom à une rue du lotissement « La Bretagne », inaugurée un mercredi 3 juillet (probablement 2013) par le maire Christian Pedowski ; son fils Hervé y a pris la parole. Passionné de mémoire familiale, il a dressé de sa main un tableau d'ascendance de la famille (branches Leclercq et Jastrzębski) — pièce précieuse qui a servi de fil conducteur à cet arbre.",
+      "notes": "Deuxième génération de la communauté minière (son père déjà dans le Pas-de-Calais). Menuisier aux Mines, il s'établit à Sallaumines où il consacre trente ans à la vie municipale : conseiller (1971-1986) puis adjoint au maire (1986-2001), et président de l'harmonie municipale et de l'association d'amitié franco-polonaise. En hommage, la commune a donné son nom à une rue du lotissement « La Bretagne », inaugurée un mercredi 3 juillet (probablement 2013) par le maire Christian Pedowski. Passionné de mémoire familiale, il a dressé de sa main un tableau d'ascendance de la famille (branches Leclercq et Jastrzębski) — pièce précieuse qui a servi de fil conducteur à cet arbre.",
       "display": {
         "confidence": "documented",
         "meta": "né le <span class=\"yr\">21 mars 1931</span><br>Noyelles-sous-Lens (62)<br><em>menuisier aux Mines</em><br>† <span class=\"yr\">3 juillet 2008</span> · Lens",
@@ -953,11 +953,9 @@
       "events": [],
       "display": {
         "confidence": "documented",
-        "meta": "",
-        "role": "Lignée Leclercq",
-        "src": "Acte de mariage 1985"
+        "role": "Lignée Leclercq"
       },
-      "notes": "Fils d'André Leclercq & Janina Jastrzebski. Marié à Sylvie Molnar en 1985.",
+      "notes": "",
       "portrait": {
         "file": "img/jeanmarc.jpg",
         "alt": "Jean-Marc Leclercq"
@@ -981,9 +979,7 @@
       "events": [],
       "display": {
         "confidence": "documented",
-        "meta": "",
-        "role": "Branche Molnar",
-        "src": "Acte de mariage 1985"
+        "role": "Branche Molnar"
       },
       "notes": "Branche maternelle non développée ici : arbre centré sur les lignées Leclercq et Jastrzębski.",
       "portrait": {
@@ -1008,11 +1004,9 @@
       "events": [],
       "display": {
         "confidence": "probable",
-        "meta": "",
-        "role": "Fils de Jean-Marc &amp; Sylvie",
-        "src": "Arbre Filae"
+        "role": "Fils de Jean-Marc &amp; Sylvie"
       },
-      "notes": "Frère aîné de Vincent Leclercq. Non affiché dans l'arbre visuel (arbre ascendant uniquement, ne rend pas la génération sous le couple racine)."
+      "notes": "Frère de Vincent Leclercq. Non affiché dans l'arbre visuel (arbre ascendant uniquement, ne rend pas la génération sous le couple racine)."
     },
     {
       "id": "p_herve_leclercq",
@@ -1031,11 +1025,9 @@
       "events": [],
       "display": {
         "confidence": "probable",
-        "role": "Frère de Jean-Marc",
-        "meta": "",
-        "src": "Arbre Filae"
+        "role": "Frère de Jean-Marc"
       },
-      "notes": "Frère aîné de Jean-Marc Leclercq, fils d'André Leclercq & Janina Jastrzębski."
+      "notes": "Frère de Jean-Marc Leclercq."
     },
     {
       "id": "p_elodie_leclercq",
@@ -1054,9 +1046,7 @@
       "events": [],
       "display": {
         "confidence": "probable",
-        "meta": "",
-        "role": "Fille de Jean-Marc &amp; Sylvie",
-        "src": "Arbre Filae"
+        "role": "Fille de Jean-Marc &amp; Sylvie"
       },
       "notes": "Sœur de Vincent Leclercq. Non affichée dans l'arbre visuel (arbre ascendant uniquement, ne rend pas la génération sous le couple racine)."
     },
@@ -1077,9 +1067,7 @@
       "events": [],
       "display": {
         "confidence": "probable",
-        "meta": "",
-        "role": "Fils de Jean-Marc &amp; Sylvie",
-        "src": "Arbre Filae"
+        "role": "Fils de Jean-Marc &amp; Sylvie"
       },
       "notes": "Personne de référence de l'arbre. Non affiché comme carte dans l'arbre visuel (arbre ascendant uniquement, ne rend pas la génération sous le couple racine)."
     },
@@ -5282,12 +5270,8 @@
         {
           "type": "marriage",
           "date": "1985",
-          "place": "Sallaumines (Pas-de-Calais)",
           "confidence": "documented",
-          "sources": [
-            "s_marriage_jeanmarc_sylvie"
-          ],
-          "note": ""
+          "sources": []
         }
       ],
       "children": [
@@ -6091,17 +6075,6 @@
       "file": "https://geneteka.genealodzy.pl/"
     },
     {
-      "id": "s_marriage_jeanmarc_sylvie",
-      "type": "civil-record",
-      "title": "Acte de mariage de Jean-Marc Leclercq et Sylvie Molnar",
-      "repository": "État civil de Sallaumines (Pas-de-Calais)",
-      "citation": "Registre 1985",
-      "eventDate": "1985",
-      "language": "français",
-      "shortLabel": "Acte de mariage 1985",
-      "file": "sources/acte-mariage-jeanmarc-sylvie.jpeg"
-    },
-    {
       "id": "s_baptism_hubert_1696",
       "type": "parish-record",
       "title": "Acte de baptême de Hubert Leclercq (Harnes, 26 août 1696)",
@@ -6327,7 +6300,7 @@
       "repository": "Bulletin municipal de Sallaumines",
       "citation": "Article, v. 2013",
       "language": "français",
-      "note": "André Leclercq, conseiller municipal de Sallaumines de 1971 à 1986 (mandatures de Jules Tell) puis adjoint au maire de 1986 à 2001 (mandature de Gilbert Rolos), président notamment de l'harmonie municipale et de l'association d'amitié franco-polonaise. Une rue à son nom a été inaugurée dans le lotissement « La Bretagne » un mercredi 3 juillet (probablement 2013), la plaque dévoilée par le maire Christian Pedowski ; hommage rendu par son fils Hervé.",
+      "note": "André Leclercq, conseiller municipal de Sallaumines de 1971 à 1986 (mandatures de Jules Tell) puis adjoint au maire de 1986 à 2001 (mandature de Gilbert Rolos), président notamment de l'harmonie municipale et de l'association d'amitié franco-polonaise. Une rue à son nom a été inaugurée dans le lotissement « La Bretagne » un mercredi 3 juillet (probablement 2013), la plaque dévoilée par le maire Christian Pedowski.",
       "shortLabel": "Rue André Leclercq (Sallaumines)",
       "file": "sources/bulletin-sallaumines-rue-andre-leclercq.png"
     },
@@ -6434,7 +6407,7 @@
       "note": "Pièce précieuse : tableau d'ascendance dressé de la main d'André Leclercq lui-même, avec sa propre légende (o naissance, † décès, X mariage). Il confirme toute la lignée documentée et apporte quelques précisions (Marie-Antoinette Léonard née le 28 juillet 1870 ; Stanislas Jastrzębski né en décembre 1938, † août 1995) ainsi que des divergences à trancher (mariage Jules × Eugénie noté 18.9.1919 ; Clémence Rainguez notée 4 juillet 1870). Côté polonais, il donne des noms de mémoire familiale : Kucyk Siméon × Catharina Džulak (agriculteurs à Mokrzany), Pilerski/Walno.",
       "concerns": "Concerne les deux lignées entières, de la main d'André Leclercq lui-même : mémoire familiale de première main sur sa fratrie (Jeanne, Jean), le couple Nikodem × Ahafia et les générations polonaises que les actes n'atteignent pas encore (Kucyk, Džulak, Pilerski).",
       "transcription": "Légende (de la main d'André) : « Nom prénom Monsieur — o date naissance lieu — † date décès lieu — X date mariage lieu — Nom prénom Madame — o — † ».\n\nColonne vertébrale (du bas vers le haut) :\n\n• LECLERCQ André, o 21 mars 1931 à Noyelles-sous-Lens ; X 5 avril 1953 ; épouse JASTRZEBSKI Janine, o 24 juin 1932 à Noyelles-sous-Lens.\n\n• Parents : LECLERCQ Jules, o 16 août 95 à Noyelles-sous-Lens, † 21 avril 74 à Lens, X 18.9.1919 ; LESIRE Eugénie, o 4 mars 97 à Noyelles-sous-Lens, † 5 juin 73 à Lille.\n\n• LECLERCQ Jean-Baptiste, o 07.10.67, X 13.06.1891 ; LEONARD Marie-Antoinette, o 28.07.70.\n   – LECLERCQ Pierre Joseph ; AUFFREVILLE Clémence.\n   – LEONARD Jules ; DELATTRE Constantine.\n\n• LESIRE Jules, o [1872 ?] ; RAINGUEZ Clémence, o 4.07.70.\n   – LESIRE Augustin[?] / Jean-François (case incertaine).\n\n• JASTRZEBSKI Nikodem, o 29 juin 1902 à Gwoźnica Górna, † 27 janvier 1987, X 28 juillet 1929 ; BEZYK Ahafia, o 23 juin 1899 à Mokrzany, † 11 janvier 1984 à Noyelles-sous-Lens.\n   – JASTRZEBSKI Joseph ; ADALBERTI Maria Lilia (Maria, fille d'Adalbert).\n       · CHYŁEK Félicis ; CHYŁEK Magdalena (+ PILERSKI Joseph × Sophia, « de la famille Grégori Walno »).\n   – BEZYK Cirilli (Cyryl) ; DŽULAK Ahafia (« + 1 enfant : Anastasia Bezyk »).\n       · KUCYK Siméon ; DŽULAK Catharina — agriculteurs à Mokrzany.\n\nNotes au crayon en marge (parents et enfants proches, lecture incertaine) :\n• « Leclercq Jean, né novembre 1928 » (frère aîné d'André ; recensé à 2 ans en 1931)\n• [une note masquée]\n• « Leclercq Jeanne, 20 avril 1920 † 1926 » (sœur aînée d'André, morte enfant)\n• « Jastrzebski Stanislas, né décembre 1938 † août 1995 » (frère de Janina)",
-      "transcriptionNote": "Transcription de l'arbre manuscrit d'André Leclercq. Les mentions au crayon (marge) et certaines cases anciennes sont peu lisibles — passages incertains notés [?]. Quelques dates divergent des actes (voir les fiches concernées).",
+      "transcriptionNote": "Transcription de l'arbre manuscrit d'André Leclercq. Une note au crayon concernant une personne peut-être vivante est masquée sur cette copie. Les mentions au crayon (marge) et certaines cases anciennes sont peu lisibles — passages incertains notés [?]. Quelques dates divergent des actes (voir les fiches concernées).",
       "shortLabel": "Arbre manuscrit d'André",
       "file": "sources/arbremanuscritAndré.jpeg"
     },
@@ -6635,10 +6608,9 @@
       "repository": "Filae.com — arbre généalogique compilé",
       "citation": "Ascendance de Vincent Leclercq",
       "language": "français",
-      "note": "Arbre agrégeant des relevés d'état civil ; sert de fil conducteur pour les maillons encore non rattachés à un acte original (à confirmer).",
+      "note": "Arbre agrégeant des relevés d'état civil ; sert de fil conducteur pour les maillons encore non rattachés à un acte original (à confirmer). Fichier non publié : il contient des dates de personnes vivantes.",
       "concerns": "Concerne l'ensemble de la lignée : arbre compilé servant de fil conducteur — toute filiation qui ne repose encore que sur lui est marquée « probable » (cadre pointillé) en attendant l'acte original.",
-      "shortLabel": "Arbre Filae",
-      "file": "sources/Arbre.pdf"
+      "shortLabel": "Arbre Filae"
     }
   ],
   "surnameHistory": {
@@ -7058,8 +7030,8 @@
       "name": "Gwoźnica Górna",
       "detail": "Galicie (auj. Pologne)",
       "region": "galicie",
-      "lat": 49.845,
-      "lon": 21.865,
+      "lat": 49.8382,
+      "lon": 21.9881,
       "aliases": [
         "Gwoźnica"
       ]
@@ -7068,8 +7040,8 @@
       "name": "Mokrzany",
       "detail": "district de Sambor (auj. Ukraine)",
       "region": "galicie",
-      "lat": 49.52,
-      "lon": 23.3,
+      "lat": 49.4192,
+      "lon": 23.2814,
       "aliases": [
         "Mokrzany"
       ]
@@ -7104,16 +7076,6 @@
       "aliases": [
         "Hénin-Beaumont",
         "Hénin"
-      ]
-    },
-    "avion": {
-      "name": "Avion",
-      "detail": "Pas-de-Calais (France)",
-      "region": "bassin",
-      "lat": 50.4086,
-      "lon": 2.8311,
-      "aliases": [
-        "Avion"
       ]
     },
     "sallaumines": {

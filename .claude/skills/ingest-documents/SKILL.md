@@ -134,8 +134,12 @@ ménage, devenir d'une fratrie…) dans `researchQuestions[]`.
 ## 5. Rebuild + QA
 
 ```bash
-python3 -c "import json; json.load(open('genealogie.json'))" && python3 build.py
+python3 build.py --check && python3 build.py
 ```
+
+`--check` valide tout (JSON bien formé, ids croisés, fichiers présents, règles
+vie privée) — corriger ses ERREURS avant de continuer. Pour la QA visuelle
+détaillée, voir aussi le skill `qa-render`.
 
 Contrôle visuel headless (⚠ Chrome capture **depuis le haut et ignore le
 scroll** ; fenêtre haute + recadrage) :

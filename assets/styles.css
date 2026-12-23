@@ -1,0 +1,396 @@
+  :root{
+    --parchment:#ece2cd;
+    --parchment-card:#f4ecda;
+    --ink:#2c2720;
+    --ink-soft:#5a5142;
+    --gall:#33536b;
+    --oxblood:#8a3526;
+    --ochre:#a9812f;
+    --hair:#c6b896;
+    --tree-edge:clamp(20px,3vw,72px);  /* marge du tree en plein-cadre (gouttière + bord) */
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  /* le tree en plein-cadre (width:100vw) ne doit jamais créer de scroll horizontal de page
+     (100vw inclut la barre de défilement sur certains OS) — le scroll du tree est interne.
+     overflow-x:hidden sur la racine ET le body bloque de façon fiable tout défilement
+     horizontal global (clip seul laissait passer ~8px sur Chrome) ; le scroll de l'arbre
+     est un conteneur interne (.tree-scroll) et reste intact. */
+  html,body{overflow-x:hidden;}
+  body{
+    background:
+      radial-gradient(circle at 18% 10%, rgba(169,129,47,.06), transparent 40%),
+      radial-gradient(circle at 85% 65%, rgba(138,53,38,.05), transparent 45%),
+      var(--parchment);
+    color:var(--ink);
+    font-family:"EB Garamond", Georgia, serif;
+    font-size:17px; line-height:1.5;
+    padding:44px 22px 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{max-width:1280px;margin:0 auto;}
+
+  /* Masthead */
+  header.masthead{text-align:center;margin-bottom:12px;}
+  .eyebrow{
+    font-family:"Courier Prime", monospace;text-transform:uppercase;
+    letter-spacing:.4em;font-size:11.5px;color:var(--ink-soft);
+    margin:0 0 14px;padding-left:.4em;
+  }
+  h1{
+    font-family:"Cormorant Garamond", serif;font-weight:600;
+    font-size:clamp(34px,6.2vw,58px);line-height:.98;margin:0;letter-spacing:.005em;
+  }
+  h1 .em{font-style:italic;color:var(--oxblood);font-weight:500;}
+  h1 .amp{color:var(--ink-soft);font-style:italic;font-weight:400;}
+  .route{
+    font-family:"Cormorant Garamond", serif;font-size:clamp(17px,2.4vw,23px);
+    font-style:italic;color:var(--ink-soft);margin:12px 0 0;
+  }
+  .route b{color:var(--gall);font-style:normal;font-weight:600;}
+  .rule{width:100%;height:0;border-top:1.5px solid var(--ink);margin:22px 0 6px;position:relative;}
+  .rule::after{
+    content:"\2766";position:absolute;left:50%;top:-13px;transform:translateX(-50%);
+    background:var(--parchment);padding:0 14px;color:var(--oxblood);font-size:18px;
+  }
+
+  /* Legend */
+  .legend{
+    display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:center;
+    font-size:14px;color:var(--ink-soft);margin:16px 0 34px;
+    font-family:"Courier Prime", monospace;letter-spacing:.02em;
+  }
+  .legend span{display:inline-flex;align-items:center;gap:9px;}
+  .chip{width:24px;height:16px;border-radius:2px;flex:none;}
+  .chip.doc{background:var(--parchment-card);border:2px solid var(--oxblood);}
+  .chip.prob{background:var(--parchment-card);border:2px dashed var(--gall);}
+  .chip.fam{background:var(--parchment-card);border:2px solid var(--ochre);}
+  .chip.unk{background:transparent;border:2px dotted var(--hair);}
+
+  /* Tree — a single shared canvas so parent→child connector lines line up across generations */
+  /* la gouttière des étiquettes vit HORS du scroll (jamais rognée), les rangées défilent à sa droite */
+  /* le tree déborde du gabarit texte (max 1280) pour occuper toute la largeur écran :
+     full-bleed centré dans le viewport — se centre si ça tient, défile sinon.
+     La gouttière d'étiquettes (absolue) et le scroll sont insérés de --tree-edge
+     pour ne pas coller au bord de l'écran ni être rognés. */
+  .tree-wrap{position:relative;width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);box-sizing:border-box;}
+  .gen-labels{position:absolute;left:var(--tree-edge);top:0;width:150px;height:100%;pointer-events:none;z-index:5;}
+  .tree-scroll{margin-left:calc(var(--tree-edge) + 154px);margin-right:var(--tree-edge);overflow-x:auto;overflow-y:hidden;padding:4px 0 12px;}
+  .tree-scroll.is-scrollable{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);}
+  .tree{position:relative;display:flex;flex-direction:column;align-items:center;width:max-content;min-width:100%;margin:0 auto;}
+  /* filiation lines drawn behind the cards (JS-computed, so misaligned rows still connect) */
+  .tree-links{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible;}
+  .tree-links path{fill:none;stroke:var(--hair);stroke-width:1.5;stroke-linejoin:round;}
+  .tree-links path.branch-s0{stroke:var(--gall);stroke-opacity:.6;stroke-width:2;}
+  .tree-links path.branch-s1{stroke:var(--oxblood);stroke-opacity:.55;stroke-width:2;}
+  /* légende des deux lignées (couleur des traits de filiation) */
+  .branch-legend{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;margin:-14px 0 30px;
+    font-family:"Courier Prime",monospace;font-size:12px;letter-spacing:.04em;color:var(--ink-soft);}
+  .branch-legend span{display:inline-flex;align-items:center;gap:9px;}
+  .branch-legend span::before{content:"";width:26px;height:0;border-top:3px solid var(--hair);flex:none;border-radius:2px;}
+  .branch-legend .s0::before{border-color:var(--gall);}
+  .branch-legend .s1::before{border-color:var(--oxblood);}
+  .branch-legend b{color:var(--ink);font-family:"Cormorant Garamond",serif;font-size:16px;font-weight:600;letter-spacing:0;}
+  /* étiquette de génération : fixée à gauche (hors scroll), centrée verticalement sur sa
+     rangée par JS — laisse tout l'espace central/vertical libre pour les traits */
+  .gen-row{align-self:stretch;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;}
+  .gen-row + .gen-row{padding-top:54px;}
+  .ancestors{display:flex;gap:52px;justify-content:center;align-items:flex-start;flex-wrap:nowrap;}
+  /* étiquettes alignées à DROITE (vers les cartes) et collées au bord gauche de leur rangée
+     par JS (placeLabels) : elles suivent la silhouette de l'arbre au lieu de rester au bord
+     de l'écran loin des cartes centrées */
+  .gen-side{position:absolute;left:0;width:150px;transform:translateY(-50%);
+    display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-right:14px;pointer-events:none;}
+  .gen-label{font-family:"Courier Prime", monospace;font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ochre);text-align:right;line-height:1.62;margin:0;}
+  .core-anchor{display:flex;gap:52px;align-items:flex-start;}
+  .stack{display:flex;flex-direction:column;align-items:center;position:relative;}
+  .union-core{display:flex;flex-direction:column;align-items:center;}
+  .couple{display:flex;align-items:stretch;}
+  .union-glyph{align-self:center;font-size:17px;color:var(--oxblood);padding:0 9px;flex:none;}
+  /* familles alliées : masquées par défaut ; révélées globalement (.show-all) ou par génération (.show-ext) */
+  .stack.ext{display:none;}
+  .tree.show-all .stack.ext,
+  .gen-row.show-ext .stack.ext{display:flex;}
+  .gen-ext-btn{display:block;margin:0;font-family:"Courier Prime",monospace;font-size:9px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--hair);background:none;border:none;
+    padding:0;text-align:right;cursor:pointer;transition:color .15s;pointer-events:auto;}
+  .gen-ext-btn:hover{color:var(--ochre);}
+  .gen-ext-btn[aria-expanded="true"]{color:var(--ochre);}
+  /* frères/sœurs (collatéraux) : petite carte À CÔTÉ de leur frère/sœur, même génération */
+  .union-row{display:flex;align-items:center;gap:14px;}
+  .sib-group{display:flex;flex-direction:column;align-items:center;gap:7px;align-self:center;}
+  .sib-lbl{text-align:center;font-family:"Courier Prime",monospace;font-size:8px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ochre);margin-bottom:1px;}
+  .person.sib{width:150px;padding:7px 10px 8px;}
+  .person.sib .nm{font-size:15px;}
+  .person.sib .meta{font-size:11.5px;}
+  .sib-tag{display:block;color:var(--oxblood);font-style:italic;margin-top:1px;}
+  .tree-toggle{text-align:center;margin:26px 0 4px;}
+  .toggle-btn{font-family:"Courier Prime",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--gall);background:var(--parchment-card);border:1px solid var(--hair);border-radius:4px;
+    padding:10px 20px;cursor:pointer;transition:border-color .15s,color .15s,background .15s;box-shadow:2px 3px 0 rgba(44,39,32,.05);}
+  .toggle-btn:hover{border-color:var(--gall);color:var(--oxblood);background:#f7f0df;}
+  .toggle-btn .tg-ic{color:var(--ochre);font-size:13px;}
+
+  /* Person card — hauteur unique (le corps en haut, la source épinglée en bas) */
+  .person{
+    background:var(--parchment-card);border:2px solid var(--oxblood);border-radius:3px;
+    padding:10px 13px 11px;width:180px;cursor:pointer;
+    box-shadow:0 1px 0 rgba(44,39,32,.16), 2px 3px 0 rgba(44,39,32,.05);position:relative;
+    transition:transform .15s ease, box-shadow .15s ease;
+    display:flex;flex-direction:column;
+  }
+  .person:not(.sib){min-height:216px;}
+  .p-body{width:100%;}
+  .person.prob{border-style:dashed;border-color:var(--gall);}
+  .person.unk{border-style:dotted;border-color:var(--hair);background:rgba(244,236,218,.5);}
+  .person.fam{border-color:var(--ochre);}
+  .person:hover{transform:translateY(-4px) scale(1.045);box-shadow:0 9px 24px rgba(44,39,32,.24);z-index:6;}
+  .focal:hover{transform:translateY(-4px) scale(1.025);}
+  .person::after{content:"⌕";position:absolute;bottom:5px;right:7px;font-size:12px;color:var(--ochre);opacity:0;transition:opacity .15s ease;pointer-events:none;}
+  .person:hover::after{opacity:.7;}
+  .person .nm{font-family:"Cormorant Garamond", serif;font-weight:600;font-size:19.5px;line-height:1.06;margin:0 0 3px;}
+  .person.unk .nm{color:var(--ink-soft);font-style:italic;font-weight:500;}
+  .person .meta{font-size:13.5px;color:var(--ink-soft);line-height:1.34;}
+  .person .meta .yr{color:var(--gall);font-variant-numeric:tabular-nums;}
+  .person .role{font-family:"Courier Prime", monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ochre);margin-top:6px;display:block;}
+  .person .src{font-family:"Courier Prime", monospace;font-size:9px;letter-spacing:.03em;color:var(--hair);margin-top:auto;padding-top:7px;display:block;}
+  .cameo{float:right;width:52px;height:64px;object-fit:cover;border-radius:2px;border:1px solid #d6c6a2;
+    margin:1px 0 5px 9px;filter:sepia(.32) contrast(1.03) brightness(1.02);box-shadow:1px 1px 0 rgba(44,39,32,.18);}
+  .focal .cameo{width:60px;height:73px;}
+
+  .person.focal{border:2.5px solid var(--oxblood);width:196px;min-height:238px;
+    background:linear-gradient(180deg,#f7f0df,#f2e8d2);
+    box-shadow:0 0 0 4px rgba(138,53,38,.08), 2px 4px 0 rgba(44,39,32,.08);}
+  .focal .nm{font-size:22.5px;color:var(--oxblood);}
+  .focal-band{display:flex;align-items:stretch;}
+  .marriage-tag{text-align:center;font-style:italic;color:var(--ink-soft);font-size:14.5px;margin:9px 0 0;font-family:"Cormorant Garamond",serif;}
+  .marriage-tag b{color:var(--gall);font-style:normal;font-weight:600;}
+  .child .nm{font-style:italic;}
+  .continues{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--ink-soft);font-size:17.5px;margin:14px 0 0;text-align:center;}
+  .continues .dot{color:var(--ochre);}
+
+  /* Panels */
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:52px;}
+  .panel{background:var(--parchment-card);border:1px solid var(--hair);border-top:3px solid var(--gall);border-radius:3px;padding:20px 22px 22px;}
+  .panel.q{border-top-color:var(--oxblood);}
+  .panel h2{font-family:"Courier Prime",monospace;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gall);margin:0 0 15px;padding-left:.2em;}
+  .panel.q h2{color:var(--oxblood);}
+  .panel ul{margin:0;padding:0;list-style:none;}
+  .panel li{padding:0 0 11px 21px;position:relative;font-size:15.5px;line-height:1.46;color:var(--ink);}
+  .panel li:last-child{padding-bottom:0;}
+  .panel li::before{content:"";position:absolute;left:2px;top:8px;width:7px;height:7px;background:var(--ochre);border-radius:50%;}
+  .panel.q li::before{background:var(--oxblood);border-radius:1px;transform:rotate(45deg);}
+  .panel li b{color:var(--gall);font-weight:600;}
+  /* Panneau « histoire d'une graphie » (le Clercq -> Leclercq) */
+  .nh-intro,.nh-p{font-size:15.5px;line-height:1.56;color:var(--ink);margin:0 0 12px;}
+  .nh-p:last-child{margin-bottom:0;}
+  .nh-flex{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap;margin:4px 0 16px;}
+  .nh-table{border-collapse:collapse;flex:1 1 360px;min-width:300px;}
+  .nh-table td{padding:7px 12px 7px 0;border-bottom:1px dotted var(--hair);vertical-align:baseline;}
+  .nh-table tr:last-child td{border-bottom:none;}
+  .nh-yr{font-family:"Courier Prime",monospace;font-size:12px;color:var(--ochre);white-space:nowrap;width:1%;}
+  .nh-form{font-family:"Cormorant Garamond",serif;font-size:18px;font-style:italic;font-weight:600;}
+  .nh-form.sep{color:var(--gall);}
+  .nh-form.joined{color:var(--oxblood);}
+  .nh-tag{font-family:"Courier Prime",monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;border-radius:9px;padding:1px 7px;margin-left:9px;white-space:nowrap;vertical-align:2px;}
+  .nh-tag.sep{color:var(--gall);}
+  .nh-tag.joined{color:var(--oxblood);}
+  .nh-doc{font-size:13px;color:var(--ink-soft);}
+  .nh-sig{flex:1 1 300px;min-width:260px;margin:6px 0 0;text-align:center;}
+  .nh-figs{flex:1 1 320px;min-width:260px;display:flex;flex-direction:column;gap:20px;}
+  .nh-figs .nh-sig{flex:none;min-width:0;}
+  .nh-sig img{max-width:100%;height:auto;border:1px solid var(--hair);border-radius:2px;box-shadow:2px 3px 9px rgba(44,39,32,.2);cursor:zoom-in;}
+  .nh-sig figcaption{font-size:12.5px;font-style:italic;color:var(--ink-soft);margin-top:8px;line-height:1.45;}
+  /* Encarts historiques (historyCards) : même famille visuelle que la graphie, accent ocre */
+  .panel.hist{border-top-color:var(--ochre);}
+  .hn-tx{font-size:14px;color:var(--ink);line-height:1.5;}
+  .hn-tx.strong{color:var(--oxblood);font-weight:600;}
+  .panel li .doc-name{font-style:italic;color:var(--ink-soft);}
+  .panel li a.doc-name{text-decoration:none;cursor:pointer;}
+  .panel li a.doc-name:hover{color:var(--oxblood);text-decoration:underline;}
+  .panel li a.doc-name::after{content:" ↗";font-style:normal;color:var(--ochre);font-size:11px;}
+  .panel li a.doc-name.doc-img{cursor:zoom-in;}
+  .panel li a.doc-name.doc-img::after{content:" ⌕";font-style:normal;color:var(--ochre);font-size:14px;}
+  /* Sources : catégories repliables */
+  .src-intro{margin:-6px 0 8px;font-size:13px;font-style:italic;color:var(--ink-soft);}
+  .src-cat{border-top:1px solid var(--hair);}
+  .src-cat>summary{cursor:pointer;list-style:none;padding:11px 2px;display:flex;align-items:baseline;gap:9px;
+    font-family:"Courier Prime",monospace;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);}
+  .src-cat>summary::-webkit-details-marker{display:none;}
+  .src-cat>summary::before{content:"▸";color:var(--ochre);font-size:11px;line-height:1;transition:transform .15s ease;}
+  .src-cat[open]>summary::before{transform:rotate(90deg);}
+  .src-cat>summary:hover{color:var(--oxblood);}
+  .src-cat>summary:hover::before{color:var(--oxblood);}
+  .src-cat-name{flex:1;}
+  .src-cat-meta{font-size:10px;letter-spacing:.04em;color:var(--gall);}
+  .src-cat-count{font-size:12px;color:var(--ochre);font-variant-numeric:tabular-nums;}
+  .src-cat[open]>summary{color:var(--gall);}
+  .src-cat>ul{padding:2px 0 15px 3px;}
+
+  /* Gallery */
+  .gallery{margin-top:54px;}
+  .gallery-title{font-family:"Courier Prime",monospace;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);text-align:center;margin:0 0 6px;}
+  .gallery-sub{font-family:"Cormorant Garamond",serif;font-style:italic;text-align:center;color:var(--ink-soft);font-size:17px;margin:0 0 24px;}
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px;align-items:start;}
+  .gallery figure{margin:0;background:var(--parchment-card);border:1px solid var(--hair);padding:9px 9px 11px;box-shadow:2px 3px 0 rgba(44,39,32,.05);}
+  .gallery img{width:100%;height:auto;display:block;filter:sepia(.22) contrast(1.02);border:1px solid rgba(44,39,32,.08);}
+  .gallery figcaption{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:16px;color:var(--ink);margin-top:9px;text-align:center;line-height:1.32;}
+  .gallery figcaption .cap-note{display:block;font-family:"Courier Prime",monospace;font-style:normal;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ochre);margin-top:4px;}
+
+  /* Map */
+  .famap-section{margin-top:54px;}
+  .map-title{font-family:"Courier Prime",monospace;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);text-align:center;margin:0 0 6px;}
+  .map-sub{font-family:"Cormorant Garamond",serif;font-style:italic;text-align:center;color:var(--ink-soft);font-size:17px;margin:0 0 24px;}
+  #famap{height:540px;border:1px solid var(--hair);border-top:3px solid var(--gall);border-radius:3px;box-shadow:2px 3px 0 rgba(44,39,32,.05);background:#e7dcc4;}
+  #famap .leaflet-tile-pane{filter:sepia(.45) saturate(.72) brightness(1.03) contrast(.96);}
+  .leaflet-container{background:#e7dcc4;font-family:"EB Garamond",Georgia,serif;}
+  .leaflet-bar a,.leaflet-bar a:hover{background:var(--parchment-card);color:var(--ink);border-bottom-color:var(--hair);}
+  .leaflet-popup-content-wrapper{background:var(--parchment-card);color:var(--ink);border-radius:3px;border:1px solid var(--hair);box-shadow:2px 3px 0 rgba(44,39,32,.14);}
+  .leaflet-popup-tip{background:var(--parchment-card);}
+  .leaflet-popup-content{margin:11px 14px;font-size:13px;line-height:1.4;}
+  .pl-card .pl-name{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:18px;color:var(--oxblood);display:block;margin-bottom:1px;}
+  .pl-card .pl-detail{font-family:"Courier Prime",monospace;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ochre);display:block;margin-bottom:8px;}
+  .pl-card ul{margin:0;padding-left:16px;}
+  .pl-card li{margin-bottom:3px;color:var(--ink);}
+  .pl-card .yr{color:var(--gall);font-variant-numeric:tabular-nums;}
+  .pl-card li.pl-more{list-style:none;margin-left:-16px;font-style:italic;color:var(--ochre);}
+  .leaflet-tooltip.place-tip{background:var(--parchment-card);border:1px solid var(--hair);border-radius:3px;color:var(--ink);box-shadow:2px 4px 10px rgba(44,39,32,.28);padding:10px 13px;width:270px;white-space:normal;text-align:left;font-family:"EB Garamond",Georgia,serif;font-size:13px;line-height:1.4;}
+  .leaflet-tooltip.place-tip::before{display:none;}
+  .leaflet-tooltip.dist-label{background:var(--parchment-card);border:1px solid var(--gall);color:var(--gall);font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.04em;padding:2px 8px;border-radius:11px;box-shadow:1px 1px 0 rgba(44,39,32,.12);white-space:nowrap;}
+  .leaflet-tooltip.dist-label::before{display:none;}
+  /* Route d'émigration : étapes numérotées, distances et trait ambré */
+  .route-wp .rw-badge{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#c17d1a;color:#fbf3e0;border:2px solid var(--parchment-card);box-shadow:1px 2px 4px rgba(44,39,32,.35);font-family:"Courier Prime",monospace;font-weight:700;font-size:12px;}
+  .leaflet-tooltip.route-label{background:#7c4c12;border:none;color:#fbf3e0;font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.04em;padding:2px 8px;border-radius:11px;box-shadow:1px 1px 0 rgba(44,39,32,.2);white-space:nowrap;}
+  .leaflet-tooltip.route-label::before{display:none;}
+  .place-tip .rw-note{margin:7px 0 0;font-style:normal;color:var(--ink);}
+  .fareg-chip.fareg-route{border-color:#c17d1a;color:#8a5410;background:#f6ead2;}
+  .fareg-chip.fareg-route[aria-pressed="false"]{color:var(--ochre);background:var(--parchment-card);border-color:var(--hair);}
+  /* Encart narratif : la route type des mineurs polonais */
+  .route-panel{margin:20px 2px 0;padding:20px 22px;background:var(--parchment-card);border:1px solid var(--hair);border-left:4px solid #c17d1a;border-radius:3px;box-shadow:2px 3px 0 rgba(44,39,32,.05);}
+  .route-title{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:22px;color:var(--oxblood);margin:0 0 6px;}
+  .route-title .route-period{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.08em;color:var(--ochre);text-transform:uppercase;vertical-align:middle;margin-left:6px;}
+  .route-intro{font-family:"EB Garamond",Georgia,serif;font-size:15px;line-height:1.6;color:var(--ink);margin:0 0 16px;max-width:70ch;}
+  .route-steps{list-style:none;margin:0;padding:0;}
+  .route-steps li{display:flex;gap:13px;align-items:flex-start;padding:11px 0;border-top:1px dotted var(--hair);}
+  .route-steps li:first-child{border-top:none;}
+  .route-steps .rt-step{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#c17d1a;color:#fbf3e0;font-family:"Courier Prime",monospace;font-weight:700;font-size:13px;margin-top:1px;}
+  .route-steps .rt-name{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:18px;color:var(--ink);margin-right:9px;}
+  .route-steps .rt-detail{font-family:"Courier Prime",monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ochre);}
+  .route-steps .rt-note{font-family:"EB Garamond",Georgia,serif;font-size:14px;line-height:1.55;color:var(--ink);margin:3px 0 0;max-width:68ch;}
+  .route-total{margin:15px 0 0;font-family:"EB Garamond",Georgia,serif;font-size:13px;font-style:italic;color:var(--ochre);}
+  .route-total b{font-style:normal;color:var(--oxblood);}
+  /* Bulles de regroupement (cluster) annotées d'un nom de secteur */
+  .fa-cluster{background:none;border:none;}
+  .fa-cluster .fc-in{display:flex;align-items:center;gap:7px;background:var(--parchment-card);border:1px solid var(--oxblood);border-left:4px solid var(--oxblood);border-radius:15px;padding:3px 11px 3px 4px;box-shadow:2px 3px 0 rgba(44,39,32,.16);white-space:nowrap;cursor:pointer;transition:transform .1s;}
+  .fa-cluster:hover .fc-in{transform:translateY(-1px);}
+  .fa-cluster .fc-num{flex:none;display:flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--oxblood);color:var(--parchment);font-family:"Courier Prime",monospace;font-weight:700;font-size:12px;}
+  .fa-cluster .fc-name{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:15px;color:var(--oxblood);line-height:1.05;}
+  .fa-cluster .fc-hint{font-family:"Courier Prime",monospace;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--ochre);display:block;}
+  /* Barre de raccourcis vers chaque secteur */
+  .faregions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 2px 10px;}
+  .faregions .fr-lead{font-family:"Courier Prime",monospace;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--ochre);margin-right:1px;}
+  .fareg-chip{font-family:"EB Garamond",Georgia,serif;font-size:13px;color:var(--oxblood);background:var(--parchment-card);border:1px solid var(--hair);border-radius:14px;padding:3px 12px;cursor:pointer;transition:background .12s,border-color .12s;}
+  .fareg-chip:hover,.fareg-chip:focus{background:#f0e7d4;border-color:var(--oxblood);outline:none;}
+  .fareg-chip[data-reg="_all"]{color:var(--ink);}
+  /* Étiquette permanente pour un point resté isolé (hors cluster) */
+  .leaflet-tooltip.pl-name-lbl{background:var(--parchment-card);border:1px solid var(--oxblood);color:var(--oxblood);font-family:"Cormorant Garamond",serif;font-weight:600;font-size:13.5px;line-height:1;padding:2px 8px;border-radius:12px;box-shadow:1px 2px 0 rgba(44,39,32,.14);white-space:nowrap;}
+  .leaflet-tooltip.pl-name-lbl::before{display:none;}
+
+  /* Fullscreen map */
+  .map-fs-hint{font-family:"Courier Prime",monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--hair);text-align:right;margin:6px 2px 0;}
+  .mapfull-backdrop{position:fixed;inset:0;background:rgba(20,16,10,.93);display:none;z-index:2000;}
+  .mapfull-backdrop.open{display:block;}
+  #mapfull-holder{position:absolute;inset:30px;border:6px solid var(--parchment-card);box-shadow:0 8px 50px rgba(0,0,0,.55);overflow:hidden;border-radius:2px;}
+  .mapfull-backdrop #famap{height:100%!important;width:100%;border:none;border-radius:0;box-shadow:none;}
+  .mapfull-close{position:fixed;top:13px;right:22px;color:var(--parchment);font-size:30px;line-height:1;cursor:pointer;background:none;border:none;font-family:"Courier Prime",monospace;z-index:2001;}
+
+  /* Lightbox (au-dessus de la carte Leaflet, z-index ~1000) */
+  .gallery img{cursor:zoom-in;}
+  .lb-backdrop{position:fixed;inset:0;background:rgba(20,16,10,.88);display:none;align-items:center;justify-content:center;z-index:3000;padding:30px;cursor:zoom-out;}
+  .lb-backdrop.open{display:flex;}
+  .lb-stage{display:flex;gap:20px;align-items:stretch;max-width:96vw;max-height:88vh;cursor:default;}
+  .lb-figure{margin:0;display:flex;flex-direction:column;align-items:center;min-width:0;}
+  .lb-figure img{max-width:min(90vw,960px);max-height:82vh;width:auto;height:auto;border:6px solid var(--parchment-card);box-shadow:0 8px 50px rgba(0,0,0,.55);}
+  .lb-stage.has-trans .lb-figure img{max-width:min(56vw,760px);}
+  .lb-cap{color:var(--parchment);font-family:"Cormorant Garamond",serif;font-style:italic;font-size:18px;margin-top:14px;text-align:center;}
+  .lb-close{position:fixed;top:16px;right:24px;color:var(--parchment);font-size:32px;line-height:1;cursor:pointer;font-family:"Courier Prime",monospace;z-index:3001;}
+  .lb-dl{display:inline-block;margin-top:13px;color:var(--parchment);font-family:"Courier Prime",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1px solid rgba(244,236,218,.55);border-radius:3px;padding:7px 17px;cursor:pointer;transition:background .15s,border-color .15s;}
+  .lb-dl:hover{background:rgba(244,236,218,.13);border-color:var(--parchment);}
+  /* Bande de vignettes (documents à plusieurs vues) */
+  .lb-thumbs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;max-width:min(90vw,760px);}
+  .lb-thumbs[hidden]{display:none;}
+  .lb-thumbs img{width:60px;height:60px;object-fit:cover;border:2px solid rgba(244,236,218,.35);border-radius:2px;cursor:pointer;opacity:.7;transition:opacity .12s,border-color .12s;}
+  .lb-thumbs img:hover{opacity:1;}
+  .lb-thumbs img.active{border-color:var(--parchment);opacity:1;}
+  /* Panneau de transcription du manuscrit */
+  .lb-trans{width:min(40vw,470px);flex:none;background:var(--parchment-card);border:1px solid var(--hair);border-top:3px solid var(--gall);border-radius:3px;padding:17px 21px;overflow:auto;max-height:82vh;text-align:left;box-shadow:0 8px 50px rgba(0,0,0,.4);}
+  .lb-trans[hidden]{display:none;}
+  .lb-trans h3{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ochre);margin:0 0 4px;}
+  .lb-trans .lb-trans-doc{font-family:"Cormorant Garamond",serif;font-size:17px;color:var(--oxblood);margin:0 0 12px;border-bottom:1px solid var(--hair);padding-bottom:9px;}
+  .lb-trans-body{white-space:pre-wrap;font-family:"EB Garamond",Georgia,serif;font-size:14px;line-height:1.62;color:var(--ink);}
+  .lb-trans-tabs{display:flex;gap:7px;margin:0 0 12px;}
+  .lb-trans-tabs button{font-family:"Courier Prime",monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 11px;border:1px solid var(--hair);background:transparent;color:var(--ink-soft);border-radius:11px;cursor:pointer;}
+  .lb-trans-tabs button.active{border-color:var(--gall);color:var(--gall);background:rgba(51,83,107,.08);}
+  .lb-trans-note{margin:13px 0 0;padding-top:10px;border-top:1px dotted var(--hair);font-size:11px;font-style:italic;line-height:1.5;color:var(--ochre);}
+  .doc-transflag{margin-left:7px;font-family:"Courier Prime",monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--gall);white-space:nowrap;}
+  .doc-concerns{display:block;font-size:12.5px;font-style:italic;color:var(--ink-soft);margin-top:3px;line-height:1.45;}
+  @media(max-width:860px){
+    .lb-stage{flex-direction:column;max-height:90vh;overflow:auto;}
+    .lb-stage.has-trans .lb-figure img,.lb-figure img{max-width:88vw;max-height:56vh;}
+    .lb-trans{width:auto;max-height:none;}
+  }
+
+  /* Person detail modal (au-dessus de la carte, sous la lightbox) */
+  .pcard-backdrop{position:fixed;inset:0;background:rgba(20,16,10,.82);display:none;align-items:center;justify-content:center;z-index:2500;padding:24px;}
+  .pcard-backdrop.open{display:flex;}
+  .pcard{background:var(--parchment-card);border:1px solid var(--hair);border-top:5px solid var(--oxblood);border-radius:4px;max-width:580px;width:100%;max-height:88vh;overflow:auto;padding:26px 30px 28px;box-shadow:0 14px 64px rgba(0,0,0,.5);position:relative;animation:pcin .18s ease;}
+  .pcard.prob{border-top-color:var(--gall);} .pcard.fam{border-top-color:var(--ochre);} .pcard.unk{border-top-color:var(--hair);}
+  @keyframes pcin{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+  .pcard-close{position:absolute;top:9px;right:15px;background:none;border:none;font-family:"Courier Prime",monospace;font-size:27px;color:var(--ink-soft);cursor:pointer;line-height:1;}
+  .pcard-close:hover{color:var(--oxblood);}
+  .pcard-head{display:flex;gap:18px;align-items:flex-start;border-bottom:1px solid var(--hair);padding-bottom:17px;margin-bottom:17px;}
+  .pcard-photo{display:block;max-width:190px;width:58%;height:auto;border:1px solid #d6c6a2;border-radius:2px;filter:sepia(.3) contrast(1.03);box-shadow:1px 1px 0 rgba(44,39,32,.18);cursor:zoom-in;}
+  .pcard-photo-cap{display:block;font-style:italic;font-size:13px;line-height:1.4;color:var(--ink-soft);margin-top:7px;max-width:280px;}
+  .pcard-conf{font-family:"Courier Prime",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--oxblood);}
+  .pcard-name{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:29px;line-height:1.04;margin:3px 0 5px;color:var(--ink);}
+  .pcard-name small{display:block;font-size:15px;font-style:italic;font-weight:400;color:var(--ink-soft);}
+  .pcard-role{font-family:"Courier Prime",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ochre);margin:0;}
+  .pcard-sec{margin-bottom:18px;} .pcard-sec:last-child{margin-bottom:0;}
+  .pcard-sec h4{font-family:"Courier Prime",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gall);margin:0 0 10px;}
+  .pd-ev{display:flex;gap:14px;margin-bottom:9px;font-size:15px;line-height:1.4;}
+  .pd-l{flex:0 0 116px;color:var(--ochre);font-family:"Courier Prime",monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding-top:4px;}
+  .pd-v{color:var(--ink);} .pd-v .yr{color:var(--gall);font-variant-numeric:tabular-nums;}
+  .pd-n{display:block;color:var(--ink-soft);font-style:italic;font-size:13.5px;margin-top:2px;}
+  .pcard-fam{font-size:15px;line-height:1.55;color:var(--ink);}
+  .pcard-fam b{color:var(--gall);font-weight:600;} .pcard-fam .kids{color:var(--ink-soft);font-style:italic;}
+  .pd-desc-sp{font-size:15px;color:var(--ink);margin:0 0 8px;} .pd-desc-sp b{color:var(--gall);font-weight:600;}
+  .pd-desc-row{display:flex;justify-content:space-between;gap:14px;font-size:14.5px;line-height:1.5;padding:3px 0;border-bottom:1px dotted rgba(44,39,32,.13);}
+  .pd-desc-row:last-of-type{border-bottom:none;}
+  .pd-desc-d{flex:none;color:var(--gall);font-variant-numeric:tabular-nums;font-size:13px;}
+  .pd-desc-note{font-style:italic;color:var(--ink-soft);font-size:13px;margin:8px 0 0;}
+  .pcard-notes{font-style:italic;color:var(--ink-soft);font-size:14.5px;line-height:1.55;}
+  .pcard-src{display:flex;flex-wrap:wrap;gap:8px;}
+  .pcard-src a{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.02em;color:var(--ink-soft);text-decoration:none;border:1px solid var(--hair);border-radius:3px;padding:5px 10px;cursor:pointer;background:rgba(255,255,255,.25);}
+  .pcard-src a:hover{color:var(--oxblood);border-color:var(--oxblood);}
+  .pcard-src a .mk{color:var(--ochre);}
+  .pcard-src .pd-src-off{font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.02em;color:var(--ink-soft);border:1px dotted var(--hair);border-radius:3px;padding:5px 10px;}
+
+  footer{margin-top:44px;text-align:center;font-family:"Courier Prime",monospace;font-size:11px;letter-spacing:.1em;color:var(--ink-soft);line-height:1.7;}
+  footer .seal{color:var(--oxblood);font-size:15px;display:block;margin-bottom:8px;letter-spacing:0;}
+
+  @media (max-width:780px){
+    body{font-size:15px;padding:28px 12px 48px;}
+    :root{--tree-edge:8px;}
+    .person,.focal{width:min(86vw,260px);}
+    .panels{grid-template-columns:1fr;gap:16px;}
+    .gen-labels,.gen-side{width:104px;}
+    .gen-label{font-size:9px;letter-spacing:.12em;}
+    .tree-scroll{margin-left:calc(var(--tree-edge) + 108px);}
+  }
+  @media print{
+    body{background:#fff;padding:0;}
+    .person,.focal,.panel{box-shadow:none;}
+    *{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+  }
