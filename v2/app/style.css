@@ -1,7 +1,9 @@
 :root{
   --craie:#F3F4F1; --papier:#FFFFFF; --charbon:#1A1C1E; --suie:#4E5356; --cendre:#6F7577; --trait:#DCDED8; --voile:#E8EAE5;
-  --leclercq:#4F78C4; --lesire:#C4553B; --jastrzebski:#D19A1F; --bezyk:#3E8E63; --racine:#5E6467; --maternelle:#A9AEAE;
-  --leclercq-c:#A7BBE1; --lesire-c:#E2AA9D; --jastrzebski-c:#E9CD8F; --bezyk-c:#9FC7B1; --racine-c:#D3D6D3; --maternelle-c:#E4E6E2;
+  --leclercq:#4F78C4; --lesire:#C4553B; --jastrzebski:#D19A1F; --bezyk:#3E8E63; --racine:#5E6467;
+  --molnar:#8A4FB5; --zadluzny:#2BA3C9; --delporte:#A63A6B; --delcroix:#8F8A12;
+  --leclercq-c:#A7BBE1; --lesire-c:#E2AA9D; --jastrzebski-c:#E9CD8F; --bezyk-c:#9FC7B1; --racine-c:#D3D6D3;
+  --molnar-c:#C9AEDC; --zadluzny-c:#9BD3E5; --delporte-c:#D9A3BA; --delcroix-c:#CCCA90;
   --ui:"Bricolage Grotesque",system-ui,sans-serif; --lecture:"Source Serif 4",Georgia,serif;
   --barre:56px; --fiche:420px;
 }
@@ -52,7 +54,9 @@ kbd{font:500 12px var(--ui);color:var(--cendre)}
 .bouton[aria-pressed=true]{background:var(--charbon);border-color:var(--charbon);color:#fff}
 .b-leclercq{--c:var(--leclercq);--cc:var(--leclercq-c)}.b-lesire{--c:var(--lesire);--cc:var(--lesire-c)}
 .b-jastrzebski{--c:var(--jastrzebski);--cc:var(--jastrzebski-c)}.b-bezyk{--c:var(--bezyk);--cc:var(--bezyk-c)}
-.b-racine{--c:var(--racine);--cc:var(--racine-c)}.b-maternelle{--c:var(--maternelle);--cc:var(--maternelle-c)}
+.b-molnar{--c:var(--molnar);--cc:var(--molnar-c)}.b-zadluzny{--c:var(--zadluzny);--cc:var(--zadluzny-c)}
+.b-delporte{--c:var(--delporte);--cc:var(--delporte-c)}.b-delcroix{--c:var(--delcroix);--cc:var(--delcroix-c)}
+.b-racine{--c:var(--racine);--cc:var(--racine-c)}
 
 /* éventail */
 .eventail{position:relative;height:calc(100dvh - var(--barre));display:grid;grid-template-rows:1fr auto;overflow:hidden}

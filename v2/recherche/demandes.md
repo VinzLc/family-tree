@@ -73,6 +73,45 @@ Les archives du Pas-de-Calais sont hors ligne depuis le 21 octobre 2026. Elles p
 - Où : Archives départementales du Pas-de-Calais
 - Pourquoi : Il devrait donner l'âge, le métier et l'origine de sa mère, et dire chez qui elle a accouché. C'est la clé pour retrouver Jeanne Bourgeois.
 
+## 10. Acte de naissance de Pierre Molnar
+
+- Lieu : Avion
+- Date : 4 novembre 1939
+- Où : Mairie d'Avion
+- Pourquoi : Il nomme ses parents, souvent avec leur lieu de naissance : il peut éclairer « Merbek » et Immendorf.
+- Ancêtres qui en dépendent : 7
+
+## 11. Livret de famille de Paul Delporte
+
+- Lieu : papiers de famille
+- Date : date inconnue
+- Où : Chez un proche
+- Pourquoi : Il dirait si Irène et Julie sont la même femme.
+- Ancêtres qui en dépendent : 4
+
+## 12. Acte de naissance de Paul François Delporte
+
+- Lieu : Avion
+- Date : 16 septembre 1905
+- Où : Archives départementales du Pas-de-Calais
+- Pourquoi : Il donne l'âge et le métier d'Eugène, et le nom de naissance de Juliette.
+- Ancêtres qui en dépendent : 2
+
+## 13. Acte de naissance de Julie Célinie Delcroix
+
+- Lieu : Éleu-dit-Leauwette
+- Date : 4 juin 1906
+- Où : Archives départementales du Pas-de-Calais
+- Pourquoi : Il nomme ses parents, aujourd'hui inconnus.
+
+## 14. Acte de naissance de Franciszka Nowicka
+
+- Lieu : Godziesze Wielkie ou Brzeziny, près de Kalisz
+- Date : 11 septembre 1894
+- Où : Archives d'État de Kalisz (Archiwum Państwowe w Kaliszu)
+- Pourquoi : Il confirme ou écarte la piste d'Aleksandria.
+- Ancêtres qui en dépendent : 2
+
 ## Brouillon de message (acte n° 1)
 
 > Objet : demande de copie d'un acte de mariage, Noyelles-sous-Lens, 1919

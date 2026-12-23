@@ -19,9 +19,13 @@ Bibliothèque standard seulement, sortie déterministe : ne jamais itérer un `s
 - Une recherche sans résultat s'écrit aussi dans `journal` (`pas-trouve`), pour ne pas la refaire.
 - Une alerte du contrôle ne se fait pas taire en changeant une date : on l'explique dans `alertesExpliquees` (« Expliqué : … » si un acte la résout).
 
+## Périmètre
+
+Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużny, Delporte, Delcroix), ajouté le 23 décembre 2026 à la demande de Vincent. Nicole Delporte est traitée comme vivante tant qu'on n'a pas confirmation du contraire.
+
 ## Sources en ligne
 
-- Lire `robots.txt` avant d'interroger un site. Geneachtimi, MemorialGenWeb et Open Archives refusent les robots d'IA ; Geneanet, GenNPdC, Geneawiki et szukajwarchiwach affichent une vérification anti-robot : ne pas la contourner. Un moteur de recherche en montre des extraits, à noter comme tels.
+- Lire `robots.txt` avant d'interroger un site. Geneachtimi, MemorialGenWeb et Open Archives refusent les robots d'IA ; Geneanet, GenNPdC, Geneawiki et szukajwarchiwach affichent une vérification anti-robot : ne pas la contourner. Même chose pour la base des mineurs des Archives nationales du monde du travail (recherche-anmt.culture.gouv.fr). Un moteur de recherche en montre des extraits, à noter comme tels.
 - Geneteka : passer par la page du site, son interface de données ne rend que des morceaux. Paroisse de Niebylec avant 1864, de Gwoźnica Górna après. **Une veuve y est indexée sous le nom de son premier mari.**
 - Registres de Mokrzany : https://archium.tsdial.archives.gov.ua/files/141195/ (naissances 1785-1837, mariages 1785-1874, décès 1785-1844) et `/files/141196/` (décès 1845-1888).
 - Collection Béthencourt : l'index donne des numéros de contrat par nom et par village ; croiser les listes révèle les noms d'un même contrat.
@@ -58,7 +62,7 @@ Bibliothèque standard seulement, sortie déterministe : ne jamais itérer un `s
 `gabarit.html` + `style.css` + `app.js`, fondus dans `index.html`. Pas de dépendance hors Leaflet et Google Fonts.
 
 - Adresse : `#/vue/argument;p=personne;s=source`. Tout ce qui s'ouvre passe par `aller()`, pour que le bouton Retour le referme.
-- Couleurs des branches : lin (Leclercq), brique (Lesire), seigle (Jastrzębski), sapin (Bezyk). Elles désignent une famille, jamais un niveau de preuve. Le texte reste à l'encre.
+- Couleurs des branches, une par arrière-grand-parent de Vincent : lin (Leclercq), brique (Lesire), seigle (Jastrzębski), sapin (Bezyk), prune (Molnar), azur (Zadłużny), mûre (Delporte), olive (Delcroix). Dans cet ordre, deux voisines restent distinctes pour un daltonien : le revérifier avant d'en changer. Elles désignent une famille, jamais un niveau de preuve. Le texte reste à l'encre.
 - Un niveau de preuve se lit à la forme du signe et au texte, jamais à la couleur seule.
 - Part d'un ancêtre dans l'éventail : proportionnelle à (nombre d'ancêtres terminaux)^0,64. Un parent inconnu garde une case « ? ».
 

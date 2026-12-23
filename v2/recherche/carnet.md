@@ -4,6 +4,30 @@ Fichier généré par `python3 v2/build.py` depuis `donnees/complements.json` : 
 
 ## 23 décembre 2026
 
+### Trouvé · Le côté de Sylvie entre dans l'arbre
+
+Douze ancêtres maternels décédés, repris des deux arbres de Vincent. Le fichier des décès en confirme quatre : Pierre Molnar, Françoise Zadluzny, Paul Delporte et Julie Delcroix. Les liens de parenté reposent encore sur la mémoire familiale.
+
+Sources : Fichier des décès, Insee ; Arbre de Vincent.
+
+### À suivre · Une piste près de Kalisz
+
+Françoise Nowicka est née à « Aleksandrja » d'une mère « Dziecielha ». Dans la paroisse de Godziesze Wielkie, le hameau d'Aleksandria abrite des Dzięcielski en 1845 et des Zadłużny en 1846. Ces derniers vivaient en 1812 au lieu-dit Zadłuże, d'où vient sans doute leur nom. C'est un indice : les registres de 1894 ne sont pas indexés.
+
+Sources : Index de Godziesze ; [Les Zadłużny dans l'index](https://geneteka.genealodzy.pl/index.php?op=gt&lang=pol&bdm=B&w=15wp&rid=B&search_lastname=Zad%C5%82u%C5%BCn*&from_date=1780&to_date=1925) ; [Histoire de la commune de Brzeziny](https://brzeziny-gmina.pl/cms/1188).
+
+### Pas trouvé · Michel Molnar et Maria Varga
+
+Aucun relevé en ligne pour Sárisáp. Michel, mort en 1972 selon l'arbre, n'est pas dans le fichier des décès, ni sous son nom, ni par son année de naissance en Seine-et-Marne. Yvernailles est un hameau d'Aubepierre-Ozouer-le-Repos : sa mairie peut chercher l'acte.
+
+Sources : Fichier des décès, Insee.
+
+### Bloqué · Les dossiers de mineurs
+
+Les Archives nationales du monde du travail, à Roubaix, conservent des dossiers de mineurs du Nord et du Pas-de-Calais. Leur moteur de recherche écarte les robots : à consulter soi-même, pour François Molnar d'abord.
+
+Sources : [Recherche des mineurs, ANMT](https://recherche-anmt.culture.gouv.fr/archive/recherche/mineursfond/n:85).
+
 ### Trouvé · Le vrai nom de Clémence Aufreville
 
 Son acte de naissance de Douai recopie le billet qu'elle portait : elle s'appelle Augustine Jeanne Bourgeois, née le 7 mai 1838 à Saint-Pol de Jeanne Bourgeois, demeurant à Dole. On croyait cette branche fermée.
@@ -183,3 +207,7 @@ Sources : Table des mariages, 1792-1802 ; Portions ménagères de Harnes.
 - **Magdalena : Chyłek ou Dopart ?** Deux actes disent Chyłek, l'index du mariage de 1875 dit Dopart. Or une Magdalena Chyłek a épousé Paweł Dopart en 1867, et il meurt en 1871. *Retenu : née Chyłek, veuve Dopart. Les documents avaient tous raison.*
 - **Clémentine Leclercq, née en 1767 ou en 1771 ?** L'acte de 1857 la dit âgée de 90 ans ; l'arbre en ligne la fait naître le 24 août 1771. *Son baptême à Noyelles-sous-Lens.*
 - **Eugénie et Angèle Lesire, toutes deux nées en 1897** Eugénie naît le 4 mars 1897 à Noyelles. Le recensement de 1921 donne à sa sœur Angèle la même année, à Biache. Deux naissances la même année sont presque impossibles : l'âge d'Angèle est sans doute inexact, ou l'une des deux n'est pas la fille du couple. *Les actes de naissance de Noyelles et de Biache-Saint-Vaast.*
+- **La femme de Paul Delporte : Irène ou Julie ?** L'arbre de Vincent dit Irène, l'arbre en ligne Julie Delcroix. Le fichier des décès connaît une Julie Célinie, née et morte aux dates de l'arbre en ligne. Irène peut être son prénom d'usage. *Le livret de famille de Paul Delporte, ou un souvenir de famille.*
+- **Françoise Zadluzny : morte en 2013 ou en 2014 ?** L'arbre de Vincent dit 2014, l'arbre en ligne le 12 mars 2013 à Avion, le fichier des décès le 12 mars 2013 à Achicourt. *Retenu : le 12 mars 2013 à Achicourt, selon l'Insee.*
+- **Quelle Aleksandria ?** Plusieurs villages polonais portent ce nom. Celui de la paroisse de Godziesze Wielkie, près de Kalisz, est le plus probable : des Dzięcielski et des Zadłużny y vivent dans les années 1840. Mais aucun Nowicki n'y est indexé. *L'acte de naissance de Françoise Nowicka, en 1894.*
+- **Où est « Merbek » ?** Deux lieux d'Allemagne conviennent : Meerbeck, cité minière de Moers bâtie à partir de 1904, et Merbeck, un village de Wegberg. *L'acte de naissance ou de mariage de François, ou sa carte d'étranger.*

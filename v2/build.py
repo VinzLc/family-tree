@@ -18,10 +18,13 @@ sys.path.insert(0, str(RACINE))
 from builder.imgsize import image_size  # noqa: E402  (outil V1, lecture seule)
 
 DE_CUJUS = "p_vincent_leclercq"
-# Les quatre grands-parents de Jean-Marc ouvrent les quatre branches colorées.
+# Les huit arrière-grands-parents de Vincent ouvrent les huit branches colorées.
 BRANCHES = {"p_jules_leclercq": "leclercq", "p_eugenie_lesire": "lesire",
             "p_nikodem_jastrzebski": "jastrzebski", "p_ahafia_bezyk": "bezyk",
-            "p_andre_leclercq": "leclercq", "p_janina_jastrzebski": "jastrzebski"}
+            "p_andre_leclercq": "leclercq", "p_janina_jastrzebski": "jastrzebski",
+            "p_francois_molnar": "molnar", "p_francoise_zadluzny": "zadluzny",
+            "p_paul_delporte": "delporte", "p_julie_delcroix": "delcroix",
+            "p_pierre_molnar": "molnar", "p_nicole_delporte": "delporte"}
 RANG = {"acte": 0, "base": 1, "indice": 2, "arbre": 3, "famille": 4, "vide": 5, "vivant": -1}
 TYPE_NIVEAU = {"parish-record": "acte", "civil-record": "acte", "military-record": "acte",
                "passport": "acte", "census": "acte", "land-record": "acte", "assembly-record": "acte",
@@ -212,7 +215,6 @@ class Arbre:
                     self.sosa[a], self.gen[a] = 2 * self.sosa[i] + k, self.gen[i] + 1
                     self.br[a] = BRANCHES.get(a, self.br[i])
                     file.append(a)
-        self.br["p_sylvie_molnar"] = "maternelle"
         for _ in range(4):
             for i in self.P:
                 if i in self.br:

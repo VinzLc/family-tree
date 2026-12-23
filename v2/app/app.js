@@ -11,7 +11,7 @@ const NIVEAUX = {
   acte: "Lu sur un acte", base: "Relevé dans un index d'archives", indice: "Déduit de plusieurs indices", arbre: "Repris d'un arbre en ligne",
   famille: "Mémoire familiale", vide: "Inconnu", vivant: "Personne vivante"
 };
-const FAMILLES = { leclercq: "Leclercq", lesire: "Lesire", jastrzebski: "Jastrzębski", bezyk: "Bezyk" };
+const FAMILLES = { leclercq: "Leclercq", lesire: "Lesire", jastrzebski: "Jastrzębski", bezyk: "Bezyk", molnar: "Molnar", zadluzny: "Zadłużny", delporte: "Delporte", delcroix: "Delcroix" };
 const nom = p => [p.pr, p.no].filter(Boolean).join(" ");
 const de = t => (/^[AEIOUYÉÈÊH]/i.test(t) ? "d'" : "de ") + t;
 const dates = p => p.viv ? "" : p.na && p.de ? `${p.na} – ${p.de}` : p.na ? `né${p.sx === "F" ? "e" : ""} ${/^\d/.test(p.na) ? "en " : ""}${p.na}` : p.de ? `mort${p.sx === "F" ? "e" : ""} ${/^\d/.test(p.de) ? "en " : ""}${p.de}` : "dates inconnues";
@@ -25,6 +25,7 @@ const rond = n => {
     vivant: '<circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' }[n] || "";
   return `<svg class="nv" viewBox="0 0 12 12" role="img" aria-label="${NIVEAUX[n]}">${f}</svg>`;
 };
+const tranche = t => /^Retenu/.test(t) ? esc(t) : `Pour trancher&nbsp;: ${esc(t.charAt(0).toLowerCase() + t.slice(1))}`;
 const preuve = n => `<span class="preuve">${rond(n)}${NIVEAUX[n]}</span>`;
 
 /* parenté */
@@ -95,8 +96,7 @@ const cellules = [];
     cellules.push({ id, g, a0, a1 });
     const [pe, me] = parents(id); if (!pe && !me) return;
     let part;
-    if (id === RACINE) part = .915;
-    else if (!pe) part = .3; else if (!me) part = .7;
+    if (!pe) part = .3; else if (!me) part = .7;
     else { const x = poids(pe) ** .64, y = poids(me) ** .64; part = x / (x + y); }
     const m = a0 + (a1 - a0) * part;
     pe ? pose(pe, g + 1, a0, m) : cellules.push({ id: null, de: id, g: g + 1, a0, a1: m });
@@ -134,7 +134,7 @@ function etiquette(c) {
   if (nl > 1 && l[0] == null) l[0] = p.pr ? p.pr.split(" ")[0] : "";
   l = l.filter(t => t && (t !== an || mesure(t, f) <= place + 8));
   const rot = th >= 0 ? th - 90 : th + 90, x = th >= 0 ? rm : -rm, h = f * 1.14, y0 = -(l.length - 1) * h / 2 + f * .34;
-  return `<text transform="rotate(${rot.toFixed(2)}) translate(${x.toFixed(1)} 0)" text-anchor="middle" font-size="${f}">` + l.map((t, k) => `<tspan x="0" y="${(y0 + k * h).toFixed(1)}"${t === an ? ' class="an"' : t === p.no ? ' font-weight="600"' : ""}>${esc(t)}</tspan>`).join("") + "</text>";
+  return `<text transform="rotate(${rot.toFixed(2)}) translate(${x.toFixed(1)} 0)" text-anchor="middle" font-size="${f}">` + l.map((t, k) => `<tspan x="0" y="${(y0 + k * h).toFixed(1)}"${t === an ? ` class="an" font-size="${Math.min(f, f * (place - 4) / mesure(t, f)).toFixed(1)}"` : t === p.no ? ' font-weight="600"' : ""}>${esc(t)}</tspan>`).join("") + "</text>";
 }
 
 function vueEventail(v) {
@@ -156,7 +156,7 @@ function vueEventail(v) {
         <defs><pattern id="hachures" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F8F9F7"/><path d="M0 0V7" stroke="#D3D7D1" stroke-width="2.4"/></pattern></defs>
         <g class="plan">${c}${att}</g>
       </svg>
-      <div class="intro"><h1>Quatre familles, onze générations</h1><p>${D.gens.reduce((s, g) => s + g.vivant + g.acte + g.autre, 0)} ancêtres retrouvés pour Vincent. Pour ${D.complets}, chaque lien jusqu'à lui est appuyé sur un acte. Les autres restent à vérifier.</p></div>
+      <div class="intro"><h1>Huit familles, onze générations</h1><p>${D.gens.reduce((s, g) => s + g.vivant + g.acte + g.autre, 0)} ancêtres retrouvés pour Vincent. Pour ${D.complets}, chaque lien jusqu'à lui est appuyé sur un acte. Les autres restent à vérifier.</p></div>
       <div class="outils">
         <button class="bouton" type="button" id="b-preuves" aria-pressed="${EV.preuves}">Preuves</button>
         <div class="zoom"><button type="button" data-z=".77" aria-label="Dézoomer">−</button><button type="button" data-z="1.3" aria-label="Zoomer">+</button><button type="button" data-z="0">Tout voir</button></div>
@@ -274,16 +274,16 @@ const evenement = e => {
 function fiche() {
   const f = $("#fiche"), p = P[ici.p]; document.body.classList.toggle("avec-fiche", !!p);
   if (!p) { f.hidden = true; f.innerHTML = ""; return; }
-  const polonais = p.b === "jastrzebski" || p.b === "bezyk";
-  const epoque = p.vie ? D.faits.filter(x => x.fin >= p.vie[0] && x.debut <= p.vie[1] && (polonais ? x.zone === "galicie" || (p.ge <= 3 && x.debut > 1929) : x.zone === "artois")) : [];
+  const zone = { jastrzebski: "galicie", bezyk: "galicie", molnar: "hongrie", zadluzny: "kalisz" }[p.b] || "artois"; // pays d'avant l'arrivée dans les mines
+  const epoque = p.vie ? D.faits.filter(x => x.fin >= p.vie[0] && x.debut <= p.vie[1] && (x.zone === zone || (zone !== "artois" && p.ge <= 3 && x.debut > 1929))) : [];
   const cons = (p.u || []).map(u => ({ u: U[u], q: U[u].p.find(x => x !== p.id) }));
   const [pe, me] = parents(p.id), freres = p.pu ? U[p.pu].e.filter(x => x !== p.id) : [];
   const ch = chaine(p.id), contra = D.contradictions.filter(c => c.personnes.includes(p.id));
   const corps = {
     vie: () => p.viv ? `<p class="encart">Cette personne est vivante&nbsp;: seul son nom est affiché.</p>` :
-      `${p.notes ? `<p class="f-notes">${esc(p.notes)}</p>` : ""}${contra.map(c => `<div class="encart"><b>${esc(c.titre)}</b><br>${esc(c.texte)} ${esc(c.tranche)}</div>`).join("")}<ul class="faits">${(p.ev || []).map(evenement).join("") || "<li><span></span><div>Aucun fait daté pour l'instant.</div></li>"}</ul>
+      `${p.notes ? `<p class="f-notes">${esc(p.notes)}</p>` : ""}${contra.map(c => `<div class="encart"><b>${esc(c.titre)}</b><br>${esc(c.texte)} ${tranche(c.tranche)}</div>`).join("")}<ul class="faits">${(p.ev || []).map(evenement).join("") || "<li><span></span><div>Aucun fait daté pour l'instant.</div></li>"}</ul>
        ${epoque.length ? `<h3>À la même époque</h3><ul class="epoque">${epoque.map(x => `<li><b>${x.debut === x.fin ? x.debut : x.debut + "-" + x.fin}</b> <a class="lien" href="${x.url}" target="_blank" rel="noopener">${esc(x.titre)}</a>. ${esc(x.texte)}</li>`).join("")}</ul>` : ""}`,
-    famille: () => `${pe || me ? `<h3>Parents</h3><div class="puces">${[pe, me].filter(Boolean).map(x => aP(x)).join("")}</div>` : `<h3>Parents</h3><p class="preuve">${p.b === "maternelle" ? "Branche pas encore explorée" : "Inconnus à ce jour"}</p>`}
+    famille: () => `${pe || me ? `<h3>Parents</h3><div class="puces">${[pe, me].filter(Boolean).map(x => aP(x)).join("")}</div>` : `<h3>Parents</h3><p class="preuve">Inconnus à ce jour</p>`}
       ${cons.map(c => `${c.q ? `<h3>${P[c.q].sx === "F" ? "Épouse" : "Époux"}${c.u.m ? `, ${/^\d{4}$/.test(c.u.m) ? "en " : /^(vers|entre|avant)/.test(c.u.m) ? "" : "le "}${c.u.m}` : ""}</h3><div class="puces">${aP(c.q)}</div>` : ""}${c.u.e.length ? `<h3>Enfant${c.u.e.length > 1 ? "s" : ""}</h3><div class="puces">${c.u.e.map(x => aP(x)).join("")}</div>` : ""}`).join("")}
       ${freres.length ? `<h3>Frères et sœurs</h3><div class="puces">${freres.map(x => aP(x)).join("")}</div>` : ""}${p.va ? `<h3>Autres graphies</h3><p>${p.va.map(esc).join(", ")}</p>` : ""}`,
     preuves: () => {
@@ -396,7 +396,7 @@ function vueLieux(v) {
       marq[k] = window.L.marker([l.lat, l.lon], { title: l.nom, alt: l.nom, keyboard: true }).bindTooltip(l.nom, { direction: "top" }).on("click", () => aller({ arg: k })).addTo(carte);
     }
   } else $("#carte", v).innerHTML = '<p class="page">La carte a besoin d\'internet. La liste des lieux reste disponible.</p>';
-  const CADRES = { artois: [[50.30, 2.68], [50.52, 3.12]], galicie: [[49.2, 21.5], [50.05, 23.8]], tout: [[49.0, 2.4], [50.9, 23.8]] };
+  const CADRES = { artois: [[50.30, 2.68], [50.52, 3.12]], galicie: [[49.2, 21.5], [50.05, 23.8]], tout: [[47.4, 2.4], [51.8, 23.8]] };
   const cadrer = k => carte && carte.fitBounds(CADRES[k], { animate: !calme });
   $$("[data-c]", v).forEach(b => b.onclick = () => cadrer(b.dataset.c));
   const maj = () => {
@@ -443,14 +443,14 @@ function vueEnquete(v) {
   const G = ["", "Parents", "Grands-parents", "Arrière-grands-parents"], mx = Math.max(...D.gens.map(g => g.vivant + g.acte + g.autre)), total = D.gens.reduce((s, g) => s + g.acte, 0), aP_ = D.gens.reduce((s, g) => s + g.autre, 0);
   const ST = { trouve: "Trouvé", corrige: "Corrigé", "pas-trouve": "Pas trouvé", bloque: "Bloqué", "a-suivre": "À suivre" };
   v.innerHTML = `<div class="page enq"><h1>Où en est l'enquête</h1><p class="chapo">Ce qui est prouvé, ce qui ne l'est pas, et l'acte qui ferait le plus avancer l'arbre.</p>
-    <section><h2>${total} ancêtres prouvés, ${aP_} à vérifier</h2><p>Un ancêtre est prouvé quand un document lu nomme le lien avec son enfant. ${D.complets} le sont de bout en bout, jusqu'à Vincent ; les ${total - D.complets} autres dépendent d'un maillon encore ouvert plus bas. La branche de Sylvie n'est pas encore explorée.</p>
-      <div class="gens">${D.gens.map(g => { const n = g.acte + g.vivant; return `<div><span>${G[g.g] || g.g + "ᵉ génération"}</span><span class="bar" title="${n} prouvés, ${g.autre} à vérifier">${n ? `<i style="width:${n / mx * 74}%"></i>` : ""}${g.autre ? `<i class="a" style="width:${g.autre / mx * 74}%"></i>` : ""}<em>${g.vivant ? "2 vivants" : n && g.autre ? `${n} prouvé${n > 1 ? "s" : ""}, ${g.autre} à vérifier` : n ? `${n} prouvé${n > 1 ? "s" : ""}` : `${g.autre} à vérifier`}</em></span></div>`; }).join("")}</div>
-      <div class="cles"><span><i></i>Lu sur un acte</span><span><i class="a"></i>À vérifier : index, indices ou arbre en ligne</span></div></section>
+    <section><h2>${total} ancêtres prouvés, ${aP_} à vérifier</h2><p>Un ancêtre est prouvé quand un document lu nomme le lien avec son enfant. ${D.complets} le sont de bout en bout, jusqu'à Vincent ; les ${total - D.complets} autres dépendent d'un maillon encore ouvert plus bas.</p>
+      <div class="gens">${D.gens.map(g => { const n = g.acte + g.vivant; return `<div><span>${G[g.g] || g.g + "ᵉ génération"}</span><span class="bar" title="${n} prouvés, ${g.autre} à vérifier">${n ? `<i style="width:${n / mx * 74}%"></i>` : ""}${g.autre ? `<i class="a" style="width:${g.autre / mx * 74}%"></i>` : ""}<em>${[g.vivant && `${g.vivant} vivant${g.vivant > 1 ? "s" : ""}`, g.acte && `${g.acte} prouvé${g.acte > 1 ? "s" : ""}`, g.autre && `${g.autre} à vérifier`].filter(Boolean).join(", ")}</em></span></div>`; }).join("")}</div>
+      <div class="cles"><span><i></i>Lu sur un acte</span><span><i class="a"></i>À vérifier : index, indices, arbre en ligne ou mémoire familiale</span></div></section>
     <section><h2>Les prochaines preuves</h2><p>Les liens où la chaîne casse, classés par nombre d'ancêtres qui en dépendent.</p>
       <ul class="priorites">${D.prochaines.map(x => { const d = D.demandes.find(d => d.prouve === x.p); return `<li><div class="nb">${x.n}<small>ancêtre${x.n > 1 ? "s" : ""}</small></div><div><h3>Qui étaient les parents ${/^[AEIOUYÉÈH]/i.test(P[x.p].pr) ? "d'" : "de "}${esc(nom(P[x.p]))}&nbsp;?</h3><p>${d ? `À lire&nbsp;: ${esc(d.acte.charAt(0).toLowerCase() + d.acte.slice(1))}, ${esc(d.lieu)}, ${esc(d.date)}. ${esc(d.pourquoi)}${d.url ? ` <a class="lien" href="${d.url}" target="_blank" rel="noopener">Voir le registre</a>` : ""}` : "Acte à identifier : son mariage ou son baptême."}</p><div class="puces">${aP(x.p)}</div></div></li>`; }).join("")}</ul>
       ${D.demandes.filter(d => !d.prouve).length ? `<h3 style="margin-top:26px">Autres actes utiles</h3><ul class="lignes">${D.demandes.filter(d => !d.prouve).map(d => `<li><span class="st">À demander</span><div><b>${esc(d.acte)}</b>, ${esc(d.lieu)}, ${esc(d.date)}<p>${esc(d.pourquoi)}</p>${d.url ? `<a class="lien" href="${d.url}" target="_blank" rel="noopener">Le registre aux archives de Rzeszów</a>` : ""}</div></li>`).join("")}</ul>` : ""}</section>
     <section><h2>Le carnet</h2><p>Ce qui a été cherché, trouvé, corrigé, ou pas trouvé.</p><ul class="lignes">${D.journal.map(j => `<li><span class="st st-${j.statut}">${ST[j.statut]}</span><div><h3>${esc(j.titre)}</h3><p>${esc(j.texte)}</p>${j.sources || j.liens ? `<div class="renvois">${(j.sources || []).map(s => aS(s)).join("")}${(j.liens || []).map(x => `<a class="lien" href="${x.url}" target="_blank" rel="noopener">${esc(x.titre)}</a>`).join("")}</div>` : ""}${j.personnes.length ? `<div class="puces">${j.personnes.map(p => aP(p)).join("")}</div>` : ""}</div></li>`).join("")}</ul></section>
-    <section><h2>Les documents qui se contredisent</h2><ul class="lignes" style="margin-top:16px">${D.contradictions.map(c => `<li><span class="st">${/^Retenu/.test(c.tranche) ? "Tranché" : "Ouvert"}</span><div><h3>${esc(c.titre)}</h3><p>${esc(c.texte)}</p><p class="tranche">${/^Retenu/.test(c.tranche) ? "" : "Pour trancher&nbsp;: "}${esc(c.tranche)}</p><div class="puces">${c.personnes.map(p => aP(p)).join("")}</div></div></li>`).join("")}</ul></section>
+    <section><h2>Les documents qui se contredisent</h2><ul class="lignes" style="margin-top:16px">${D.contradictions.map(c => `<li><span class="st">${/^Retenu/.test(c.tranche) ? "Tranché" : "Ouvert"}</span><div><h3>${esc(c.titre)}</h3><p>${esc(c.texte)}</p><p class="tranche">${tranche(c.tranche)}</p><div class="puces">${c.personnes.map(p => aP(p)).join("")}</div></div></li>`).join("")}</ul></section>
     <section><h2>Ce que le contrôle automatique signale</h2><p>À chaque construction, un programme cherche les dates impossibles ou douteuses. Il signale, il ne corrige pas.</p><ul class="lignes">${D.alertes.map(a => `<li><span class="st">${/^Expliqué/.test(a.note) ? "Expliqué" : "À vérifier"}</span><div>${esc(a.texte)}${a.note ? `<p class="tranche">${esc(a.note.replace(/^Expliqué : /, "").replace(/^./, c => c.toUpperCase()))}</p>` : ""}</div></li>`).join("")}</ul></section></div>`;
 }
 
