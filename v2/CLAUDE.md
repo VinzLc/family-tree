@@ -12,6 +12,8 @@ Bibliothèque standard seulement, sortie déterministe : ne jamais itérer un `s
 
 `donnees/site.json` décrit la page : personne de départ, titre, familles et couleurs, cadres de la carte, vues. `python3 v2/build.py --site NOM` construit `v2/NOM/index.html` depuis `v2/NOM/donnees/` (`site.json`, `complements.json`), sans données V1. Une famille peut emprunter la couleur d'une autre (troisième valeur). Après un changement du moteur, vérifier les deux pages.
 
+`anais/` : l'ascendance d'Anaïs Ferron, publiée le 23 décembre 2026 à la demande de Vincent. Mêmes règles de preuve et de vie privée. Ne jamais y montrer une image des Archives de la Somme : leurs conditions l'interdisent, on cite et on transcrit seulement.
+
 ## Règles de preuve
 
 - **On ne crée jamais un fait sans source.** Une hypothèse va dans `contradictions`, `journal` ou un bloc `doute` du récit, pas dans `peoplePatch`.

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferron et Boucher, l'enquête</title>
+<meta name="description" content="Les ancêtres d'Anaïs Ferron, de la Mayenne à la Picardie et à la Normandie.">
+<meta name="theme-color" content="#F3F4F1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28 4 10A20 20 0 0 1 10 5z' fill='%234F78C4'/%3E%3Cpath d='M16 28 11 4a20 20 0 0 1 5-1z' fill='%23C4553B'/%3E%3Cpath d='M16 28V3a20 20 0 0 1 5 1z' fill='%23D19A1F'/%3E%3Cpath d='m16 28 6-23a20 20 0 0 1 6 5z' fill='%233E8E63'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<style>
+:root{
+  --craie:#F3F4F1; --papier:#FFFFFF; --charbon:#1A1C1E; --suie:#4E5356; --cendre:#6F7577; --trait:#DCDED8; --voile:#E8EAE5;
+  --leclercq:#4F78C4; --lesire:#C4553B; --jastrzebski:#D19A1F; --bezyk:#3E8E63; --racine:#5E6467;
+  --molnar:#8A4FB5; --zadluzny:#2BA3C9; --delporte:#A63A6B; --delcroix:#8F8A12;
+  --leclercq-c:#A7BBE1; --lesire-c:#E2AA9D; --jastrzebski-c:#E9CD8F; --bezyk-c:#9FC7B1; --racine-c:#D3D6D3;
+  --molnar-c:#C9AEDC; --zadluzny-c:#9BD3E5; --delporte-c:#D9A3BA; --delcroix-c:#CCCA90;
+  --ui:"Bricolage Grotesque",system-ui,sans-serif; --lecture:"Source Serif 4",Georgia,serif;
+  --barre:56px; --fiche:420px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--craie);color:var(--charbon);font:400 15px/1.5 var(--ui);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--charbon);outline-offset:2px;border-radius:3px}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;max-width:100%;height:auto}
+h1{font-size:clamp(28px,3.6vw,44px);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:16px;line-height:1.3;font-weight:600}
+.saut{position:fixed;left:-999px;top:8px;background:var(--charbon);color:#fff;padding:8px 14px;z-index:50}
+.saut:focus{left:8px}
+
+/* barre */
+.barre{position:sticky;top:0;z-index:20;height:var(--barre);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:0 20px;background:var(--craie);border-bottom:1px solid var(--trait)}
+.marque{font-weight:600;font-size:17px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.marque span{color:var(--cendre);font-weight:400}
+nav{display:flex;gap:2px}
+nav a{padding:7px 13px;border-radius:7px;text-decoration:none;color:var(--suie);font-weight:500}
+nav a:hover{background:var(--voile)}
+nav a[aria-current]{background:var(--charbon);color:#fff}
+.cherche{justify-self:end;display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--trait);border-radius:8px;background:var(--papier);color:var(--suie)}
+.cherche:hover{border-color:var(--cendre)}
+.cherche svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+kbd{font:500 12px var(--ui);color:var(--cendre)}
+
+/* commun */
+.page{max-width:1120px;margin:0 auto;padding:44px 24px 96px}
+.chapo{max-width:62ch;margin-top:14px;color:var(--suie);font-size:17px}
+.lien{color:inherit;text-decoration:underline;text-decoration-color:var(--cendre);text-underline-offset:3px;text-decoration-thickness:1px}
+.lien:hover{text-decoration-color:currentColor}
+.nv{width:12px;height:12px;flex:none;display:inline-block;vertical-align:-1px}
+.preuve{display:inline-flex;align-items:center;gap:6px;color:var(--suie);font-size:13.5px}
+.puce{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 8px;border-radius:99px;background:var(--papier);border:1px solid var(--trait);font-size:14px;line-height:1.35;text-decoration:none}
+.puce:hover{border-color:var(--cendre)}
+.puce i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--racine));flex:none}
+.puces{display:flex;flex-wrap:wrap;gap:6px}
+.neuf{font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--charbon);color:#fff}
+.bouton{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--trait);border-radius:8px;background:var(--papier);font-weight:500;text-decoration:none;white-space:nowrap}
+.bouton:hover{border-color:var(--cendre)}
+.bouton[aria-pressed=true]{background:var(--charbon);border-color:var(--charbon);color:#fff}
+.b-leclercq{--c:var(--leclercq);--cc:var(--leclercq-c)}.b-lesire{--c:var(--lesire);--cc:var(--lesire-c)}
+.b-jastrzebski{--c:var(--jastrzebski);--cc:var(--jastrzebski-c)}.b-bezyk{--c:var(--bezyk);--cc:var(--bezyk-c)}
+.b-molnar{--c:var(--molnar);--cc:var(--molnar-c)}.b-zadluzny{--c:var(--zadluzny);--cc:var(--zadluzny-c)}
+.b-delporte{--c:var(--delporte);--cc:var(--delporte-c)}.b-delcroix{--c:var(--delcroix);--cc:var(--delcroix-c)}
+.b-racine{--c:var(--racine);--cc:var(--racine-c)}
+
+/* éventail */
+.eventail{position:relative;height:calc(100dvh - var(--barre));display:grid;grid-template-rows:1fr auto;overflow:hidden}
+.toile{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.toile:active{cursor:grabbing}
+.toile>svg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.intro{position:absolute;left:20px;top:22px;max-width:292px;pointer-events:none}
+.intro h1{font-size:27px}
+.intro p{margin-top:9px;color:var(--suie)}
+.outils{position:absolute;right:20px;top:20px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.zoom{display:flex;border:1px solid var(--trait);border-radius:8px;background:var(--papier);overflow:hidden}
+.zoom button{width:36px;height:34px;text-align:center;font-size:18px;line-height:1}
+.zoom button+button{border-left:1px solid var(--trait)}
+.zoom button:last-child{width:auto;padding:0 11px;font-size:14px;font-weight:500}
+.zoom button:hover{background:var(--voile)}
+.legende{display:grid;gap:5px;justify-items:end;margin-top:4px;font-size:13.5px;color:var(--suie)}
+.legende span{display:flex;align-items:center;gap:7px}
+.legende i{width:16px;height:11px;border-radius:3px;background:var(--cc);border-bottom:3px solid var(--c)}
+.cell{cursor:pointer}
+.cell .fond{fill:var(--cc);stroke:var(--craie);stroke-width:2.4;transition:fill .25s,opacity .25s}
+.cell .bord{fill:var(--c);transition:opacity .25s}
+.cell text{fill:var(--charbon);font-family:var(--ui);pointer-events:none;transition:opacity .25s}
+.cell .an{fill:var(--suie)}
+.cell:hover .fond{filter:brightness(.94)}
+.cell:focus{outline:none}
+.cell:focus-visible .fond{stroke:var(--charbon);stroke-width:3}
+.cell.inconnue{cursor:default}
+.cell.inconnue .fond{fill:none;stroke:var(--trait);stroke-width:1.4;stroke-dasharray:4 4}
+.cell.inconnue text{fill:var(--cendre)}
+.mode-preuves .cell.np .fond{fill:url(#hachures)}
+.mode-preuves .cell.np .bord{opacity:.35}
+.mode-preuves .cell.np text{opacity:.72}
+.attente{pointer-events:none;opacity:0;transition:opacity .25s}
+.mode-preuves .attente{opacity:1}
+.attente circle{fill:var(--charbon)}
+.attente text{fill:#fff;font:600 13px var(--ui);text-anchor:middle}
+.mode-annee .cell .fond{fill:var(--voile)}
+.mode-annee .cell .bord{opacity:.12}
+.mode-annee .cell text{opacity:.28}
+.mode-annee .cell.vit .fond{fill:var(--cc)}
+.mode-annee .cell.vit .bord,.mode-annee .cell.vit text{opacity:1}
+.mode-annee .cell.vit.peut .fond{fill:color-mix(in srgb,var(--cc) 45%,var(--voile))}
+.mode-annee .cell.vit.peut text{opacity:.75}
+.mode-chemin .cell:not(.chemin){opacity:.32}
+.cell.chemin .fond{stroke:var(--charbon);stroke-width:2.6}
+@media (prefers-reduced-motion:no-preference){
+  .pousse .cell{animation:pousse .5s both cubic-bezier(.2,.8,.3,1);animation-delay:calc(var(--g)*70ms)}
+  @keyframes pousse{from{opacity:0;transform:scale(.94)}}
+}
+.regle{border-top:1px solid var(--trait);background:var(--papier);padding:12px 20px 14px;display:grid;grid-template-columns:auto minmax(120px,230px) 1fr;gap:4px 20px;align-items:center}
+.regle .jouer{width:38px;height:38px;border-radius:50%;background:var(--charbon);color:#fff;display:grid;place-items:center}
+.regle .jouer svg{width:14px;height:14px;fill:currentColor}
+.regle output{display:block;min-height:44px}
+.regle b{display:block;font-size:22px;line-height:1.1;font-weight:600}
+.regle small{font-size:13.5px;color:var(--suie)}
+.piste{position:relative;height:52px}
+.piste svg{position:absolute;inset:0;width:100%;height:38px;overflow:visible}
+.piste .aire{fill:#C9CDC8}.piste .aire2{fill:#E3E5E0}
+.piste .curseur{stroke:var(--charbon);stroke-width:2}
+.piste input{position:absolute;left:0;right:0;top:0;width:100%;height:38px;margin:0;opacity:0;cursor:ew-resize}
+.piste input:focus-visible~.repere{outline:2px solid var(--charbon)}
+.piste .axe{position:absolute;left:0;right:0;bottom:-4px;height:16px;font-size:12px;color:var(--cendre)}
+.piste .axe span{position:absolute;transform:translateX(-50%)}
+.fait{grid-column:1/-1;font-size:14px;color:var(--suie);min-height:21px}
+
+/* fiche */
+#fiche{position:fixed;z-index:15;right:0;top:var(--barre);bottom:0;width:var(--fiche);max-width:100vw;background:var(--papier);border-left:1px solid var(--trait);overflow:auto;overscroll-behavior:contain}
+@media (min-width:1100px){body.avec-fiche #vue{margin-right:var(--fiche)}}
+.f-tete{padding:20px 22px 16px;border-top:5px solid var(--c);display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:start}
+.f-tete.photo{grid-template-columns:auto 1fr auto}
+.f-tete img{width:64px;height:80px;object-fit:cover;border-radius:6px;filter:grayscale(1)}
+.f-tete h2{font-size:25px}
+.f-tete p{color:var(--suie);margin-top:3px}
+.fermer{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:20px;line-height:1}
+.fermer:hover{background:var(--voile)}
+.onglets{display:flex;gap:18px;padding:0 22px;border-bottom:1px solid var(--trait);position:sticky;top:0;background:var(--papier);z-index:2}
+.onglets button{padding:10px 0;color:var(--suie);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.onglets button[aria-selected=true]{color:var(--charbon);border-color:var(--charbon)}
+.f-corps{padding:18px 22px 48px}
+.f-notes{font:400 16.5px/1.55 var(--lecture);margin-bottom:20px}
+.faits li{display:grid;grid-template-columns:18px 1fr;gap:0 8px;padding:10px 0;border-top:1px solid var(--trait)}
+.faits li:first-child{border-top:0;padding-top:0}
+.faits .nv{margin-top:5px}
+.faits time{display:block;color:var(--suie);font-size:13.5px}
+.faits b{font-weight:600}
+.faits small{display:block;font-size:14px;color:var(--suie);margin-top:2px}
+.renvois{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-size:13.5px}
+.f-corps h3{margin:24px 0 9px}
+.f-corps h3:first-child{margin-top:0}
+.epoque li{padding:7px 0;font-size:14px;color:var(--suie)}
+.epoque b{color:var(--charbon)}
+.maillons li{position:relative;padding:0 0 18px 26px}
+.maillons li::before{content:"";position:absolute;left:5px;top:16px;bottom:-2px;width:2px;background:var(--trait)}
+.maillons li:last-child::before{display:none}
+.maillons .nv{position:absolute;left:0;top:5px}
+.maillons p{font-size:14px;color:var(--suie);margin-top:2px}
+.encart{background:var(--craie);border-radius:8px;padding:12px 14px;font-size:14.5px;margin-bottom:18px}
+
+/* actes */
+.filtres{display:flex;flex-wrap:wrap;gap:7px;margin:26px 0 24px}
+.mur{display:flex;gap:18px;align-items:flex-start}
+.mur>div{flex:1;min-width:0}
+.carte{margin-bottom:22px;display:block;width:100%}
+.carte .im{background:var(--voile);border-radius:5px;overflow:hidden;border:1px solid var(--trait)}
+.carte .im img{width:100%;transition:opacity .2s}
+.carte:hover .im{border-color:var(--cendre)}
+.carte .tx{padding:20px 16px;font-size:14px;color:var(--suie)}
+.carte h3{margin-top:9px}
+.carte p{font-size:13.5px;color:var(--suie);display:flex;gap:7px;align-items:center;margin-top:2px;flex-wrap:wrap}
+
+/* visionneuse */
+#visionneuse{position:fixed;inset:0;z-index:40;background:#121416;color:#ECEDEA;display:grid;grid-template-columns:1fr 420px}
+.v-image{position:relative;overflow:hidden;cursor:grab;touch-action:none;min-width:0}
+.v-image:active{cursor:grabbing}
+.v-image>img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+.v-outils{position:absolute;left:16px;bottom:16px;display:flex;gap:6px}
+.v-outils button,.v-outils a,#visionneuse .fermer{min-width:36px;height:36px;padding:0 11px;border-radius:8px;background:#26292C;color:#ECEDEA;display:grid;place-items:center;text-decoration:none}
+.v-outils button:hover,.v-outils a:hover,#visionneuse .fermer:hover{background:#373B3F}
+.v-vues{position:absolute;left:16px;top:16px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 90px);overflow:auto}
+.v-vues button{width:54px;height:66px;border-radius:5px;overflow:hidden;border:2px solid transparent;opacity:.6}
+.v-vues button[aria-pressed=true]{border-color:#ECEDEA;opacity:1}
+.v-vues img{width:100%;height:100%;object-fit:cover}
+.v-texte{overflow:auto;padding:20px 24px 48px;border-left:1px solid #2B2F32;background:#1A1D1F}
+.v-texte header{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.v-texte h2{font-size:21px}
+.v-texte .ci{color:#A5AAAA;font-size:14px;margin-top:8px}
+.v-texte .preuve{color:#C7CBCA;margin-top:12px}
+.v-texte .note{margin-top:18px;font-size:15px}
+.v-texte .trans{margin-top:20px;padding-top:18px;border-top:1px solid #33383B;font:400 16.5px/1.62 var(--lecture);white-space:pre-wrap}
+.v-texte .choix{display:flex;gap:16px;margin-top:22px}
+.v-texte .choix button{color:#A5AAAA;padding-bottom:3px;border-bottom:2px solid transparent}
+.v-texte .choix button[aria-pressed=true]{color:#fff;border-color:#fff}
+.v-texte .choix+.trans{margin-top:12px}
+.v-texte .tn{margin-top:14px;font-size:13.5px;color:#A5AAAA}
+.v-texte h3{margin:26px 0 9px}
+.v-texte .puce{background:#26292C;border-color:#373B3F}
+.v-texte .puce:hover{border-color:#8B8F90}
+#visionneuse :focus-visible{outline-color:#fff}
+.v-vide{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#A5AAAA}
+.v-vide a{color:#fff}
+.nv{color:currentColor}
+
+/* frise */
+.frise{margin-top:36px;position:relative}
+.moment{display:grid;grid-template-columns:150px 200px 1fr;gap:28px;padding:26px 0;border-top:1px solid var(--trait);align-items:start}
+.moment .an{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.moment .an small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--suie);margin-top:7px;line-height:1.3}
+.moment .vg{border:1px solid var(--trait);border-radius:5px;overflow:hidden;height:132px;width:100%}
+.moment .vg:hover{border-color:var(--cendre)}
+.moment .vg img{width:100%;height:100%;object-fit:cover;object-position:top}
+.moment .tx p{font:400 17px/1.5 var(--lecture);margin:6px 0 12px;max-width:58ch}
+.moment.fond{padding:15px 0;color:var(--suie)}
+.moment.fond .an{font-size:20px;letter-spacing:-.01em;color:var(--cendre)}
+.moment.fond .tx{grid-column:2/-1;max-width:72ch}
+.sans-epoque .moment.fond{display:none}
+
+/* lieux */
+.lieux{height:calc(100dvh - var(--barre));display:grid;grid-template-columns:1fr 380px;grid-template-rows:1fr auto}
+#carte{grid-row:1;background:#E6E8E4;z-index:1}
+#carte .leaflet-tile-pane{filter:grayscale(.92) contrast(.92) brightness(1.06)}
+.l-liste{grid-column:2;grid-row:1/3;overflow:auto;border-left:1px solid var(--trait);background:var(--papier);padding:20px 22px 48px}
+.l-regle{padding:12px 20px 16px;background:var(--papier);border-top:1px solid var(--trait);display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.l-regle input{width:100%;accent-color:var(--charbon)}
+.l-regle b{font-size:20px;font-weight:600;min-width:130px}
+.bulle-lieu{display:grid;place-items:center;border-radius:50%;background:var(--charbon);color:#fff;font:600 13px var(--ui);border:2px solid #fff}
+.bulle-lieu.actif{background:var(--lesire)}
+.leaflet-tooltip{font:500 13px var(--ui)}
+.rang{display:flex;justify-content:space-between;gap:12px;width:100%;padding:9px 0;border-top:1px solid var(--trait)}
+.rang:hover b{text-decoration:underline;text-underline-offset:3px}
+.rang span{color:var(--suie)}
+.chrono li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--trait)}
+.chrono li>span:first-child{color:var(--suie)}
+.chrono small{display:block;color:var(--suie);font-size:14px}
+
+/* récit */
+.recit{display:grid;grid-template-columns:230px minmax(0,680px);gap:64px;justify-content:center;padding:44px 24px 120px}
+.sommaire{position:sticky;top:calc(var(--barre) + 40px);align-self:start}
+.sommaire a{display:block;padding:7px 0;text-decoration:none;color:var(--suie);line-height:1.3}
+.sommaire a small{display:block;font-size:13px;color:var(--cendre)}
+.sommaire a[aria-current]{color:var(--charbon);font-weight:600}
+.sommaire a:hover{color:var(--charbon)}
+.chap{margin-top:92px;scroll-margin-top:calc(var(--barre) + 28px)}
+.chap:first-of-type{margin-top:52px}
+.chap h2{font-size:32px;letter-spacing:-.02em}
+.chap .per{color:var(--suie);margin-top:5px}
+.chap figure{margin:22px 0 26px}
+.chap figure button{display:block;width:100%;height:250px;overflow:hidden;border-radius:5px;border:1px solid var(--trait)}
+.chap figure button.bande{height:auto!important}
+.chap figure button:hover{border-color:var(--cendre)}
+.chap figure img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.chap figcaption{font-size:13.5px;color:var(--suie);margin-top:7px}
+.chap p.t{font:400 19px/1.62 var(--lecture);margin-top:17px}
+.chap .lp{font-weight:500;text-decoration-color:var(--c);text-decoration-thickness:2px}
+.chap .doute{margin-top:22px;padding:14px 18px;background:var(--voile);border-radius:8px;font-size:15.5px}
+.chap .doute b{display:block;margin-bottom:2px}
+
+/* enquête */
+.enq section{margin-top:60px}
+.enq section>p{max-width:66ch;color:var(--suie);margin-top:7px}
+.gens{margin-top:20px;display:grid;gap:5px;max-width:760px}
+.gens div{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center}
+.gens .bar{display:flex;gap:2px;height:18px}
+.gens .bar i{height:100%;border-radius:0 4px 4px 0;background:var(--charbon);position:relative}
+.gens .bar i.a{background:repeating-linear-gradient(135deg,#A9AEAE 0 2px,var(--voile) 2px 5px)}
+.gens .bar em{font-style:normal;font-size:13.5px;color:var(--suie);padding-left:8px;white-space:nowrap;line-height:18px}
+.cles{display:flex;gap:18px;margin-top:14px;font-size:14px;color:var(--suie)}
+.cles i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--charbon)}
+.cles i.a{background:repeating-linear-gradient(135deg,#A9AEAE 0 2px,var(--voile) 2px 5px)}
+.priorites{margin-top:18px}
+.priorites li,.lignes li{display:grid;grid-template-columns:92px 1fr;gap:20px;padding:15px 0;border-top:1px solid var(--trait)}
+.priorites .nb{font-size:36px;font-weight:600;line-height:1;letter-spacing:-.03em}
+.priorites .nb small{display:block;font-size:13px;font-weight:400;letter-spacing:0;color:var(--suie);margin-top:4px}
+.lignes .st{font-weight:600;font-size:14px}
+.lignes li{grid-template-columns:104px 1fr}
+.lignes p,.priorites p{max-width:70ch;margin-top:3px}
+.lignes .puces,.priorites .puces{margin-top:9px}
+.st-trouve{color:#2C6B4A}.st-corrige{color:#8A3B28}.st-bloque,.st-pas-trouve{color:var(--suie)}
+.enq .tranche{color:var(--suie);font-size:14px}
+
+/* recherche, bulle */
+#recherche{border:1px solid var(--trait);border-radius:12px;padding:0;width:min(560px,calc(100vw - 32px));margin:12vh auto auto;box-shadow:0 18px 60px rgba(20,24,26,.22);background:var(--papier);color:inherit}
+#recherche::backdrop{background:rgba(20,24,26,.32)}
+#q{width:100%;border:0;border-bottom:1px solid var(--trait);padding:16px 18px;font-size:18px;background:none;outline:none}
+#resultats{max-height:52vh;overflow:auto;padding:6px}
+#resultats button{display:flex;width:100%;align-items:baseline;gap:10px;padding:9px 12px;border-radius:7px}
+#resultats button i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--trait));flex:none}
+#resultats button span{color:var(--suie);margin-left:auto;font-size:13.5px;text-align:right}
+#resultats [aria-selected=true]{background:var(--voile)}
+#resultats p{padding:14px;color:var(--suie)}
+#bulle{position:fixed;z-index:30;pointer-events:none;background:var(--charbon);color:#fff;padding:8px 12px;border-radius:7px;max-width:280px;font-size:14px;line-height:1.35}
+#bulle b{display:block;font-size:15px}
+#bulle span{color:#C7CBCA}
+
+@media (max-width:900px){
+  :root{--barre:52px}
+  .barre{grid-template-columns:1fr auto;padding:0 16px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--papier);border-top:1px solid var(--trait);justify-content:space-between;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav a{padding:9px 7px;font-size:13.5px}
+  .cherche span,.cherche kbd{display:none}
+  .cherche{width:40px;height:40px;justify-content:center;padding:0}
+  .page{padding:30px 16px 110px}
+  .eventail,.lieux{height:calc(100dvh - var(--barre) - 51px)}
+  .toile{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+  .toile>svg{position:static;grid-row:2;min-height:0}
+  .intro{position:static;grid-row:1;max-width:none;padding:14px 16px 6px}
+  .intro h1{font-size:23px}
+  .outils{position:static;grid-row:3;flex-direction:row;justify-content:space-between;align-items:center;padding:6px 16px 12px}
+  .legende{display:none}
+  .regle{grid-template-columns:auto 1fr;padding:10px 16px 12px;gap:4px 14px}
+  .piste{grid-column:1/-1}
+  .regle output{min-height:40px}
+  #fiche{width:100%;top:auto;height:72dvh;bottom:0;border-left:0;border-top:1px solid var(--trait);border-radius:14px 14px 0 0;z-index:25;box-shadow:0 -10px 40px rgba(20,24,26,.18)}
+  #visionneuse{grid-template-columns:1fr;grid-template-rows:46dvh 1fr}
+  .v-texte{border-left:0;border-top:1px solid #2B2F32;padding:18px 18px 40px}
+  .moment{grid-template-columns:1fr;gap:12px}
+  .moment.fond .tx{grid-column:auto}
+  .moment .an small{display:inline;margin-left:9px}
+  .moment .vg{height:150px}
+  .lieux{grid-template-columns:1fr;grid-template-rows:46dvh auto 1fr;height:auto;padding-bottom:60px}
+  .l-liste{grid-column:1;grid-row:3;border-left:0;overflow:visible}
+  .l-regle{grid-row:2;grid-template-columns:auto 1fr;padding:10px 16px}
+  .l-regle .bouton{grid-column:1/-1;justify-self:start}
+  .recit{grid-template-columns:minmax(0,1fr);gap:0;padding:28px 16px 110px}
+  .sommaire{position:static;margin-top:22px;display:none}
+  .chap{margin-top:64px}.chap h2{font-size:27px}.chap p.t{font-size:18px}
+  .chap figure button{height:190px}
+  .gens div{grid-template-columns:104px 1fr}
+  .gens .bar em{font-size:12.5px}
+  .priorites li,.lignes li{grid-template-columns:1fr;gap:5px}
+  .mur{gap:12px}
+}
+@media (pointer:coarse){.filtres .bouton,.puce,.renvois a{min-height:38px}.renvois a{display:inline-flex;align-items:center}}
+
+.b-ferron{--c:var(--leclercq);--cc:var(--leclercq-c)}
+.b-leroy{--c:var(--lesire);--cc:var(--lesire-c)}
+.b-rohaut{--c:var(--jastrzebski);--cc:var(--jastrzebski-c)}
+.b-guffroy{--c:var(--bezyk);--cc:var(--bezyk-c)}
+.b-boucher{--c:var(--molnar);--cc:var(--molnar-c)}
+.b-guenard{--c:var(--zadluzny);--cc:var(--zadluzny-c)}
+.b-boury{--c:var(--delporte);--cc:var(--delporte-c)}
+.b-leriche{--c:var(--delcroix);--cc:var(--delcroix-c)}
+</style>
+</head>
+<body>
+<a class="saut" href="#vue">Aller au contenu</a>
+<header class="barre">
+  <a class="marque" href="#/eventail">Ferron <span>et</span> Boucher</a>
+  <nav aria-label="Vues">
+    <a href="#/eventail" data-vue="eventail">Éventail</a>
+    <a href="#/actes" data-vue="actes">Actes</a>
+    <a href="#/lieux" data-vue="lieux">Lieux</a>
+    <a href="#/enquete" data-vue="enquete">Enquête</a>
+  </nav>
+  <button class="cherche" type="button" id="ouvrir-recherche" aria-label="Rechercher">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4.5 4.5"/></svg>
+    <span>Rechercher</span><kbd>⌘K</kbd>
+  </button>
+</header>
+<main id="vue" tabindex="-1"></main>
+<aside id="fiche" aria-label="Fiche de la personne" hidden></aside>
+<div id="visionneuse" role="dialog" aria-modal="true" aria-label="Document" hidden></div>
+<dialog id="recherche" aria-label="Rechercher">
+  <input type="search" id="q" placeholder="Une personne, un acte, un lieu" autocomplete="off" spellcheck="false">
+  <ul id="resultats"></ul>
+</dialog>
+<div id="bulle" hidden></div>
+<noscript><p class="page">Cette page a besoin de JavaScript.</p></noscript>
+<script type="application/json" id="donnees">{"racine":"a_anais","site":{"prenom":"Anaïs","titre":"Ferron et Boucher","accroche":"Huit familles, douze générations","resume":"Les liens les plus récents viennent de la mémoire familiale ; plus haut, beaucoup sont lus sur un acte.","familles":[["ferron","Ferron","leclercq"],["leroy","Leroy","lesire"],["rohaut","Rohaut","jastrzebski"],["guffroy","Guffroy","bezyk"],["boucher","Boucher","molnar"],["guenard","Guénard","zadluzny"],["boury","Boury","delporte"],["leriche","Leriche","delcroix"]],"zones":{},"cadres":[["Somme",[[49.8,1.6],[50.35,2.75]]],["Mayenne",[[47.76,-1.15],[48.02,-0.65]]],["Tout",[[47.6,-1.3],[50.8,3.2]]]],"vues":["eventail","actes","lieux","enquete"]},"P":{"a_anais":{"id":"a_anais","pr":"Anaïs","no":"Ferron","sx":"F","b":"racine","so":1,"viv":true,"pu":"u1","f":{"niveau":"vivant","preuve":"Personnes vivantes : filiation connue de la famille."}},"a_arnaud":{"id":"a_arnaud","pr":"Arnaud","no":"Ferron","sx":"M","b":"racine","so":2,"ge":1,"viv":true,"u":["u1"],"pu":"u2","f":{"niveau":"vivant","preuve":"Personnes vivantes : filiation connue de la famille."}},"a_sophie":{"id":"a_sophie","pr":"Sophie","no":"Boucher","sx":"F","b":"racine","so":3,"ge":1,"viv":true,"u":["u1"],"pu":"u3","f":{"niveau":"famille","preuve":"Filiation connue de la famille. Aucun acte lu.","sources":["s_vincent"]}},"a_jack":{"id":"a_jack","pr":"Jack","no":"Ferron","sx":"M","b":"ferron","so":4,"ge":2,"viv":true,"u":["u2"],"pu":"u4","f":{"niveau":"famille","preuve":"Filiation connue de la famille. Aucun acte lu.","sources":["s_vincent"]}},"a_gisele_rohaut":{"id":"a_gisele_rohaut","pr":"Gisèle","no":"Rohaut","sx":"F","b":"rohaut","so":5,"ge":2,"viv":true,"u":["u2"],"pu":"u5","f":{"niveau":"famille","preuve":"Filiation connue de la famille. Aucun acte lu.","sources":["s_vincent"]}},"a_daniele":{"id":"a_daniele","pr":"Danièle","no":"Boury","sx":"F","b":"boury","so":7,"ge":2,"viv":true,"u":["u3"],"pu":"u7","f":{"niveau":"famille","preuve":"Filiation connue de la famille. Aucun acte lu.","sources":["s_vincent"]}},"a_rene_boucher":{"id":"a_rene_boucher","pr":"René","no":"Boucher","sx":"M","b":"boucher","so":6,"ge":2,"na":"1941","de":"1994","ev":[{"t":"Naissance","k":"birth","d":"31 mai 1941","a":1941,"l":"Allery (Somme)","s":["s_insee"],"n":"base","g":"allery"},{"t":"Décès","k":"death","d":"3 janvier 1994","a":1994,"l":"Amiens (Somme)","s":["s_insee"],"n":"base","g":"amiens"}],"u":["u3"],"pu":"u6","vie":[1941,1994,false,false],"f":{"niveau":"famille","preuve":"Filiation connue de la famille. Aucun acte lu.","sources":["s_vincent"]}},"a_felix":{"id":"a_felix","pr":"Félix","no":"Ferron","va":["Félix Paul Noël Germain, dans le fichier des décès"],"sx":"M","b":"ferron","so":8,"ge":3,"na":"1914","de":"1995","ev":[{"t":"Naissance","k":"birth","d":"25 décembre 1914","a":1914,"l":"Domart-en-Ponthieu (Somme)","s":["s_insee"],"n":"base","g":"domart"},{"t":"Décès","k":"death","d":"26 juin 1995","a":1995,"l":"Halloy-lès-Pernois (Somme)","s":["s_insee"],"n":"base","g":"halloy"}],"notes":"Né le jour de Noël 1914, quand son père est de l'autre côté du front. Parmi ses prénoms : Noël, et Germain comme son père.","u":["u4"],"pu":"u8","vie":[1914,1995,false,false],"f":{"niveau":"indice","preuve":"Germain et Rosa se marient à Domart en 1910 ; Félix y naît en 1914 et porte le prénom de Germain. Les arbres de Vincent le disent leur fils.","sources":["s_rosa_1892","s_insee","s_vincent"]}},"a_andree":{"id":"a_andree","pr":"Andrée","no":"Leroy","va":["Andrée Marie, dans le fichier des décès"],"sx":"F","b":"leroy","so":9,"ge":3,"na":"1917","de":"1998","ev":[{"t":"Naissance","k":"birth","d":"24 avril 1917","a":1917,"l":"Halloy-lès-Pernois (Somme)","s":["s_insee"],"n":"base","g":"halloy"},{"t":"Décès","k":"death","d":"30 mars 1998","a":1998,"l":"Salouël (Somme)","s":["s_insee"],"n":"base","g":"salouel"}],"u":["u4"],"pu":"u9","vie":[1917,1998,false,false],"f":{"niveau":"acte","preuve":"En 1926, le recensement la dit fille d'Arthur Leroy et la montre avec lui et sa femme.","sources":["s_halloy_1926"]}},"a_maurice":{"id":"a_maurice","pr":"Maurice","no":"Rohaut","va":["Maurice Louis André, dans le fichier des décès"],"sx":"M","b":"rohaut","so":10,"ge":3,"na":"1916","de":"1993","ev":[{"t":"Naissance","k":"birth","d":"26 mai 1916","a":1916,"l":"Saint-Ouen (Somme)","s":["s_insee"],"n":"base","g":"saintouen"},{"t":"Décès","k":"death","d":"17 avril 1993","a":1993,"l":"Abbeville (Somme)","s":["s_insee"],"n":"base","g":"abbeville"}],"u":["u5"],"pu":"u10","vie":[1916,1993,false,false],"f":{"niveau":"acte","preuve":"En 1921, le recensement montre l'enfant au foyer de Louis Rohaut et de sa femme.","sources":["s_saintouen_1921"]}},"a_gisele_guffroy":{"id":"a_gisele_guffroy","pr":"Gisèle","no":"Guffroy","va":["Gisèle Aimée Marie, dans le fichier des décès"],"sx":"F","b":"guffroy","so":11,"ge":3,"na":"1918","de":"1991","ev":[{"t":"Naissance","k":"birth","d":"16 août 1918","a":1918,"l":"Saint-Ouen (Somme)","s":["s_insee"],"n":"base","g":"saintouen"},{"t":"Décès","k":"death","d":"10 mars 1991","a":1991,"l":"Amiens (Somme)","s":["s_insee"],"n":"base","g":"amiens"}],"u":["u5"],"pu":"u11","vie":[1918,1991,false,false],"f":{"niveau":"acte","preuve":"En 1921, le recensement montre l'enfant au foyer de Julien Guffroy et de sa femme.","sources":["s_saintouen_1921"]}},"a_eugene_boucher":{"id":"a_eugene_boucher","pr":"Eugène","no":"Boucher","va":["Eugène Raoul Constant, dans le fichier des décès"],"sx":"M","b":"boucher","so":12,"ge":3,"na":"1899","de":"1981","ev":[{"t":"Naissance","k":"birth","d":"6 décembre 1899","a":1899,"l":"Assigny (Seine-Maritime)","s":["s_insee"],"n":"base","g":"assigny"},{"t":"Décès","k":"death","d":"20 juillet 1981","a":1981,"l":"Abbeville (Somme)","s":["s_insee"],"n":"base","g":"abbeville"}],"u":["u6"],"pu":"u12","vie":[1899,1981,false,false],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_yvonne":{"id":"a_yvonne","pr":"Yvonne","no":"Guénard","va":["Yvonne Fernande Eugénie, dans le fichier des décès"],"sx":"F","b":"guenard","so":13,"ge":3,"na":"1902","de":"1974","ev":[{"t":"Naissance","k":"birth","d":"5 janvier 1902","a":1902,"l":"Biville-sur-Mer (Seine-Maritime)","s":["s_insee"],"n":"base","g":"biville"},{"t":"Décès","k":"death","d":"25 novembre 1974","a":1974,"l":"Allery (Somme)","s":["s_insee"],"n":"base","g":"allery"}],"u":["u6"],"pu":"u13","vie":[1902,1974,false,false],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_norbert":{"id":"a_norbert","pr":"Norbert","no":"Boury","va":["Norbert Gilles Octave Eugène, dans le fichier des décès"],"sx":"M","b":"boury","so":14,"ge":3,"na":"1923","de":"1994","ev":[{"t":"Naissance","k":"birth","d":"2 février 1923","a":1923,"l":"Abbeville (Somme)","s":["s_insee"],"n":"base","g":"abbeville"},{"t":"Décès","k":"death","d":"9 mai 1994","a":1994,"l":"Amiens (Somme)","s":["s_insee"],"n":"base","g":"amiens"}],"u":["u7"],"pu":"u14","vie":[1923,1994,false,false],"f":{"niveau":"indice","preuve":"Lucien épouse Marthe Durieux en 1920, Norbert naît en 1923. L'arbre de Vincent le dit leur fils.","sources":["s_lucien_1887","s_insee","s_vincent"]}},"a_gisele_leriche":{"id":"a_gisele_leriche","pr":"Gisèle","no":"Leriche","va":["Gisèle Irène Lucienne, dans le fichier des décès"],"sx":"F","b":"leriche","so":15,"ge":3,"na":"1924","de":"2000","ev":[{"t":"Naissance","k":"birth","d":"1ᵉʳ février 1924","a":1924,"l":"Amiens (Somme)","s":["s_insee"],"n":"base","g":"amiens"},{"t":"Décès","k":"death","d":"11 novembre 2000","a":2000,"l":"Amiens (Somme)","s":["s_insee"],"n":"base","g":"amiens"}],"u":["u7"],"pu":"u15","vie":[1924,2000,false,false],"f":{"niveau":"famille","preuve":"Filiation connue de la famille. Son troisième prénom, Lucienne, est celui de sa mère.","sources":["s_vincent"]}},"a_germain":{"id":"a_germain","pr":"Germain François","no":"Ferron","sx":"M","b":"ferron","so":16,"ge":4,"na":"1886","de":"1918","ev":[{"t":"Naissance","k":"birth","d":"19 avril 1886","a":1886,"l":"Méral (Mayenne)","o":"À la Houlerie.","s":["s_germain_1886"],"n":"acte","g":"meral"},{"t":"Mariage","k":"marriage","d":"24 novembre 1910","a":1910,"l":"Domart-en-Ponthieu (Somme)","s":["s_germain_1886","s_rosa_1892"],"n":"acte","avec":"a_rosa_normand","g":"domart"},{"t":"Domicile","k":"residence","d":"1918","a":1918,"v":"Contraint au travail par l'occupant","l":"Wavrin (Nord)","s":["s_9r363"],"n":"base","g":"wavrin"},{"t":"Décès","k":"death","d":"19 février 1918","a":1918,"l":"Loos (Nord)","o":"Fusillé avec son collègue Thirion, pour s'être évadé. L'inventaire donne l'année ; le jour vient de l'arbre en ligne et reste à vérifier sur le dossier.","s":["s_9r363","s_filae"],"n":"base","g":"loos"},{"t":"Métier","k":"occupation","v":"Gardien à la prison de Loos","l":"Loos (Nord)","s":["s_9r363"],"n":"base","g":"loos"}],"notes":"Gardien de prison en zone occupée, il est contraint au travail à Wavrin par les Allemands. Il s'en évade avec un collègue, et tous deux sont fusillés. Il avait 31 ans. Son fils Félix est né en 1914 en Picardie, du côté français : il ne l'a sans doute jamais vu.","u":["u8"],"pu":"u16","vie":[1886,1918,false,false],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_germain_1886"]}},"a_rosa_normand":{"id":"a_rosa_normand","pr":"Rosa Antoinette Anaïse","no":"Normand","va":["Rose, dans l'acte de naissance de Germain"],"sx":"F","b":"ferron","so":17,"ge":4,"na":"1892","ev":[{"t":"Naissance","k":"birth","d":"24 juillet 1892","a":1892,"l":"Domart-en-Ponthieu (Somme)","o":"Rue de l'Hospice.","s":["s_rosa_1892"],"n":"acte","g":"domart"},{"t":"Mariage","k":"marriage","d":"24 novembre 1910","a":1910,"l":"Domart-en-Ponthieu (Somme)","s":["s_germain_1886","s_rosa_1892"],"n":"acte","avec":"a_germain","g":"domart"}],"notes":"Mariée à 18 ans, veuve à 25. Elle se remarie à Domart le 3 décembre 1919 avec Georges Varlet. Ses grands-mères s'appelaient Rosa et Euphrosine Athénaïse.","u":["u8"],"pu":"u17","vie":[1892,1957,false,true],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_rosa_1892"]}},"a_arthur_leroy":{"id":"a_arthur_leroy","pr":"Joseph Auguste Arthur","no":"Leroy","nv":true,"sx":"M","b":"leroy","so":18,"ge":4,"na":"1886","ev":[{"t":"Naissance","k":"birth","d":"5 février 1886","a":1886,"l":"Halloy-lès-Pernois (Somme)","s":["s_matricules"],"n":"base","g":"halloy"},{"t":"Métier","k":"occupation","d":"1926","a":1926,"v":"Mécanicien chez Saint Frères","l":"Halloy-lès-Pernois (Somme)","s":["s_halloy_1926"],"n":"acte","g":"halloy"}],"u":["u9"],"vie":[1886,1951,false,true]},"a_georgette":{"id":"a_georgette","pr":"Georgette","no":"Mongin","nv":true,"va":["lecture incertaine"],"sx":"F","b":"leroy","so":19,"ge":4,"na":"1887","ev":[{"t":"Naissance","k":"birth","d":"1887","a":1887,"l":"Cambron (Somme)","s":["s_halloy_1926"],"n":"acte","g":"cambron"}],"notes":"Son nom de naissance est difficile à lire sur le recensement.","u":["u9"],"vie":[1887,1952,false,true]},"a_louis_rohaut":{"id":"a_louis_rohaut","pr":"Louis","no":"Rohaut","nv":true,"sx":"M","b":"rohaut","so":20,"ge":4,"na":"1878","ev":[{"t":"Naissance","k":"birth","d":"1878","a":1878,"l":"Lanches-Saint-Hilaire (Somme)","s":["s_saintouen_1921"],"n":"acte","g":"lanches"},{"t":"Métier","k":"occupation","d":"1921","a":1921,"v":"Ouvrier chez Saint Frères","l":"Saint-Ouen (Somme)","s":["s_saintouen_1921"],"n":"acte","g":"saintouen"}],"u":["u10"],"vie":[1878,1943,false,true]},"a_marie_rohaut":{"id":"a_marie_rohaut","pr":"Marie","nv":true,"va":["Marie Rohaut, de son nom de femme mariée"],"sx":"F","b":"rohaut","so":21,"ge":4,"na":"1881","ev":[{"t":"Naissance","k":"birth","d":"1881","a":1881,"l":"Frévent (Pas-de-Calais)","s":["s_saintouen_1921"],"n":"acte","g":"frevent"}],"notes":"Femme de Louis Rohaut. Son nom de naissance est encore inconnu.","u":["u10"],"vie":[1881,1946,false,true]},"a_julien_guffroy":{"id":"a_julien_guffroy","pr":"Julien Joseph","no":"Guffroy","nv":true,"sx":"M","b":"guffroy","so":22,"ge":4,"na":"1874","ev":[{"t":"Naissance","k":"birth","d":"8 novembre 1874","a":1874,"l":"Maresquel-Ecquemicourt (Pas-de-Calais)","s":["s_matricules"],"n":"base","g":"maresquel"},{"t":"Métier","k":"occupation","d":"1921","a":1921,"v":"Ouvrier chez Saint Frères","l":"Saint-Ouen (Somme)","s":["s_saintouen_1921"],"n":"acte","g":"saintouen"}],"notes":"Huit enfants vivent avec lui en 1921, rue Saint-Pierre.","u":["u11"],"vie":[1874,1939,false,true]},"a_blanche_guffroy":{"id":"a_blanche_guffroy","pr":"Blanche","nv":true,"va":["Blanche Guffroy, de son nom de femme mariée"],"sx":"F","b":"guffroy","so":23,"ge":4,"na":"1882","ev":[{"t":"Naissance","k":"birth","d":"1882","a":1882,"l":"Pernois (Somme)","s":["s_saintouen_1921"],"n":"acte","g":"pernois"}],"notes":"Femme de Julien Guffroy. Son nom de naissance est encore inconnu.","u":["u11"],"vie":[1882,1947,false,true]},"a_eugene_edmond":{"id":"a_eugene_edmond","pr":"Eugène Edmond Constant","no":"Boucher","sx":"M","b":"boucher","so":24,"ge":4,"na":"vers 1874","ev":[{"t":"Naissance","k":"birth","d":"1874","a":1874,"l":"Saint-Ouen-sous-Bailly (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"bailly"}],"u":["u12"],"pu":"u24","vie":[1874,1939,true,true],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_angele_francois":{"id":"a_angele_francois","pr":"Angèle Augustine","no":"François","sx":"F","b":"boucher","so":25,"ge":4,"na":"vers 1879","ev":[{"t":"Naissance","k":"birth","d":"1879","a":1879,"l":"Assigny (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"assigny"}],"u":["u12"],"pu":"u25","vie":[1879,1944,true,true],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_hippolyte":{"id":"a_hippolyte","pr":"Hippolyte Henri","no":"Guénard","sx":"M","b":"guenard","so":26,"ge":4,"u":["u13"],"vie":[1874,1939,true,true]},"a_lucien":{"id":"a_lucien","pr":"Lucien Auguste","no":"Boury","sx":"M","b":"boury","so":28,"ge":4,"na":"1887","de":"1974","ev":[{"t":"Naissance","k":"birth","d":"13 décembre 1887","a":1887,"l":"Ailly-sur-Somme (Somme)","s":["s_lucien_1887"],"n":"acte","g":"ailly"},{"t":"Mariage","k":"marriage","d":"26 juin 1920","a":1920,"l":"Pont-Remy (Somme)","s":["s_lucien_1887"],"n":"acte","avec":"a_marthe","g":"pontremy"},{"t":"Décès","k":"death","d":"1974","a":1974,"l":"Amiens (Somme)","s":["s_lucien_1887"],"n":"acte","g":"amiens"}],"notes":"D'abord marié en 1911 à Pont-Remy, il y épouse Marthe Durieux en 1920.","u":["u14"],"pu":"u28","vie":[1887,1974,false,false],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_lucien_1887"]}},"a_marthe":{"id":"a_marthe","pr":"Marthe Elvire","no":"Durieux","sx":"F","b":"boury","so":29,"ge":4,"na":"vers 1887","de":"vers 1970","ev":[{"t":"Naissance","k":"birth","d":"1887","a":1887,"s":["s_vincent"],"n":"famille"},{"t":"Mariage","k":"marriage","d":"26 juin 1920","a":1920,"l":"Pont-Remy (Somme)","s":["s_lucien_1887"],"n":"acte","avec":"a_lucien","g":"pontremy"},{"t":"Décès","k":"death","d":"1970","a":1970,"s":["s_vincent"],"n":"famille"}],"u":["u14"],"pu":"u29","vie":[1887,1970,true,false],"f":{"niveau":"famille","preuve":"Filiation connue de la famille. Aucun acte lu.","sources":["s_vincent"]}},"a_julien_leriche":{"id":"a_julien_leriche","pr":"Julien","no":"Leriche","sx":"M","b":"leriche","so":30,"ge":4,"na":"vers 1898","de":"vers 1952","ev":[{"t":"Naissance","k":"birth","d":"1898","a":1898,"s":["s_vincent"],"n":"famille"},{"t":"Décès","k":"death","d":"1952","a":1952,"s":["s_vincent"],"n":"famille"}],"u":["u15"],"vie":[1898,1952,true,false]},"a_lucienne":{"id":"a_lucienne","pr":"Lucienne Julia Eugénie","no":"Vast","sx":"F","b":"leriche","so":31,"ge":4,"na":"1901","de":"1991","ev":[{"t":"Naissance","k":"birth","d":"14 février 1901","a":1901,"l":"Méaulte (Somme)","s":["s_vast_1901","s_insee"],"n":"acte","g":"meaulte"},{"t":"Décès","k":"death","d":"2 août 1991","a":1991,"l":"Amiens (Somme)","s":["s_vast_1901","s_insee"],"n":"acte","g":"amiens"}],"u":["u15"],"pu":"u31","vie":[1901,1991,false,false],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_vast_1901"]}},"a_felix_louis":{"id":"a_felix_louis","pr":"Félix Louis","no":"Ferron","sx":"M","b":"ferron","so":32,"ge":5,"na":"1843","ev":[{"t":"Naissance","k":"birth","d":"27 octobre 1843","a":1843,"l":"Livré (Mayenne)","o":"À la métairie de la Vieuville.","s":["s_felix_1843"],"n":"acte","g":"livre"},{"t":"Métier","k":"occupation","d":"1886","a":1886,"v":"Cultivateur à la Houlerie","l":"Méral (Mayenne)","s":["s_germain_1886"],"n":"acte","g":"meral"}],"u":["u16"],"pu":"u32","vie":[1843,1908,false,true],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_felix_1843"]}},"a_germaine":{"id":"a_germaine","pr":"Germaine Marie","no":"Chesneau","sx":"F","b":"ferron","so":33,"ge":5,"na":"1850","ev":[{"t":"Naissance","k":"birth","d":"23 septembre 1850","a":1850,"l":"Ballots (Mayenne)","o":"À la Robinardière.","s":["s_germaine_1850"],"n":"acte","g":"ballots"}],"u":["u16"],"pu":"u33","vie":[1850,1915,false,true],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_germaine_1850"]}},"a_paul":{"id":"a_paul","pr":"Paul Victor Alphonse","no":"Normand","sx":"M","b":"ferron","so":34,"ge":5,"na":"1861","ev":[{"t":"Naissance","k":"birth","d":"19 février 1861","a":1861,"l":"Domart-en-Ponthieu (Somme)","s":["s_paul_1861"],"n":"acte","g":"domart"},{"t":"Mariage","k":"marriage","d":"11 octobre 1884","a":1884,"l":"Doudelainville (Somme)","s":["s_table_1884"],"n":"base","avec":"a_aline","g":"doudelainville"},{"t":"Métier","k":"occupation","d":"1892","a":1892,"v":"Maréchal-ferrant","l":"Domart-en-Ponthieu (Somme)","s":["s_rosa_1892"],"n":"acte","g":"domart"}],"notes":"Maréchal-ferrant, comme son grand-père Choquet.","u":["u17"],"pu":"u34","vie":[1861,1926,false,true],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_paul_1861"]}},"a_aline":{"id":"a_aline","pr":"Aline Élisa","no":"Leclercq","sx":"F","b":"ferron","so":35,"ge":5,"na":"1865","de":"1951","ev":[{"t":"Naissance","k":"birth","d":"21 mai 1865","a":1865,"l":"Doudelainville (Somme)","s":["s_aline_1865"],"n":"acte","g":"doudelainville"},{"t":"Mariage","k":"marriage","d":"11 octobre 1884","a":1884,"l":"Doudelainville (Somme)","s":["s_table_1884"],"n":"base","avec":"a_paul","g":"doudelainville"},{"t":"Décès","k":"death","d":"8 février 1951","a":1951,"l":"Domart-en-Ponthieu (Somme)","s":["s_aline_1865"],"n":"acte","g":"domart"}],"notes":"Aucun lien connu avec les Leclercq de Harnes.","u":["u17"],"pu":"u35","vie":[1865,1951,false,false],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_aline_1865"]}},"a_louis_amand":{"id":"a_louis_amand","pr":"Louis Amand Constant","no":"Boucher","sx":"M","b":"boucher","so":48,"ge":5,"na":"1838","de":"1891","ev":[{"t":"Naissance","k":"birth","d":"29 novembre 1838","a":1838,"l":"Puisenval (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"puisenval"},{"t":"Décès","k":"death","d":"29 mars 1891","a":1891,"l":"Sotteville-lès-Rouen (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"sotteville"}],"u":["u24"],"pu":"u48","vie":[1838,1891,false,false],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_desire_francois":{"id":"a_desire_francois","pr":"Désiré","no":"François","sx":"M","b":"boucher","so":50,"ge":5,"u":["u25"],"vie":[1851,1916,true,true]},"a_jb_boury":{"id":"a_jb_boury","pr":"Jean-Baptiste","no":"Boury","sx":"M","b":"boury","so":56,"ge":5,"na":"vers 1838","ev":[{"t":"Naissance","k":"birth","d":"vers 1838","a":1838,"s":["s_lucien_1887"],"n":"acte"},{"t":"Métier","k":"occupation","d":"1887","a":1887,"v":"Ouvrier de fabrique","l":"Ailly-sur-Somme (Somme)","s":["s_lucien_1887"],"n":"acte","g":"ailly"}],"u":["u28"],"vie":[1838,1903,false,true]},"a_clarisse":{"id":"a_clarisse","pr":"Clarisse","no":"Ségard","sx":"F","b":"boury","so":57,"ge":5,"na":"vers 1848","ev":[{"t":"Naissance","k":"birth","d":"vers 1848","a":1848,"s":["s_lucien_1887"],"n":"acte"}],"u":["u28"],"vie":[1848,1913,false,true]},"a_leandre":{"id":"a_leandre","pr":"Léandre Auguste","no":"Durieux","sx":"M","b":"boury","so":58,"ge":5,"u":["u29"],"vie":[1859,1924,true,true]},"a_josephine_durieux":{"id":"a_josephine_durieux","pr":"Joséphine Philomène","no":"Durieux","sx":"F","b":"boury","so":59,"ge":5,"notes":"Elle porte le même nom que son mari dans l'arbre de Vincent.","u":["u29"],"vie":[1859,1924,true,true]},"a_eugene_vast":{"id":"a_eugene_vast","pr":"Eugène","no":"Vast","nv":true,"sx":"M","b":"leriche","so":62,"ge":5,"na":"vers 1875","ev":[{"t":"Naissance","k":"birth","d":"vers 1875","a":1875,"s":["s_vast_1901"],"n":"acte"},{"t":"Métier","k":"occupation","d":"1901","a":1901,"v":"Tailleur de limes","l":"Méaulte (Somme)","s":["s_vast_1901"],"n":"acte","g":"meaulte"}],"u":["u31"],"vie":[1875,1940,false,true]},"a_juliette_pechon":{"id":"a_juliette_pechon","pr":"Juliette","no":"Péchon","nv":true,"sx":"F","b":"leriche","so":63,"ge":5,"na":"vers 1880","ev":[{"t":"Naissance","k":"birth","d":"vers 1880","a":1880,"s":["s_vast_1901"],"n":"acte"}],"u":["u31"],"vie":[1880,1945,false,true]},"a_rene":{"id":"a_rene","pr":"René Jacques","no":"Ferron","sx":"M","b":"ferron","so":64,"ge":6,"na":"1805","ev":[{"t":"Naissance","k":"birth","d":"2 juin 1805","a":1805,"l":"Athée (Mayenne)","o":"Au village de la Brancherie.","s":["s_rene_1805"],"n":"acte","g":"athee"},{"t":"Métier","k":"occupation","d":"1843","a":1843,"v":"Laboureur","l":"Livré (Mayenne)","s":["s_felix_1843"],"n":"acte","g":"livre"}],"notes":"Son père signait ; lui déclare ne pas savoir le faire.","u":["u32"],"pu":"u64","vie":[1805,1870,false,true],"f":{"niveau":"acte","preuve":"Son acte de naissance nomme ses deux parents.","sources":["s_rene_1805"]}},"a_renee_lardeux":{"id":"a_renee_lardeux","pr":"Renée Jeanne","no":"Lardeux","sx":"F","b":"ferron","so":65,"ge":6,"na":"1804","ev":[{"t":"Naissance","k":"birth","d":"19 novembre 1804","a":1804,"l":"Château-Gontier (Mayenne)","s":["s_filae"],"n":"arbre","g":"chateaugontier"}],"u":["u32"],"vie":[1804,1869,false,true]},"a_honore":{"id":"a_honore","pr":"Honoré Louis Michel","no":"Chesneau","nv":true,"sx":"M","b":"ferron","so":66,"ge":6,"na":"1819","ev":[{"t":"Naissance","k":"birth","d":"28 juillet 1819","a":1819,"l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","g":"ballots"},{"t":"Métier","k":"occupation","d":"1849","a":1849,"v":"Laboureur","l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","g":"ballots"},{"t":"Mariage","k":"marriage","d":"18 juin 1849","a":1849,"l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","avec":"a_honoree","g":"ballots"}],"u":["u33"],"pu":"u66","vie":[1819,1884,false,true],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_chesneau_1849"]}},"a_honoree":{"id":"a_honoree","pr":"Honorée Jacquine","no":"Bouvet","nv":true,"sx":"F","b":"ferron","so":67,"ge":6,"na":"vers 1826","ev":[{"t":"Naissance","k":"birth","d":"vers 1826","a":1826,"l":"Livré (Mayenne)","s":["s_chesneau_1849","s_germaine_1850"],"n":"acte","g":"livre"},{"t":"Métier","k":"occupation","d":"1849","a":1849,"v":"Fileuse","l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","g":"ballots"},{"t":"Mariage","k":"marriage","d":"18 juin 1849","a":1849,"l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","avec":"a_honore","g":"ballots"}],"notes":"Née un 29 janvier : l'année est coupée au bord de l'acte.","u":["u33"],"pu":"u67","vie":[1826,1891,false,true],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_chesneau_1849"]}},"a_auguste":{"id":"a_auguste","pr":"Auguste Irénée","no":"Normand","nv":true,"sx":"M","b":"ferron","so":68,"ge":6,"na":"1823","ev":[{"t":"Naissance","k":"birth","d":"18 mai 1823","a":1823,"l":"Domart-en-Ponthieu (Somme)","s":["s_normand_1855"],"n":"acte","g":"domart"},{"t":"Mariage","k":"marriage","d":"29 janvier 1855","a":1855,"l":"Domart-en-Ponthieu (Somme)","s":["s_normand_1855"],"n":"acte","avec":"a_rosa_choquet","g":"domart"},{"t":"Métier","k":"occupation","d":"1861","a":1861,"v":"Tisserand","l":"Domart-en-Ponthieu (Somme)","s":["s_paul_1861"],"n":"acte","g":"domart"}],"u":["u34"],"pu":"u68","vie":[1823,1888,false,true],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_normand_1855"]}},"a_rosa_choquet":{"id":"a_rosa_choquet","pr":"Rosa Benjamine","no":"Choquet","nv":true,"sx":"F","b":"ferron","so":69,"ge":6,"na":"vers 1824","ev":[{"t":"Naissance","k":"birth","d":"vers 1824","a":1824,"s":["s_normand_1855"],"n":"acte"},{"t":"Mariage","k":"marriage","d":"29 janvier 1855","a":1855,"l":"Domart-en-Ponthieu (Somme)","s":["s_normand_1855"],"n":"acte","avec":"a_auguste","g":"domart"}],"notes":"Son prénom est passé à sa petite-fille, Rosa Anaïse.","u":["u34"],"pu":"u69","vie":[1824,1889,false,true],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_normand_1855"]}},"a_paul_florentin":{"id":"a_paul_florentin","pr":"Paul Florentin","no":"Leclercq","nv":true,"sx":"M","b":"ferron","so":70,"ge":6,"na":"1835","ev":[{"t":"Naissance","k":"birth","d":"9 décembre 1835","a":1835,"l":"Martainneville (Somme)","s":["s_leclercq_1864"],"n":"acte","g":"martainneville"},{"t":"Mariage","k":"marriage","d":"24 octobre 1864","a":1864,"l":"Doudelainville (Somme)","s":["s_leclercq_1864"],"n":"acte","avec":"a_euphrosine","g":"doudelainville"},{"t":"Métier","k":"occupation","d":"1865","a":1865,"v":"Tailleur d'habits","l":"Doudelainville (Somme)","s":["s_aline_1865"],"n":"acte","g":"doudelainville"}],"notes":"Né dix ans avant le mariage de ses parents, qui l'ont légitimé.","u":["u35"],"pu":"u70","vie":[1835,1900,false,true],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_leclercq_1864"]}},"a_euphrosine":{"id":"a_euphrosine","pr":"Euphrosine Athénaïse","no":"Mellier","nv":true,"va":["Euprosine Atenaïse, dans les actes"],"sx":"F","b":"ferron","so":71,"ge":6,"na":"1841","ev":[{"t":"Naissance","k":"birth","d":"26 décembre 1841","a":1841,"l":"Doudelainville (Somme)","s":["s_leclercq_1864"],"n":"acte","g":"doudelainville"},{"t":"Mariage","k":"marriage","d":"24 octobre 1864","a":1864,"l":"Doudelainville (Somme)","s":["s_leclercq_1864"],"n":"acte","avec":"a_paul_florentin","g":"doudelainville"}],"notes":"« Anaïse », le troisième prénom de sa petite-fille, vient peut-être de son « Athénaïse ».","u":["u35"],"pu":"u71","vie":[1841,1906,false,true],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_leclercq_1864"]}},"a_pierre_armand":{"id":"a_pierre_armand","pr":"Pierre Jacques Armand","no":"Boucher","sx":"M","b":"boucher","so":96,"ge":6,"na":"1816","de":"1850","ev":[{"t":"Naissance","k":"birth","d":"7 juillet 1816","a":1816,"l":"Puisenval (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"puisenval"},{"t":"Décès","k":"death","d":"30 janvier 1850","a":1850,"l":"Puisenval (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"puisenval"}],"u":["u48"],"pu":"u96","vie":[1816,1850,false,false],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_carles":{"id":"a_carles","pr":"Marie Madeleine","no":"Carles","sx":"F","b":"boucher","so":97,"ge":6,"na":"1809","de":"1885","ev":[{"t":"Naissance","k":"birth","d":"28 janvier 1809","a":1809,"l":"Avesnes-en-Val (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"avesnes"},{"t":"Décès","k":"death","d":"18 décembre 1885","a":1885,"l":"Fresnoy-Folny (Seine-Maritime)","s":["s_filae"],"n":"arbre","g":"fresnoy"}],"u":["u48"],"vie":[1809,1885,false,false]},"a_jacques_francois":{"id":"a_jacques_francois","pr":"Jacques François","no":"Ferron","sx":"M","b":"ferron","so":128,"ge":7,"na":"1773","de":"1828","ev":[{"t":"Naissance","k":"birth","d":"18 juin 1773","a":1773,"l":"Craon (Mayenne)","o":"Commune de Saint-Clément.","s":["s_courcier_1796"],"n":"acte","g":"craon"},{"t":"Métier","k":"occupation","d":"1796","a":1796,"v":"Marchand","l":"Craon (Mayenne)","s":["s_courcier_1796"],"n":"acte","g":"craon"},{"t":"Mariage","k":"marriage","d":"20 novembre 1796","a":1796,"l":"Athée (Mayenne)","s":["s_courcier_1796"],"n":"acte","avec":"a_renee_courcier","g":"athee"},{"t":"Métier","k":"occupation","d":"1805","a":1805,"v":"Propriétaire à la Brancherie","l":"Athée (Mayenne)","s":["s_rene_1805"],"n":"acte","g":"athee"},{"t":"Décès","k":"death","d":"14 juillet 1828","a":1828,"s":["s_filae"],"n":"arbre"}],"u":["u64"],"pu":"u128","vie":[1773,1828,false,false],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_courcier_1796"]}},"a_renee_courcier":{"id":"a_renee_courcier","pr":"Renée Angélique","no":"Courcier","sx":"F","b":"ferron","so":129,"ge":7,"na":"1774","de":"1810","ev":[{"t":"Naissance","k":"birth","d":"28 mars 1774","a":1774,"l":"Athée (Mayenne)","s":["s_courcier_1796"],"n":"acte","g":"athee"},{"t":"Mariage","k":"marriage","d":"20 novembre 1796","a":1796,"l":"Athée (Mayenne)","s":["s_courcier_1796"],"n":"acte","avec":"a_jacques_francois","g":"athee"},{"t":"Décès","k":"death","d":"23 février 1810","a":1810,"l":"Athée (Mayenne)","s":["s_filae"],"n":"arbre","g":"athee"}],"notes":"Fille et sœur de meuniers. Elle signe son acte de mariage.","u":["u64"],"pu":"u129","vie":[1774,1810,false,false],"f":{"niveau":"acte","preuve":"Son acte de mariage nomme ses deux parents.","sources":["s_courcier_1796"]}},"a_charles_chesneau":{"id":"a_charles_chesneau","pr":"Charles","no":"Chesneau","nv":true,"sx":"M","b":"ferron","so":132,"ge":7,"de":"1836","ev":[{"t":"Décès","k":"death","d":"27 novembre 1836","a":1836,"l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","g":"ballots"}],"u":["u66"],"vie":[1791,1836,true,false]},"a_jeanne_gendry":{"id":"a_jeanne_gendry","pr":"Jeanne","no":"Gendry","nv":true,"sx":"F","b":"ferron","so":133,"ge":7,"na":"vers 1783","ev":[{"t":"Naissance","k":"birth","d":"vers 1783","a":1783,"s":["s_chesneau_1849"],"n":"acte"},{"t":"Métier","k":"occupation","d":"1849","a":1849,"v":"Cultivatrice","l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","g":"ballots"}],"u":["u66"],"vie":[1783,1849,false,true]},"a_jean_bouvet":{"id":"a_jean_bouvet","pr":"Jean","no":"Bouvet","nv":true,"sx":"M","b":"ferron","so":134,"ge":7,"na":"vers 1789","ev":[{"t":"Naissance","k":"birth","d":"vers 1789","a":1789,"s":["s_chesneau_1849"],"n":"acte"},{"t":"Métier","k":"occupation","d":"1849","a":1849,"v":"Cultivateur","l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","g":"ballots"}],"u":["u67"],"vie":[1789,1854,false,true]},"a_jacquine_fouin":{"id":"a_jacquine_fouin","pr":"Jacquine","no":"Fouin","nv":true,"sx":"F","b":"ferron","so":135,"ge":7,"de":"1847","ev":[{"t":"Décès","k":"death","d":"13 février 1847","a":1847,"l":"Ballots (Mayenne)","s":["s_chesneau_1849"],"n":"acte","g":"ballots"}],"notes":"La lecture de son nom est incertaine.","u":["u67"],"vie":[1798,1847,true,false]},"a_francois_georges":{"id":"a_francois_georges","pr":"François Georges","no":"Normand","nv":true,"sx":"M","b":"ferron","so":136,"ge":7,"na":"vers 1792","ev":[{"t":"Naissance","k":"birth","d":"vers 1792","a":1792,"s":["s_normand_1855"],"n":"acte"},{"t":"Métier","k":"occupation","d":"1855","a":1855,"v":"Ancien valet de charrue","l":"Domart-en-Ponthieu (Somme)","s":["s_normand_1855"],"n":"acte","g":"domart"}],"notes":"Au mariage de son fils, il déclare ne pas savoir signer.","u":["u68"],"vie":[1792,1857,false,true]},"a_leulier":{"id":"a_leulier","pr":"Marie Jeanne","no":"Leulier","nv":true,"sx":"F","b":"ferron","so":137,"ge":7,"na":"vers 1790","de":"1849","ev":[{"t":"Naissance","k":"birth","d":"vers 1790","a":1790,"s":["s_normand_1855"],"n":"acte"},{"t":"Décès","k":"death","d":"30 novembre 1849","a":1849,"l":"Domart-en-Ponthieu (Somme)","s":["s_normand_1855"],"n":"acte","g":"domart"}],"notes":"La lecture de son nom est incertaine.","u":["u68"],"vie":[1790,1849,false,false]},"a_pierre_choquet":{"id":"a_pierre_choquet","pr":"Pierre Antoine","no":"Choquet","nv":true,"sx":"M","b":"ferron","so":138,"ge":7,"na":"vers 1794","ev":[{"t":"Naissance","k":"birth","d":"vers 1794","a":1794,"s":["s_normand_1855"],"n":"acte"},{"t":"Métier","k":"occupation","d":"1855","a":1855,"v":"Maréchal","l":"Domart-en-Ponthieu (Somme)","s":["s_normand_1855"],"n":"acte","g":"domart"}],"u":["u69"],"vie":[1794,1859,false,true]},"a_legente":{"id":"a_legente","pr":"Joséphine Désirée","no":"Legente","nv":true,"sx":"F","b":"ferron","so":139,"ge":7,"na":"vers 1798","ev":[{"t":"Naissance","k":"birth","d":"vers 1798","a":1798,"s":["s_normand_1855"],"n":"acte"}],"u":["u69"],"vie":[1798,1863,false,true]},"a_jb_leclercq":{"id":"a_jb_leclercq","pr":"Jean-Baptiste","no":"Leclercq","nv":true,"sx":"M","b":"ferron","so":140,"ge":7,"na":"vers 1806","ev":[{"t":"Naissance","k":"birth","d":"vers 1806","a":1806,"s":["s_leclercq_1864"],"n":"acte"},{"t":"Mariage","k":"marriage","d":"30 janvier 1845","a":1845,"l":"Martainneville (Somme)","s":["s_leclercq_1864"],"n":"acte","avec":"a_julie_perrin","g":"martainneville"},{"t":"Métier","k":"occupation","d":"1864","a":1864,"v":"Domestique","l":"Doudelainville (Somme)","s":["s_leclercq_1864"],"n":"acte","g":"doudelainville"}],"u":["u70"],"vie":[1806,1871,false,true]},"a_julie_perrin":{"id":"a_julie_perrin","pr":"Julie","no":"Perrin","nv":true,"sx":"F","b":"ferron","so":141,"ge":7,"na":"vers 1809","ev":[{"t":"Naissance","k":"birth","d":"vers 1809","a":1809,"s":["s_leclercq_1864"],"n":"acte"},{"t":"Mariage","k":"marriage","d":"30 janvier 1845","a":1845,"l":"Martainneville (Somme)","s":["s_leclercq_1864"],"n":"acte","avec":"a_jb_leclercq","g":"martainneville"},{"t":"Métier","k":"occupation","d":"1864","a":1864,"v":"Couturière","l":"Martainneville (Somme)","s":["s_leclercq_1864"],"n":"acte","g":"martainneville"}],"u":["u70"],"vie":[1809,1874,false,true]},"a_careme":{"id":"a_careme","pr":"Carême Arsène Emmanuel","no":"Mellier","nv":true,"sx":"M","b":"ferron","so":142,"ge":7,"de":"1863","ev":[{"t":"Décès","k":"death","d":"28 mars 1863","a":1863,"l":"Doudelainville (Somme)","s":["s_leclercq_1864"],"n":"acte","g":"doudelainville"}],"u":["u71"],"vie":[1813,1863,true,false]},"a_francoise_marie":{"id":"a_francoise_marie","pr":"Françoise","no":"Marie","nv":true,"sx":"F","b":"ferron","so":143,"ge":7,"na":"vers 1819","ev":[{"t":"Naissance","k":"birth","d":"vers 1819","a":1819,"s":["s_leclercq_1864"],"n":"acte"}],"notes":"« Marie » semble être son nom de famille : l'acte écrit toujours le nom en premier.","u":["u71"],"vie":[1819,1884,false,true]},"a_pierre_boucher":{"id":"a_pierre_boucher","pr":"Pierre","no":"Boucher","sx":"M","b":"boucher","so":192,"ge":7,"u":["u96"],"vie":[1788,1853,true,true]},"a_benard":{"id":"a_benard","pr":"Marie Marguerite","no":"Bénard","sx":"F","b":"boucher","so":193,"ge":7,"u":["u96"],"vie":[1788,1853,true,true]},"a_jacques":{"id":"a_jacques","pr":"Jacques","no":"Ferron","sx":"M","b":"ferron","so":256,"ge":8,"na":"vers 1746","de":"avant 1796","ev":[{"t":"Naissance","k":"birth","d":"1746","a":1746,"s":["s_filae"],"n":"arbre"},{"t":"Décès","k":"death","d":"avant 1796","a":1796,"s":["s_courcier_1796"],"n":"acte"}],"notes":"Closier : il tenait une petite ferme en métayage.","u":["u128"],"pu":"u256","vie":[1746,1796,true,true],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae. La sœur de Jacques s'appelle Michelle Jeanne : un petit indice en faveur de Michelle Briolay.","sources":["s_filae","s_courcier_1796"]}},"a_marie_rousseau":{"id":"a_marie_rousseau","pr":"Marie","no":"Rousseau","sx":"F","b":"ferron","so":257,"ge":8,"na":"vers 1752","de":"vers 1796","ev":[{"t":"Naissance","k":"birth","d":"1752","a":1752,"s":["s_filae"],"n":"arbre"},{"t":"Décès","k":"death","d":"1796","a":1796,"s":["s_filae"],"n":"arbre"}],"u":["u128"],"vie":[1752,1796,true,false]},"a_jean_courcier":{"id":"a_jean_courcier","pr":"Jean","no":"Courcier","nv":true,"sx":"M","b":"ferron","so":258,"ge":8,"de":"avant 1796","ev":[{"t":"Décès","k":"death","d":"avant 1796","a":1796,"s":["s_courcier_1796"],"n":"acte"}],"notes":"Ses fils René et Jean Louis sont meuniers.","u":["u129"],"vie":[1746,1796,true,true]},"a_jeanne_avranche":{"id":"a_jeanne_avranche","pr":"Jeanne","no":"Avranche","nv":true,"sx":"F","b":"ferron","so":259,"ge":8,"na":"vers 1738","ev":[{"t":"Naissance","k":"birth","d":"vers 1738","a":1738,"s":["s_courcier_1796"],"n":"acte"}],"notes":"Veuve, elle est présente au mariage de sa fille en 1796.","u":["u129"],"vie":[1738,1803,false,true]},"a_francois_1711":{"id":"a_francois_1711","pr":"François","no":"Ferron","sx":"M","b":"ferron","so":512,"ge":9,"na":"1711","ev":[{"t":"Naissance","k":"birth","d":"3 novembre 1711","a":1711,"l":"Craon (Mayenne)","s":["s_filae"],"n":"arbre","g":"craon"}],"u":["u256"],"pu":"u512","vie":[1711,1776,false,true],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_briolay":{"id":"a_briolay","pr":"Michelle","no":"Briolay","sx":"F","b":"ferron","so":513,"ge":9,"na":"vers 1714","ev":[{"t":"Naissance","k":"birth","d":"1714","a":1714,"l":"Niafles (Mayenne)","s":["s_filae"],"n":"arbre","g":"niafles"}],"u":["u256"],"vie":[1714,1779,true,true]},"a_francois_1682":{"id":"a_francois_1682","pr":"François","no":"Ferron","sx":"M","b":"ferron","so":1024,"ge":10,"na":"vers 1682","de":"1745","ev":[{"t":"Naissance","k":"birth","d":"1682","a":1682,"s":["s_filae"],"n":"arbre"},{"t":"Décès","k":"death","d":"1ᵉʳ décembre 1745","a":1745,"l":"Craon (Mayenne)","s":["s_filae"],"n":"arbre","g":"craon"}],"u":["u512"],"pu":"u1024","vie":[1682,1745,true,false],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_buron":{"id":"a_buron","pr":"Françoise","no":"Buron","sx":"F","b":"ferron","so":1025,"ge":10,"na":"1682","ev":[{"t":"Naissance","k":"birth","d":"24 septembre 1682","a":1682,"l":"Craon (Mayenne)","s":["s_filae"],"n":"arbre","g":"craon"}],"u":["u512"],"vie":[1682,1747,false,true]},"a_rene_1652":{"id":"a_rene_1652","pr":"René","no":"Ferron","sx":"M","b":"ferron","so":2048,"ge":11,"na":"1652","ev":[{"t":"Naissance","k":"birth","d":"25 octobre 1652","a":1652,"l":"Chérancé (Mayenne)","s":["s_filae"],"n":"arbre","g":"cherance"}],"notes":"Le plus ancien Ferron daté. L'arbre en ligne le dit encore en vie en 1705.","u":["u1024"],"pu":"u2048","vie":[1652,1717,false,true],"f":{"niveau":"arbre","preuve":"Lien déduit de la liste Filae : les noms, les âges et les lieux s'accordent. Aucun acte lu.","sources":["s_filae"]}},"a_rene_0":{"id":"a_rene_0","pr":"René","no":"Ferron","sx":"M","b":"ferron","so":4096,"ge":12,"u":["u2048"],"vie":[1624,1689,true,true]}},"U":{"u1":{"p":["a_arnaud","a_sophie"],"e":["a_anais"],"m":"","ma":null},"u2":{"p":["a_jack","a_gisele_rohaut"],"e":["a_arnaud"],"m":"","ma":null},"u3":{"p":["a_rene_boucher","a_daniele"],"e":["a_sophie"],"m":"","ma":null},"u4":{"p":["a_felix","a_andree"],"e":["a_jack"],"m":"","ma":null},"u5":{"p":["a_maurice","a_gisele_guffroy"],"e":["a_gisele_rohaut"],"m":"","ma":null},"u6":{"p":["a_eugene_boucher","a_yvonne"],"e":["a_rene_boucher"],"m":"","ma":null},"u7":{"p":["a_norbert","a_gisele_leriche"],"e":["a_daniele"],"m":"","ma":null},"u8":{"p":["a_germain","a_rosa_normand"],"e":["a_felix"],"m":"24 novembre 1910","ma":1910},"u9":{"p":["a_arthur_leroy","a_georgette"],"e":["a_andree"],"m":"","ma":null},"u10":{"p":["a_louis_rohaut","a_marie_rohaut"],"e":["a_maurice"],"m":"","ma":null},"u11":{"p":["a_julien_guffroy","a_blanche_guffroy"],"e":["a_gisele_guffroy"],"m":"","ma":null},"u12":{"p":["a_eugene_edmond","a_angele_francois"],"e":["a_eugene_boucher"],"m":"","ma":null},"u13":{"p":["a_hippolyte"],"e":["a_yvonne"],"m":"","ma":null},"u14":{"p":["a_lucien","a_marthe"],"e":["a_norbert"],"m":"26 juin 1920","ma":1920},"u15":{"p":["a_julien_leriche","a_lucienne"],"e":["a_gisele_leriche"],"m":"","ma":null},"u16":{"p":["a_felix_louis","a_germaine"],"e":["a_germain"],"m":"","ma":null},"u17":{"p":["a_paul","a_aline"],"e":["a_rosa_normand"],"m":"11 octobre 1884","ma":1884},"u24":{"p":["a_louis_amand"],"e":["a_eugene_edmond"],"m":"","ma":null},"u25":{"p":["a_desire_francois"],"e":["a_angele_francois"],"m":"","ma":null},"u28":{"p":["a_jb_boury","a_clarisse"],"e":["a_lucien"],"m":"","ma":null},"u29":{"p":["a_leandre","a_josephine_durieux"],"e":["a_marthe"],"m":"","ma":null},"u31":{"p":["a_eugene_vast","a_juliette_pechon"],"e":["a_lucienne"],"m":"","ma":null},"u32":{"p":["a_rene","a_renee_lardeux"],"e":["a_felix_louis"],"m":"","ma":null},"u33":{"p":["a_honore","a_honoree"],"e":["a_germaine"],"m":"18 juin 1849","ma":1849},"u34":{"p":["a_auguste","a_rosa_choquet"],"e":["a_paul"],"m":"29 janvier 1855","ma":1855},"u35":{"p":["a_paul_florentin","a_euphrosine"],"e":["a_aline"],"m":"24 octobre 1864","ma":1864},"u48":{"p":["a_pierre_armand","a_carles"],"e":["a_louis_amand"],"m":"","ma":null},"u64":{"p":["a_jacques_francois","a_renee_courcier"],"e":["a_rene"],"m":"20 novembre 1796","ma":1796},"u66":{"p":["a_charles_chesneau","a_jeanne_gendry"],"e":["a_honore"],"m":"","ma":null},"u67":{"p":["a_jean_bouvet","a_jacquine_fouin"],"e":["a_honoree"],"m":"","ma":null},"u68":{"p":["a_francois_georges","a_leulier"],"e":["a_auguste"],"m":"","ma":null},"u69":{"p":["a_pierre_choquet","a_legente"],"e":["a_rosa_choquet"],"m":"","ma":null},"u70":{"p":["a_jb_leclercq","a_julie_perrin"],"e":["a_paul_florentin"],"m":"30 janvier 1845","ma":1845},"u71":{"p":["a_careme","a_francoise_marie"],"e":["a_euphrosine"],"m":"","ma":null},"u96":{"p":["a_pierre_boucher","a_benard"],"e":["a_pierre_armand"],"m":"","ma":null},"u128":{"p":["a_jacques","a_marie_rousseau"],"e":["a_jacques_francois"],"m":"","ma":null},"u129":{"p":["a_jean_courcier","a_jeanne_avranche"],"e":["a_renee_courcier"],"m":"","ma":null},"u256":{"p":["a_francois_1711","a_briolay"],"e":["a_jacques"],"m":"","ma":null},"u512":{"p":["a_francois_1682","a_buron"],"e":["a_francois_1711"],"m":"","ma":null},"u1024":{"p":["a_rene_1652"],"e":["a_francois_1682"],"m":"","ma":null},"u2048":{"p":["a_rene_0"],"e":["a_rene_1652"],"m":"","ma":null}},"S":{"s_germain_1886":{"id":"s_germain_1886","ty":"civil-record","n":"acte","ti":"Acte de naissance de Germain François Ferron (Méral, 19 avril 1886)","co":"Naissance de Germain, 1886","de":"Archives départementales de la Mayenne","ci":"4 E 183/21, acte n° 13, vues 92-93","tr":"L'an mil huit cent quatre-vingt-six, le dix-neuf du mois d'avril, à six heures du soir […], est comparu à la mairie Ferron Félix Louis, âgé de quarante-deux ans, cultivateur, né à Livré, domicilié à la Houlerie en cette commune, lequel nous a présenté un enfant du sexe masculin, né aujourd'hui, à huit heures du matin, à son domicile susindiqué, de lui déclarant et de Chesneau Germaine Marie, son épouse, âgée de trente-cinq ans, née à Ballots, et auquel enfant il a déclaré vouloir donner les prénoms de Germain François […].\n\nEn marge : Marié à la mairie de Domart-lès-Ponthieu le 24 novembre 1910 avec Normand Rose Antoinette Anaïse. Dont mention, le greffier.","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.lamayenne.fr/archives-en-ligne/ark:/37963/r129516p3o4k/f92","a":1886,"d":"19 avril 1886"},"s_felix_1843":{"id":"s_felix_1843","ty":"civil-record","n":"acte","ti":"Acte de naissance de Félix Louis Ferron (Livré, 28 octobre 1843)","co":"Naissance de Félix Louis, 1843","de":"Archives départementales de la Mayenne","ci":"4 E 164/14, acte n° 58, vue 30","tr":"L'an mil huit cent quarante-trois, le vingt-huitième jour du mois d'octobre, à midi […], est comparu René Ferron, âgé de trente-neuf ans, laboureur, demeurant à la métairie de la Vieuville en cette commune, lequel nous a présenté un enfant du sexe masculin, né d'hier à dix heures du soir en son dit domicile, de lui déclarant et de Renée Lardeux, son épouse, âgée de trente-neuf ans, et auquel il a déclaré vouloir donner les prénoms de Félix Louis […] ; et a le père de l'enfant déclaré ne savoir signer.","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.lamayenne.fr/archives-en-ligne/ark:/37963/r1806j8w8wak/f30","a":1843,"d":"28 octobre 1843"},"s_germaine_1850":{"id":"s_germaine_1850","ty":"civil-record","n":"acte","ti":"Acte de naissance de Germaine Marie Chesneau (Ballots, 24 septembre 1850)","co":"Naissance de Germaine, 1850","de":"Archives départementales de la Mayenne","ci":"4 E 19/17, acte n° 58, vue 274","tr":"Le vingt-quatre septembre mil huit cent cinquante, à midi […], a comparu Honoré Chesneau, laboureur, âgé de trente et un ans, demeurant à la Robinardière en cette commune de Ballots, lequel nous a présenté un enfant du sexe féminin qu'il a dit être né, en son domicile, hier, à quatre heures du soir, de lui et de Honorée Bouvet, son épouse, âgée de vingt-quatre ans, […] et auquel il a déclaré vouloir donner les prénoms de Germaine Marie, en présence de Charles Chesneau, cultivateur, âgé de trente-neuf ans, oncle de l'enfant […].","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.lamayenne.fr/archives-en-ligne/ark:/37963/r699297zsmhrrk/f274","a":1850,"d":"24 septembre 1850"},"s_chesneau_1849":{"id":"s_chesneau_1849","ty":"civil-record","n":"acte","ti":"Acte de mariage d'Honoré Chesneau et d'Honorée Bouvet (Ballots, 18 juin 1849)","co":"Mariage Chesneau, 1849","de":"Archives départementales de la Mayenne","ci":"4 E 19/17, acte n° 40, vue 226","tr":"Le dix-huit juin mil huit cent quarante-neuf, à sept heures du soir […], a comparu Honoré Louis Michel Chesneau, laboureur, domicilié en cette commune de Ballots, où il est né le vingt-huit juillet mil huit cent dix-neuf […], fils majeur de Charles Chesneau, décédé en cette commune le vingt-sept novembre mil huit cent trente-six […], et de Jeanne Gendry, cultivatrice, âgée de soixante-six ans […], d'une part ;\n\net Honorée Jacquine Bouvet, fileuse, domiciliée en cette commune, née en la commune de Livré le vingt-neuf janvier mil huit cent vingt-[…], fille majeure de Jean Bouvet, cultivateur, âgé de soixante ans […], et de Jacquine Fouin [?], décédée en cette commune le treize février mil huit cent quarante-sept […], d'autre part.","tn":"Orthographe modernisée. Les formules d'usage sont omises […]. L'année de naissance de l'épouse est coupée au bord de la page.","url":"https://archives.lamayenne.fr/archives-en-ligne/ark:/37963/r699297zsmhrrk/f226","a":1849,"d":"18 juin 1849"},"s_rene_1805":{"id":"s_rene_1805","ty":"civil-record","n":"acte","ti":"Acte de naissance de René Jacques Ferron (Athée, 13 prairial an XIII)","co":"Naissance de René, 1805","de":"Archives départementales de la Mayenne","ci":"4 E 12/7, vue 89","tr":"L'an treize de la République, le treize prairial, vers les six heures du soir […], est comparu le sieur Jacques François Ferron, âgé de trente-deux ans, propriétaire, demeurant au village de la Brancherie en Athée, lequel nous a représenté un enfant du sexe masculin, né de ce jour sur les deux heures de l'après-midi, de lui déclarant et de demoiselle Renée Angélique Courcier, son épouse, et auquel il a donné les prénoms de René Jacques. Lesdites déclaration et présentation faites en présence de messieurs René Courcier et Jean Louis Courcier, tous deux propriétaires et meuniers, majeurs, et oncles maternels de l'enfant […].","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.lamayenne.fr/archives-en-ligne/ark:/37963/r844coy7ni2k/f89","a":1805,"d":"2 juin 1805"},"s_courcier_1796":{"id":"s_courcier_1796","ty":"civil-record","n":"acte","ti":"Acte de mariage de Jacques François Ferron et de Renée Angélique Courcier (Athée, 30 brumaire an V)","co":"Mariage Ferron, 1796","de":"Archives départementales de la Mayenne","ci":"Collection communale, an V, acte n° 3, vues 89-90","no":"Le marié est accompagné de sa tante, Michelle Jeanne Ferron, 52 ans, femme de François Chauvigné.","tr":"Aujourd'hui trente brumaire l'an cinquième de la République française […], sont comparus dans la maison commune pour contracter mariage Jacques François Ferron, marchand, fils de défunt Jacques Ferron et de Marie Rousseau, domicilié dans la commune de Saint-Clément, né le dix-huit juin mil sept cent soixante-treize, d'une part ; et Renée Angélique Courcier, fille de défunt Jean Courcier et de Jeanne Avranche, demeurante en ladite commune d'Athée, née le vingt-huit mars mil sept cent soixante-quatorze, d'autre part.\n\nLesquels futurs conjoints étaient accompagnés de François Chauvigné et de Michelle Jeanne Ferron son épouse […], oncle et tante du futur époux, de Jeanne Avranche, veuve de défunt Jean Courcier, mère de la future épouse, âgée de cinquante-huit ans […].","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.lamayenne.fr/archives-en-ligne/ark:/37963/r842hs6zhpsk/f89","a":1796,"d":"20 novembre 1796"},"s_rosa_1892":{"id":"s_rosa_1892","ty":"civil-record","n":"acte","ti":"Acte de naissance de Rosa Antoinette Anaïse Normand (Domart, 24 juillet 1892)","co":"Naissance de Rosa, 1892","de":"Archives départementales de la Somme","ci":"2E241/13, acte n° 12, vue 112","tr":"L'an mil huit cent quatre-vingt-douze, le vingt-quatre juillet, à quatre heures du soir […], est comparu le sieur Paul Jules Normand, maréchal-ferrant, âgé de trente-trois ans, demeurant à Domart, lequel nous a présenté un enfant du sexe féminin, né en sa demeure, rue de l'Hospice, ce jourd'hui vingt-quatre juillet, à deux heures de relevée, de lui comparant et de dame Aline Élisa Leclercq, ménagère, son épouse, âgée de vingt-six ans […], et auquel enfant il a déclaré donner les prénoms de Rosa Antoinette Anaïse […].\n\nEn marge : Mariée à Domart le 24 novembre 1910 avec Ferron Germain François. — Mariée à Domart le 3 décembre 1919 avec Varlet Georges.","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.somme.fr/ark:/58483/3514crft9wpx/69bce0e0-dca2-4e30-b0ef-cc3e5312d210","a":1892,"d":"24 juillet 1892"},"s_table_1884":{"id":"s_table_1884","ty":"index-database","n":"base","ti":"Table des mariages de Doudelainville (1883-1892)","co":"Table de Doudelainville","de":"Archives départementales de la Somme","ci":"5MI_D26, vue 53","no":"On y lit : Normand Paul Victor Alphonse et Leclercq Aline Élisa, 11 octobre 1884. L'acte lui-même n'est pas en ligne.","url":"https://archives.somme.fr/ark:/58483/5kp0q9bdw87x/ee1842f8-30e0-4a37-83f1-bca3551b9bf4","a":1884,"d":"11 octobre 1884"},"s_paul_1861":{"id":"s_paul_1861","ty":"civil-record","n":"acte","ti":"Acte de naissance de Paul Victor Alphonse Normand (Domart, 20 février 1861)","co":"Naissance de Paul, 1861","de":"Archives départementales de la Somme","ci":"5MI_D1356, vue 104","tr":"[…] est comparu le sieur Auguste Irénée Normand, tisserand, âgé de trente-sept ans, domicilié à Domart, lequel nous a présenté un enfant du sexe masculin, né en sa demeure, le jour d'hier, dix-neuf février, à dix heures du soir, de lui comparant et de dame Rosa Benjamine Choquet, ménagère, âgée de trente-cinq ans, domiciliée avec lui, et auquel enfant il a déclaré donner les prénoms de Paul Victor Alphonse […].","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.somme.fr/ark:/58483/1pwtqc08ks3j/43e7f578-35c9-433e-a1a3-f35ee56bea4a","a":1861,"d":"20 février 1861"},"s_normand_1855":{"id":"s_normand_1855","ty":"civil-record","n":"acte","ti":"Acte de mariage d'Auguste Irénée Normand et de Rosa Benjamine Choquet (Domart, 29 janvier 1855)","co":"Mariage Normand, 1855","de":"Archives départementales de la Somme","ci":"5MI_D1356, acte n° 1, vues 246-247","no":"Jules Choquet, 22 ans, maréchal et frère de la mariée, est témoin. En 1892, un Jules Choquet signe aussi à la naissance de Rosa.","tr":"[…] le sieur Auguste Irénée Normand, tisserand, âgé de trente et un ans et huit mois, demeurant à Domart, étant né au même lieu le dix-huit mai mil huit cent vingt-trois, fils légitime et majeur du sieur François Georges Normand, ancien valet de charrue, âgé de soixante-deux ans, demeurant à Domart, et de défunte Marie Jeanne Leulier [?], décédée audit Domart le trente novembre mil huit cent quarante-neuf, âgée de cinquante-neuf ans […].\n\nEt demoiselle Rosa Benjamine Choquet, sans profession, âgée de trente ans et onze mois, fille légitime et majeure du sieur Pierre Antoine Choquet, maréchal, âgé de soixante ans, et de dame Joséphine Désirée Legente, ménagère, âgée de cinquante-six ans […].","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.somme.fr/ark:/58483/12fjlvh9xq7r/babfd9ac-9fec-4da6-8520-9e317951f7c0","a":1855,"d":"29 janvier 1855"},"s_aline_1865":{"id":"s_aline_1865","ty":"civil-record","n":"acte","ti":"Acte de naissance d'Aline Élisa Leclercq (Doudelainville, 22 mai 1865)","co":"Naissance d'Aline, 1865","de":"Archives départementales de la Somme","ci":"5MI_D996, acte n° 5, vue 40","tr":"L'an mil huit cent soixante-cinq, le vingt-deux mai, à midi […], est comparu Leclercq Paul Florentin, tailleur d'habits, âgé de vingt-neuf ans, domicilié à Doudelainville, lequel nous a présenté une enfant du sexe féminin, née en sa demeure, hier vingt et un mai à dix heures du soir, de lui comparant et de Mellier Euphrosine Athénaïse, ménagère, son épouse, âgée de vingt-trois ans […], et auquel enfant il a déclaré donner les prénoms de Aline Élisa […].\n\nEn marge : décédée à Domart-en-Ponthieu (Somme) le huit février mil neuf cent cinquante et un.","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.somme.fr/ark:/58483/tmdpc40rk9s2/83b3695e-97d6-4913-96c1-f6e37cf54a75","a":1865,"d":"22 mai 1865"},"s_leclercq_1864":{"id":"s_leclercq_1864","ty":"civil-record","n":"acte","ti":"Acte de mariage de Paul Florentin Leclercq et d'Euphrosine Athénaïse Mellier (Doudelainville, 24 octobre 1864)","co":"Mariage Leclercq, 1864","de":"Archives départementales de la Somme","ci":"5MI_D996, acte n° 3, vue 25","tr":"[…] le sieur Leclercq Paul Florentin, tailleur d'habits, âgé de vingt-huit ans, domicilié à Martainneville-lès-Bus, né au même lieu le neuf décembre mil huit cent trente-cinq, fils majeur et légitime, en vertu d'acte de mariage fait audit Martainneville le trente janvier mil huit cent quarante-cinq, de Leclercq Jean-Baptiste, domestique, âgé de cinquante-huit ans […], et de Perrin Julie, couturière, âgée de cinquante-cinq ans […] ;\n\net demoiselle Mellier Euphrosine Athénaïse, sans profession, âgée de vingt-deux ans, domiciliée à Doudelainville, née au même lieu le vingt-six décembre mil huit cent quarante et un, fille majeure de feu Mellier Carême Arsène Emmanuel, décédé audit Doudelainville le vingt-huit mars mil huit cent soixante-trois, et de Marie Françoise, ménagère, âgée de quarante-cinq ans […].","tn":"Orthographe modernisée. Les formules d'usage sont omises […]. L'acte écrit le nom avant le prénom : « Marie » semble être le nom de famille de Françoise.","url":"https://archives.somme.fr/ark:/58483/tmdpc40rk9s2/de7d1348-34ef-4262-ab76-14fcda62e858","a":1864,"d":"24 octobre 1864"},"s_vast_1901":{"id":"s_vast_1901","ty":"civil-record","n":"acte","ti":"Acte de naissance de Lucienne Julia Eugénie Vast (Méaulte, 14 février 1901)","co":"Naissance de Lucienne, 1901","de":"Archives départementales de la Somme","ci":"214E_DEP13, acte n° 5, vue 235","tr":"L'an mil neuf cent un, le quatorze février, à une heure du soir […], est comparu Vast Eugène, tailleur de limes, âgé de vingt-cinq ans, domicilié en cette commune, lequel nous a présenté un enfant du sexe féminin, né en sa demeure, aujourd'hui à huit heures du matin, de lui comparant et de Péchon Juliette, son épouse, sans profession, âgée de vingt ans […], et auquel enfant il a déclaré donner les prénoms de Lucienne Julia Eugénie […].\n\nEn marge : Décédée à Amiens le 2 août 1991.","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.somme.fr/ark:/58483/p486l5v3bzjm/cf01714d-01c2-4bf6-a213-1c04bc8b5b00","a":1901,"d":"14 février 1901"},"s_lucien_1887":{"id":"s_lucien_1887","ty":"civil-record","n":"acte","ti":"Acte de naissance de Lucien Auguste Boury (Ailly-sur-Somme, 14 décembre 1887)","co":"Naissance de Lucien, 1887","de":"Archives départementales de la Somme","ci":"2E11/9, acte n° 42, vue 370","tr":"L'an mil huit cent quatre-vingt-sept, le quatorze décembre, à sept heures du soir […], est comparu Boury Jean-Baptiste, ouvrier de fabrique, âgé de quarante-neuf ans, domicilié audit Ailly, lequel nous a présenté un enfant du sexe masculin né en sa demeure hier à neuf heures du soir, de lui comparant et de Ségard Clarisse, ménagère, âgée de trente-neuf ans, son épouse […], et auquel enfant il a déclaré donner les prénoms de Lucien Auguste […].\n\nEn marge : un premier mariage à Pont-Remy le 14 octobre 1911 ; marié à Pont-Remy (Somme) le 26 juin 1920 avec Marthe Elvire Durieux ; décédé à Amiens en 1974.","tn":"Orthographe modernisée. Les formules d'usage sont omises […].","url":"https://archives.somme.fr/ark:/58483/d2pk6cqmvh4r/32491907-b539-44b7-989c-ef21d46f4b20","a":1887,"d":"14 décembre 1887"},"s_halloy_1926":{"id":"s_halloy_1926","ty":"census","n":"acte","ti":"Recensement de Halloy-lès-Pernois, 1926, ménage Leroy","co":"Recensement de Halloy, 1926","de":"Archives départementales de la Somme","ci":"6M408, vue 3","tr":"Leroy Arthur, né en 1886 à Halloy-lès-Pernois, chef de ménage, mécanicien chez MM. Saint frères\nLeroy née Mongin [?] Georgette, née en 1887 à Cambron, femme\nLeroy Jean, né en 1913 à Halloy-lès-Pernois, fils\nLeroy Andrée, née en 1917 à Halloy-lès-Pernois, fille","url":"https://archives.somme.fr/ark:/58483/mlv0tpnh8s5r/d2be7ac4-885f-4d96-acfd-5d64b547f0da","a":1926,"d":"1926"},"s_saintouen_1921":{"id":"s_saintouen_1921","ty":"census","n":"acte","ti":"Recensement de Saint-Ouen, 1921, ménages Rohaut et Guffroy","co":"Recensement de Saint-Ouen, 1921","de":"Archives départementales de la Somme","ci":"6M711, vues 34, 36 et 37","no":"Les deux pères travaillent à l'usine Saint Frères.","tr":"Ménage 578. Rohaut Louis, né en 1878 à Lanches-Saint-Hilaire, chef, ouvrier d'usine chez Saint Frères ; Marie, née en 1881 à Frévent, femme ; Théodore, 1901 ; Blanche, 1905 ; André, 1911 ; Maurice, 1916 ; et un enfant né en 1920.\n\nMénage 613, rue Saint-Pierre. Guffroy Julien, né en 1874 à Maresquel, chef, ouvrier d'usine chez Saint Frères ; Blanche, née en 1882 à Pernois, femme ; Julien, 1903 ; Blanche, 1905 ; Joseph, 1907 ; Roseline, 1912 ; Paul, 1914 ; Ildeberte, 1916 ; Gisèle, 1918 ; et un enfant né en 1920.","tn":"Les enfants nés en 1920 ne sont pas nommés ici, faute de savoir s'ils sont décédés.","url":"https://archives.somme.fr/ark:/58483/z0651mlfc4hs/6d9bc7c5-8fc9-4ef7-bbd3-ea5ab63f3acc","a":1921,"d":"1921"},"s_matricules":{"id":"s_matricules","ty":"index-database","n":"base","ti":"Index des registres matricules de la Somme","co":"Index militaire de la Somme","de":"Archives départementales de la Somme","ci":"Classes 1894 et 1906","no":"Joseph Auguste Arthur Leroy, né le 5 février 1886 à Halloy-lès-Pernois. Julien Joseph Guffroy, né le 8 novembre 1874 à Maresquel-Ecquemicourt.","url":"https://archives.somme.fr/","a":1906,"d":"1906"},"s_9r363":{"id":"s_9r363","ty":"index-database","n":"base","ti":"Inventaire de la prison de Loos sous l'occupation, 1915-1918","co":"Prison de Loos, 1918","de":"Archives départementales du Nord","ci":"9 R 363","no":"L'inventaire décrit ainsi le dossier : « exécution des gardiens Ferron et Thirion, fusillés pour s'être évadés de Wavrin où ils étaient contraints au travail, correspondance, affiche (1918) ». Le dossier lui-même n'a pas encore été consulté.","url":"https://archivesdepartementales.lenord.fr/media/f088a41c-1c1e-45b3-b74c-f36dc0934c32.pdf","a":1918,"d":"1918"},"s_insee":{"id":"s_insee","ty":"index-database","n":"base","ti":"Fichier des personnes décédées depuis 1970 (Insee)","co":"Fichier des décès, Insee","de":"Insee, data.gouv.fr, interrogé avec matchID","ci":"Consulté le 23 décembre 2026","no":"Base officielle des décès transmis par les mairies. Elle confirme dix personnes de cet arbre.","url":"https://deces.matchid.io/","a":1970,"d":"1970"},"s_filae":{"id":"s_filae","ty":"compiled-tree","n":"arbre","ti":"Arbre en ligne Filae, liste des personnes","co":"Arbre Filae","de":"Filae","ci":"Liste par patronymes, juillet 2026","no":"Arbre compilé en ligne. La liste donne des noms, des dates et des lieux, mais pas les liens : ceux-ci sont déduits des noms et des âges. À vérifier sur les actes. Non publiée : elle contient des dates de personnes vivantes.","a":2026,"d":"2026"},"s_vincent":{"id":"s_vincent","ty":"family-tree","n":"famille","ti":"Arbre dessiné par Vincent Leclercq","co":"Arbre de Vincent","de":"Archives familiales","ci":"Fichier personnel","no":"Schéma dressé d'après la mémoire de la famille. Non publié : il contient des dates de personnes vivantes."}},"L":{"meral":{"nom":"Méral","pays":"Mayenne","lat":47.9607,"lon":-0.9814},"livre":{"nom":"Livré","pays":"Mayenne","lat":47.8812,"lon":-0.9818},"ballots":{"nom":"Ballots","pays":"Mayenne","lat":47.8957,"lon":-1.0506},"athee":{"nom":"Athée","pays":"Mayenne","lat":47.887,"lon":-0.9516},"craon":{"nom":"Craon","pays":"Mayenne","lat":47.8483,"lon":-0.9518},"chateaugontier":{"nom":"Château-Gontier","pays":"Mayenne","lat":47.8266,"lon":-0.7359},"cherance":{"nom":"Chérancé","pays":"Mayenne","lat":47.7954,"lon":-0.9367},"niafles":{"nom":"Niafles","pays":"Mayenne","lat":47.8465,"lon":-1.0015},"domart":{"nom":"Domart-en-Ponthieu","pays":"Somme","lat":50.0742,"lon":2.1263},"halloy":{"nom":"Halloy-lès-Pernois","pays":"Somme","lat":50.0503,"lon":2.2016},"bailly":{"nom":"Saint-Ouen-sous-Bailly","pays":"Seine-Maritime","lat":49.9041,"lon":1.2974},"saintouen":{"nom":"Saint-Ouen","pays":"Somme","lat":50.0368,"lon":2.1224},"abbeville":{"nom":"Abbeville","pays":"Somme","lat":50.1061,"lon":1.8337},"amiens":{"nom":"Amiens","pays":"Somme","lat":49.8942,"lon":2.2957},"allery":{"nom":"Allery","pays":"Somme","lat":49.9631,"lon":1.898},"doudelainville":{"nom":"Doudelainville","pays":"Somme","lat":50.0025,"lon":1.771},"martainneville":{"nom":"Martainneville","pays":"Somme","lat":50.0004,"lon":1.7064},"ailly":{"nom":"Ailly-sur-Somme","pays":"Somme","lat":49.9281,"lon":2.1981},"pontremy":{"nom":"Pont-Remy","pays":"Somme","lat":50.0558,"lon":1.9017},"meaulte":{"nom":"Méaulte","pays":"Somme","lat":49.9831,"lon":2.6642},"assigny":{"nom":"Assigny","pays":"Seine-Maritime","lat":49.9839,"lon":1.294},"biville":{"nom":"Biville-sur-Mer","pays":"Seine-Maritime","lat":49.9813,"lon":1.2534},"puisenval":{"nom":"Puisenval","pays":"Seine-Maritime","lat":49.8839,"lon":1.4706},"avesnes":{"nom":"Avesnes-en-Val","pays":"Seine-Maritime","lat":49.9202,"lon":1.3982},"fresnoy":{"nom":"Fresnoy-Folny","pays":"Seine-Maritime","lat":49.884,"lon":1.4264},"sotteville":{"nom":"Sotteville-lès-Rouen","pays":"Seine-Maritime","lat":49.4152,"lon":1.0897},"loos":{"nom":"Loos","pays":"Nord","lat":50.6092,"lon":3.0163},"wavrin":{"nom":"Wavrin","pays":"Nord","lat":50.5706,"lon":2.9325},"salouel":{"nom":"Salouël","pays":"Somme","lat":49.8709,"lon":2.2417},"lanches":{"nom":"Lanches-Saint-Hilaire","pays":"Somme","lat":50.1038,"lon":2.1393},"frevent":{"nom":"Frévent","pays":"Pas-de-Calais","lat":50.2782,"lon":2.293},"maresquel":{"nom":"Maresquel-Ecquemicourt","pays":"Pas-de-Calais","lat":50.4085,"lon":1.9347},"pernois":{"nom":"Pernois","pays":"Somme","lat":50.0518,"lon":2.1813},"cambron":{"nom":"Cambron","pays":"Somme","lat":50.1117,"lon":1.7697}},"photos":[],"faits":[],"frise":[],"recit":[],"journal":[{"id":"k1","date":"2026-12-23","statut":"trouve","titre":"Germain Ferron, fusillé à Loos en 1918","texte":"L'arbre en ligne le disait seulement mort à Loos. Il y était gardien de prison. L'inventaire des Archives du Nord conserve le dossier de son exécution, avec une affiche. Le dossier reste à consulter à Lille.","personnes":["a_germain"],"sources":["s_9r363"],"liens":[{"titre":"Extrait lu : civils du Valenciennois","url":"https://civils19141918.canalblog.com/archives/2015/02/08/31482914.html"},{"titre":"Extrait lu : Méral, Pierres de mémoire","url":"https://pierresdememoire.fr/?page_id=600"}],"d":"23 décembre 2026"},{"id":"k2","date":"2026-12-23","statut":"trouve","titre":"Six actes en Mayenne","texte":"Méral, Livré, Ballots, Athée : la lignée remonte de Germain jusqu'à Jacques Ferron et Marie Rousseau, acte par acte. Huit ancêtres étaient inconnus des arbres de Vincent.","personnes":["a_germain","a_felix_louis","a_rene","a_jacques_francois","a_honore"],"sources":["s_germain_1886","s_felix_1843","s_germaine_1850","s_rene_1805","s_courcier_1796","s_chesneau_1849"],"d":"23 décembre 2026"},{"id":"k3","date":"2026-12-23","statut":"trouve","titre":"Les Normand et les Leclercq de Picardie","texte":"Deux mariages, en 1855 et 1864, donnent huit ancêtres d'un coup. On y croise deux générations de maréchaux.","personnes":["a_paul","a_aline","a_pierre_choquet"],"sources":["s_normand_1855","s_leclercq_1864"],"d":"23 décembre 2026"},{"id":"k4","date":"2026-12-23","statut":"trouve","titre":"Trois familles chez Saint Frères","texte":"Arthur Leroy, Louis Rohaut et Julien Guffroy travaillent pour la même entreprise textile. Les recensements de 1921 et 1926 les montrent avec leurs enfants.","personnes":["a_arthur_leroy","a_louis_rohaut","a_julien_guffroy"],"sources":["s_halloy_1926","s_saintouen_1921"],"d":"23 décembre 2026"},{"id":"k5","date":"2026-12-23","statut":"pas-trouve","titre":"Quatre mariages introuvables","texte":"Rohaut et Guffroy ne se marient pas à Saint-Ouen entre 1893 et 1902, ni Guffroy à Pernois. Boury et Ségard ne se marient pas à Ailly entre 1863 et 1872. Félix Louis Ferron et Germaine Chesneau ne se marient pas à Ballots.","personnes":["a_louis_rohaut","a_julien_guffroy","a_jb_boury","a_felix_louis"],"d":"23 décembre 2026"},{"id":"k6","date":"2026-12-23","statut":"bloque","titre":"La Seine-Maritime","texte":"Le site des archives écarte les robots. Les Boucher, Guénard et François ne reposent donc que sur l'arbre en ligne. À consulter soi-même.","personnes":["a_eugene_boucher","a_yvonne"],"liens":[{"titre":"Archives de la Seine-Maritime","url":"https://www.archivesdepartementales76.net/"}],"d":"23 décembre 2026"},{"id":"k7","date":"2026-12-23","statut":"a-suivre","titre":"Des noms à rattacher","texte":"La liste en ligne cite aussi des Suard, Petit, Bouteiller, Forestier et Lesecq, sans dire de qui ils sont parents. Louise Dasneau et Françoise Cornée ont sans doute épousé un René Ferron.","personnes":["a_rene_1652"],"sources":["s_filae"],"d":"23 décembre 2026"}],"demandes":[{"id":"q1","acte":"Livret de famille des parents de Jack","lieu":"papiers de famille","date":"sans date","prouve":"a_jack","pourquoi":"Il prouverait le lien avec Félix Ferron et Andrée Leroy, et toute la lignée au-dessus.","archives":"Chez un proche","n":42},{"id":"q2","acte":"Livret de famille des parents de Sophie","lieu":"papiers de famille","date":"sans date","prouve":"a_sophie","pourquoi":"Il ouvrirait le côté Boucher et Boury.","archives":"Chez un proche","n":25},{"id":"q3","acte":"Livret de famille des parents de Gisèle Rohaut","lieu":"papiers de famille","date":"sans date","prouve":"a_gisele_rohaut","pourquoi":"Il prouverait les Rohaut et les Guffroy.","archives":"Chez un proche","n":6},{"id":"q4","acte":"Acte de naissance de Félix Ferron","lieu":"Domart-en-Ponthieu","date":"25 décembre 1914","prouve":null,"pourquoi":"Il nomme Germain et Rosa, et dit peut-être où est le père.","archives":"Mairie de Domart-en-Ponthieu"},{"id":"q5","acte":"Dossier de l'exécution de Germain Ferron","lieu":"Lille","date":"1918, cote 9 R 363","prouve":null,"pourquoi":"Correspondance et affiche : le récit complet de l'évasion et du jugement.","archives":"Archives départementales du Nord"},{"id":"q6","acte":"Acte de naissance de Maurice Rohaut","lieu":"Saint-Ouen","date":"26 mai 1916","prouve":null,"pourquoi":"Il donne le nom de naissance de sa mère, Marie.","archives":"Mairie de Saint-Ouen"},{"id":"q7","acte":"Acte de naissance de Gisèle Guffroy","lieu":"Saint-Ouen","date":"16 août 1918","prouve":null,"pourquoi":"Il donne le nom de naissance de sa mère, Blanche.","archives":"Mairie de Saint-Ouen"},{"id":"q8","acte":"Acte de naissance d'Andrée Leroy","lieu":"Halloy-lès-Pernois","date":"24 avril 1917","prouve":null,"pourquoi":"Il confirme le nom de sa mère, lu « Mongin ».","archives":"Mairie de Halloy-lès-Pernois"},{"id":"q9","acte":"Mariage de Lucien Boury et de Marthe Durieux","lieu":"Pont-Remy","date":"26 juin 1920","prouve":null,"pourquoi":"Il nomme les parents de Marthe.","archives":"Mairie de Pont-Remy"}],"contradictions":[{"id":"x1","titre":"Félix : 1913 ou 1914 ?","texte":"L'arbre en ligne le dit né en 1913 et mort en 1998. Le fichier des décès donne le 25 décembre 1914 et le 26 juin 1995.","personnes":["a_felix"],"tranche":"Retenu : 1914 et 1995, selon l'Insee."},{"id":"x2","titre":"Rosa : 1882 ou 1892 ?","texte":"L'arbre en ligne la fait naître en 1882. Son acte de naissance est du 24 juillet 1892.","personnes":["a_rosa_normand"],"tranche":"Retenu : 1892, lu sur l'acte."},{"id":"x3","titre":"Le père de Rosa : Paul Victor ou Paul Jules ?","texte":"Aline Leclercq épouse Paul Victor Alphonse en 1884. En 1892, l'acte de naissance de Rosa dit « Paul Jules, 33 ans ». Paul Jules, né en 1858, est le frère aîné : mêmes parents.","personnes":["a_paul","a_rosa_normand"],"tranche":"Retenu : Paul Victor Alphonse, le mari d'Aline. Au-dessus, les ancêtres sont les mêmes."},{"id":"x4","titre":"Quand est née Renée Lardeux ?","texte":"L'arbre en ligne dit Renée Jeanne, le 19 novembre 1804 à Château-Gontier. La table de la ville donne une Renée Jacquine Lardeux, le 13 octobre 1804.","personnes":["a_renee_lardeux"],"tranche":"L'acte de mariage de René et Renée, à retrouver."},{"id":"x5","titre":"Eugène Boucher : le 6 ou le 7 décembre 1899 ?","texte":"L'arbre en ligne dit le 7, le fichier des décès le 6.","personnes":["a_eugene_boucher"],"tranche":"Son acte de naissance, à Assigny."}],"alertes":[{"id":"a_paul_florentin:avant_mariage","personnes":["a_paul_florentin","a_jb_leclercq","a_julie_perrin"],"texte":"Paul Florentin Leclercq naît (9 décembre 1835) avant le mariage de ses parents (30 janvier 1845).","note":"Expliqué : ses parents se marient en 1845 et le légitiment, l'acte de 1864 le dit."}],"prochaines":[{"p":"a_jack","n":42},{"p":"a_sophie","n":25},{"p":"a_gisele_rohaut","n":6}],"gens":[{"g":1,"total":2,"vivant":2,"acte":0,"autre":0},{"g":2,"total":4,"vivant":3,"acte":0,"autre":1},{"g":3,"total":8,"vivant":0,"acte":0,"autre":8},{"g":4,"total":16,"vivant":0,"acte":6,"autre":9},{"g":5,"total":32,"vivant":0,"acte":8,"autre":4},{"g":6,"total":64,"vivant":0,"acte":8,"autre":2},{"g":7,"total":128,"vivant":0,"acte":14,"autre":2},{"g":8,"total":256,"vivant":0,"acte":4,"autre":0},{"g":9,"total":512,"vivant":0,"acte":0,"autre":2},{"g":10,"total":1024,"vivant":0,"acte":0,"autre":2},{"g":11,"total":2048,"vivant":0,"acte":0,"autre":1},{"g":12,"total":4096,"vivant":0,"acte":0,"autre":1}],"complets":0}</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const { P, U, S, L } = D, RACINE = D.racine, SITE = D.site, PRENOM = SITE.prenom;
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const mobile = () => innerWidth <= 900;
+
+const NIVEAUX = {
+  acte: "Lu sur un acte", base: "Relevé dans un index d'archives", indice: "Déduit de plusieurs indices", arbre: "Repris d'un arbre en ligne",
+  famille: "Mémoire familiale", vide: "Inconnu", vivant: "Personne vivante"
+};
+const nom = p => [p.pr, p.no].filter(Boolean).join(" ");
+const de = t => (/^[AEIOUYÉÈÊH]/i.test(t) ? "d'" : "de ") + t;
+const dates = p => p.viv ? "" : p.na && p.de ? `${p.na} – ${p.de}` : p.na ? `né${p.sx === "F" ? "e" : ""} ${/^\d/.test(p.na) ? "en " : ""}${p.na}` : p.de ? `mort${p.sx === "F" ? "e" : ""} ${/^\d/.test(p.de) ? "en " : ""}${p.de}` : "dates inconnues";
+const rond = n => {
+  const f = { acte: '<circle cx="6" cy="6" r="5" fill="currentColor"/>',
+    base: '<circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 1.6a4.4 4.4 0 0 0 0 8.8z" fill="currentColor"/>',
+    indice: '<path d="M6 1.4 11 10.4H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+    arbre: '<circle cx="6" cy="6" r="4.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 1.7"/>',
+    famille: '<path d="M6 1 11 6 6 11 1 6z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    vide: '<path d="M2 6h8" stroke="currentColor" stroke-width="1.5"/>',
+    vivant: '<circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4"/>' }[n] || "";
+  return `<svg class="nv" viewBox="0 0 12 12" role="img" aria-label="${NIVEAUX[n]}">${f}</svg>`;
+};
+const tranche = t => /^Retenu/.test(t) ? esc(t) : `Pour trancher&nbsp;: ${esc(t.charAt(0).toLowerCase() + t.slice(1))}`;
+const preuve = n => `<span class="preuve">${rond(n)}${NIVEAUX[n]}</span>`;
+
+/* parenté */
+const parents = id => {
+  const u = U[P[id].pu]; if (!u) return [null, null];
+  return [u.p.find(x => P[x].sx === "M") || null, u.p.find(x => P[x].sx !== "M") || null];
+};
+const chaine = id => { // de la personne de départ à id
+  const r = [id]; let c = id;
+  while (c !== RACINE) {
+    const s = P[c].so; if (!s) return null;
+    c = Object.keys(P).find(k => P[k].so === (s >> 1)); r.unshift(c);
+  }
+  return r;
+};
+const lienVers = id => { const c = chaine(id); return c && c.length > 1 ? P[c[c.length - 2]].f : null; };
+const prouve = id => { const f = lienVers(id); return !f || f.niveau === "acte" || f.niveau === "vivant"; };
+const parente = p => {
+  if (p.id === RACINE) return "Point de départ de l'arbre";
+  if (!p.so) {
+    const c = p.u && p.u.flatMap(u => U[u].p).find(x => x !== p.id && P[x].so);
+    if (p.pu && U[p.pu].e.some(x => P[x].so)) { const q = U[p.pu].e.find(x => P[x].so); return `${p.sx === "F" ? "Sœur" : "Frère"} de ${nom(P[q])}`; }
+    return c ? `Conjoint${p.sx === "F" ? "e" : ""} de ${nom(P[c])}` : "Parenté collatérale";
+  }
+  const f = p.sx === "F";
+  if (p.ge === 1) return `${f ? "Mère" : "Père"} ${de(PRENOM)}`;
+  if (p.ge === 2) return `${f ? "Grand-mère" : "Grand-père"} ${de(PRENOM)}`;
+  if (p.ge <= 5) return (p.ge === 3 ? "Arrière" : Array(p.ge - 2).fill("arrière").join("-").replace(/^a/, "A")) + (f ? "-grand-mère" : "-grand-père") + " " + de(PRENOM);
+  return `Ancêtre à la ${p.ge}ᵉ génération`;
+};
+
+/* index : qui est cité par quel acte */
+const cites = {};
+for (const p of Object.values(P)) {
+  const vus = new Set([...(p.ev || []).flatMap(e => e.s || []), ...((p.f && p.f.sources) || [])]);
+  for (const s of vus) (cites[s] = cites[s] || []).push(p.id);
+}
+
+/* adresse : #/vue/arg;p=personne;s=acte */
+const lireAdresse = () => {
+  const [ch, ...ps] = decodeURIComponent(location.hash.replace(/^#\/?/, "")).split(";");
+  const [vue, arg] = ch.split("/");
+  return { vue: vue || "eventail", arg: arg || "", ...Object.fromEntries(ps.map(x => x.split("="))) };
+};
+const adresse = o => `#/${o.vue}${o.arg ? "/" + o.arg : ""}${o.p ? ";p=" + o.p : ""}${o.s ? ";s=" + o.s : ""}`;
+let ici = lireAdresse();
+const aller = o => { const h = adresse({ ...ici, ...o }); if (h !== location.hash) location.hash = h; };
+const aP = (id, txt, cl = "puce") => `<a class="${cl} b-${P[id].b}" href="${adresse({ ...ici, p: id, s: "" })}" data-p="${id}">${cl === "puce" ? "<i></i>" : ""}${txt || esc(nom(P[id]))}</a>`;
+const aS = (id, txt) => `<a class="lien" href="#" data-s="${id}">${txt || esc(S[id].co)}</a>`;
+
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-p],[data-s]"); if (!a || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  if (a.dataset.p) aller({ p: a.dataset.p, s: "" }); else aller({ s: a.dataset.s });
+});
+
+/* ------------------------------------------------------------ éventail */
+const EV = { preuves: false, annee: null, k: 1, x: 0, y: 0, premier: true, minuterie: 0 };
+let introduction = "";
+const TAU = Math.PI / 180, R0 = 56;
+const ep = g => [0, 60, 68, 76, 88, 90, 88, 86, 86, 82, 82, 82][g] || 82;
+const RAY = [R0]; for (let g = 1; g <= 12; g++) RAY[g] = RAY[g - 1] + ep(g);
+const Rmax = RAY[Math.max(...Object.values(P).map(p => p.ge || 0))];
+const cellules = [];
+(() => {
+  const poids = id => { const a = parents(id).filter(Boolean); return a.length ? a.reduce((s, x) => s + poids(x), 0) : 1; };
+  const pose = (id, g, a0, a1) => {
+    cellules.push({ id, g, a0, a1 });
+    const [pe, me] = parents(id); if (!pe && !me) return;
+    let part;
+    if (!pe) part = .3; else if (!me) part = .7;
+    else { const x = poids(pe) ** .64, y = poids(me) ** .64; part = x / (x + y); }
+    const m = a0 + (a1 - a0) * part;
+    pe ? pose(pe, g + 1, a0, m) : cellules.push({ id: null, de: id, g: g + 1, a0, a1: m });
+    me ? pose(me, g + 1, m, a1) : cellules.push({ id: null, de: id, g: g + 1, a0: m, a1 });
+  };
+  pose(RACINE, 0, -92, 92);
+})();
+const pol = (r, a) => [r * Math.sin(a * TAU), -r * Math.cos(a * TAU)].map(v => v.toFixed(1)).join(" ");
+const secteur = (r0, r1, a0, a1) => { const l = a1 - a0 > 180 ? 1 : 0; return `M${pol(r0, a0)}L${pol(r1, a0)}A${r1} ${r1} 0 ${l} 1 ${pol(r1, a1)}L${pol(r0, a1)}A${r0} ${r0} 0 ${l} 0 ${pol(r0, a0)}Z`; };
+const mesure = (() => { const c = document.createElement("canvas").getContext("2d"); return (t, f, w = 500) => { c.font = `${w} ${f}px "Bricolage Grotesque",sans-serif`; return c.measureText(t).width; }; })();
+
+function etiquette(c) {
+  const r0 = RAY[c.g - 1], r1 = RAY[c.g], rm = (r0 + r1) / 2, th = (c.a0 + c.a1) / 2;
+  const arc = (c.a1 - c.a0) * TAU * rm, ep = r1 - r0;
+  if (!c.id) return arc > 20 ? `<text transform="rotate(${th}) translate(0 ${-rm + 4})" text-anchor="middle" font-size="14">?</text>` : "";
+  const p = P[c.id], an = p.viv ? "" : [p.na, p.de].some(Boolean) ? `${(p.na || "?").replace("vers ", "v. ")}–${(p.de || "").replace("avant ", "av. ").replace("vers ", "v. ")}`.replace(/–$/, "") : "";
+  const mots = p.pr.split(" "), variantes = [p.pr, mots.slice(0, 2).join(" "), mots[0]].filter(Boolean);
+  const choisir = (place, f) => variantes.find(v => mesure(v, f) <= place);
+  // à plat si l'arc est assez large, sinon le long du rayon
+  for (let f = c.g <= 3 ? 16 : 13.5; f >= 11; f -= .5) {
+    const pr = choisir(arc - 14, f), okNom = mesure(p.no, f, 600) <= arc - 14;
+    if (pr !== undefined && okNom && arc > ep * .82 && (pr === p.pr || f <= 11.5)) {
+      const ann = mesure(an, f - 1.5) <= arc - 12 ? an : "", l = [pr, p.no, ann].filter(Boolean), h = f * 1.18, y0 = -(l.length - 1) * h / 2 + f * .34;
+      return `<text transform="rotate(${th.toFixed(2)}) translate(0 ${-rm.toFixed(1)})" text-anchor="middle" font-size="${f}">` + l.map((t, k) => `<tspan x="0" y="${(y0 + k * h).toFixed(1)}"${k === l.length - 1 && ann ? ' class="an" font-size="' + (f - 1.5) + '"' : k === l.length - (ann ? 2 : 1) ? ' font-weight="600"' : ""}>${esc(t)}</tspan>`).join("") + "</text>";
+    }
+  }
+  const large = (c.a1 - c.a0) * TAU * (r0 * .8 + r1 * .2) - 3, place = ep - 13;
+  const nl = large >= 36 ? 3 : large >= 23 ? 2 : large >= 12 ? 1 : 0; if (!nl) return "";
+  let f = Math.min(12.5, large / (nl * 1.13));
+  let l = nl === 1 ? [p.no || p.pr] : nl === 2 ? [null, p.no] : [null, p.no, an];
+  for (; f > 7.5; f -= .5) {
+    if (l[0] === null || nl > 1) { const v = choisir(place, f) ; l[0] = v === undefined ? null : v; }
+    if ((nl === 1 || l[0] !== null) && mesure(p.no, f, 600) <= place) break;
+  }
+  if (nl > 1 && l[0] == null) l[0] = p.pr ? p.pr.split(" ")[0] : "";
+  l = l.filter(t => t && (t !== an || mesure(t, f) <= place + 8));
+  const rot = th >= 0 ? th - 90 : th + 90, x = th >= 0 ? rm : -rm, h = f * 1.14, y0 = -(l.length - 1) * h / 2 + f * .34;
+  return `<text transform="rotate(${rot.toFixed(2)}) translate(${x.toFixed(1)} 0)" text-anchor="middle" font-size="${f}">` + l.map((t, k) => `<tspan x="0" y="${(y0 + k * h).toFixed(1)}"${t === an ? ` class="an" font-size="${Math.min(f, f * (place - 4) / mesure(t, f)).toFixed(1)}"` : t === p.no ? ' font-weight="600"' : ""}>${esc(t)}</tspan>`).join("") + "</text>";
+}
+
+function vueEventail(v) {
+  const c = cellules.map(c => {
+    if (!c.id) return `<g class="cell inconnue" style="--g:${c.g}"><path class="fond" d="${secteur(RAY[c.g - 1] + 2, RAY[c.g] - 2, c.a0, c.a1)}"/>${etiquette(c)}</g>`;
+    const p = P[c.id];
+    if (!c.g) return `<g class="cell b-racine" style="--g:0" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, point de départ"><path class="fond" d="${secteur(0, R0, -92, 92)}"/><text text-anchor="middle" font-size="16" font-weight="600" y="-17">${esc(PRENOM)}</text></g>`;
+    const r0 = RAY[c.g - 1], r1 = RAY[c.g];
+    return `<g class="cell b-${p.b}${prouve(c.id) ? "" : " np"}" style="--g:${c.g}" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, ${esc(dates(p) || "personne vivante")}"><path class="fond" d="${secteur(r0, r1, c.a0, c.a1)}"/><path class="bord" d="${secteur(r1 - 5, r1 - 1.2, c.a0, c.a1)}"/>${etiquette(c)}</g>`;
+  }).join("");
+  const att = D.prochaines.filter(x => x.n > 1).map(x => {
+    const k = cellules.find(c => c.id === x.p), a = (k.a0 + k.a1) / 2, [X, Y] = pol(RAY[k.g], a).split(" ");
+    return `<g class="attente" transform="translate(${X} ${Y})"><circle r="15"/><text y="4.6">${x.n}</text></g>`;
+  }).join("");
+  const largeur = Rmax * 2 + 30, haut = Rmax + 18, bas = 44;
+  v.innerHTML = `<div class="eventail">
+    <div class="toile">
+      <svg viewBox="${-largeur / 2} ${-haut} ${largeur} ${haut + bas}" aria-label="Éventail des ancêtres ${de(PRENOM)}">
+        <defs><pattern id="hachures" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F8F9F7"/><path d="M0 0V7" stroke="#D3D7D1" stroke-width="2.4"/></pattern></defs>
+        <g class="plan">${c}${att}</g>
+      </svg>
+      <div class="intro"><h1>${esc(SITE.accroche)}</h1><p>${D.gens.reduce((s, g) => s + g.vivant + g.acte + g.autre, 0)} ancêtres retrouvés pour ${esc(PRENOM)}. ${D.complets ? `Pour ${D.complets}, chaque lien jusqu'à lui est appuyé sur un acte. Les autres restent à vérifier.` : esc(SITE.resume)}</p></div>
+      <div class="outils">
+        <button class="bouton" type="button" id="b-preuves" aria-pressed="${EV.preuves}">Preuves</button>
+        <div class="zoom"><button type="button" data-z=".77" aria-label="Dézoomer">−</button><button type="button" data-z="1.3" aria-label="Zoomer">+</button><button type="button" data-z="0">Tout voir</button></div>
+        <div class="legende" id="legende"></div>
+      </div>
+    </div>
+    <div class="regle">
+      <button class="jouer" type="button" aria-label="Faire défiler les années"></button>
+      <output><b></b><small></small></output>
+      <div class="piste"></div>
+      <div class="fait" aria-live="polite"></div>
+    </div></div>`;
+  const svg = $(".toile>svg", v), plan = $(".plan", v), toile = $(".toile", v);
+  if (EV.premier && !calme) { svg.classList.add("pousse"); setTimeout(() => svg.classList.remove("pousse"), 1600); }
+  if (EV.premier && mobile()) { EV.k = 2.5; EV.x = 0; EV.y = 0; }
+  EV.premier = false;
+
+  /* zoom et déplacement, en unités du dessin */
+  const poser = () => plan.setAttribute("transform", `translate(${EV.x} ${EV.y}) scale(${EV.k})`);
+  const versDessin = (cx, cy) => { const m = svg.getScreenCTM().inverse(); return [cx * m.a + m.e, cy * m.d + m.f]; };
+  const zoomer = (f, cx, cy) => {
+    const k = Math.min(9, Math.max(.8, EV.k * f)), [X, Y] = versDessin(cx, cy), q = k / EV.k;
+    EV.x = X - (X - EV.x) * q; EV.y = Y - (Y - EV.y) * q; EV.k = k; poser();
+  };
+  toile.addEventListener("wheel", e => { e.preventDefault(); if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX)) zoomer(Math.exp(-e.deltaY * (e.ctrlKey ? .012 : .0022)), e.clientX, e.clientY); else { EV.x -= e.deltaX / svg.getScreenCTM().a; poser(); } }, { passive: false });
+  const doigts = new Map(); let parcouru = 0;
+  toile.addEventListener("pointerdown", e => { if (e.target.closest(".outils")) return; doigts.set(e.pointerId, [e.clientX, e.clientY]); parcouru = 0; });
+  addEventListener("pointermove", toile._bouge = e => {
+    if (!doigts.has(e.pointerId)) return;
+    const av = doigts.get(e.pointerId), s = svg.getScreenCTM().a;
+    if (doigts.size === 1) { EV.x += (e.clientX - av[0]) / s; EV.y += (e.clientY - av[1]) / s; poser(); }
+    else {
+      const o = [...doigts].find(([i]) => i !== e.pointerId)[1], d0 = Math.hypot(av[0] - o[0], av[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+      if (d0 > 5) zoomer(d1 / d0, (e.clientX + o[0]) / 2, (e.clientY + o[1]) / 2);
+    }
+    parcouru += Math.hypot(e.clientX - av[0], e.clientY - av[1]); doigts.set(e.pointerId, [e.clientX, e.clientY]);
+  });
+  const leve = e => doigts.delete(e.pointerId); addEventListener("pointerup", leve); addEventListener("pointercancel", leve);
+  nettoyer = () => { removeEventListener("pointermove", toile._bouge); removeEventListener("pointerup", leve); removeEventListener("pointercancel", leve); clearInterval(EV.minuterie); EV.minuterie = 0; bulle(); };
+  toile.addEventListener("click", e => { if (parcouru > 6) { e.stopPropagation(); e.preventDefault(); } }, true);
+  $$(".zoom button", v).forEach(b => b.onclick = () => {
+    const f = +b.dataset.z; if (!f) { EV.k = 1; EV.x = EV.y = 0; return poser(); }
+    const r = toile.getBoundingClientRect(); zoomer(f, r.left + r.width / 2, r.top + r.height * .62);
+  });
+  svg.addEventListener("keydown", e => { const g = e.target.closest("[data-id]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); aller({ p: g.dataset.id }); } });
+  svg.addEventListener("pointermove", e => {
+    const g = e.pointerType === "mouse" && !doigts.size && e.target.closest("[data-id]"); if (!g) return bulle();
+    const p = P[g.dataset.id], f = lienVers(p.id);
+    bulle(e, `<b>${esc(nom(p))}</b>${esc(dates(p) || parente(p))}${f && f.niveau !== "vivant" ? `<br><span>Lien&nbsp;: ${NIVEAUX[f.niveau].toLowerCase()}</span>` : ""}`);
+  });
+  svg.addEventListener("pointerleave", () => bulle());
+
+  /* preuves */
+  const bp = $("#b-preuves", v);
+  const majPreuves = () => {
+    svg.classList.toggle("mode-preuves", EV.preuves); bp.setAttribute("aria-pressed", EV.preuves);
+    if (mobile()) { const t = $(".intro p", v); introduction = introduction || t.textContent; t.textContent = EV.preuves ? "En couleur, le lien est lu sur un acte. Hachuré, il n'est pas encore prouvé. Le nombre compte les ancêtres qui dépendent d'un lien à prouver." : introduction; }
+    $("#legende", v).innerHTML = EV.preuves
+      ? `<span>lu sur un acte<i class="b-racine"></i></span><span>pas encore prouvé<svg width="16" height="11"><rect width="16" height="11" rx="3" fill="url(#hachures)" stroke="#C9CDC8"/></svg></span><span>ancêtres suspendus à ce lien<svg width="18" height="18"><circle cx="9" cy="9" r="9" fill="#1A1C1E"/><text x="9" y="13" text-anchor="middle" font-size="11" fill="#fff">30</text></svg></span>`
+      : SITE.familles.map(([k, n]) => `<span>${n}<i class="b-${k}"></i></span>`).join("");
+  };
+  bp.onclick = () => { EV.preuves = !EV.preuves; majPreuves(); };
+
+  /* règle des années */
+  const A0 = 1620, A1 = 2026, anc = Object.values(P).filter(p => p.so > 1 && p.vie);
+  const vit = (p, a) => a >= p.vie[0] && a <= p.vie[1] ? (((p.vie[2] && a < p.vie[0] + 6) || (p.vie[3] && a > Math.max(p.vie[0] + 40, dernier(p)))) ? "peut" : "sur") : null;
+  const dernier = p => Math.max(p.vie[0], ...(p.ev || []).filter(e => e.a && e.k !== "death").map(e => e.a));
+  const pas = []; for (let a = A0; a <= A1; a += 2) { const l = anc.map(p => vit(p, a)); pas.push([a, l.filter(x => x === "sur").length, l.filter(Boolean).length]); }
+  const mx = Math.max(...pas.map(x => x[2])), X = a => (a - A0) / (A1 - A0) * 1000, Y = n => 38 - n / mx * 34;
+  const aire = i => `M0 38L${pas.map(x => `${X(x[0]).toFixed(1)} ${Y(x[i]).toFixed(1)}`).join("L")}L1000 38Z`;
+  const piste = $(".piste", v);
+  piste.innerHTML = `<svg viewBox="0 0 1000 38" preserveAspectRatio="none" aria-hidden="true"><path class="aire2" d="${aire(2)}"/><path class="aire" d="${aire(1)}"/><path class="curseur" vector-effect="non-scaling-stroke" d="M0 0V38" visibility="hidden"/></svg>
+    <input type="range" min="${A0}" max="${A1}" value="${EV.annee || A1}" aria-label="Année"><div class="axe">${[1650, 1700, 1750, 1800, 1850, 1900, 1950, 2000].filter((a, i) => !mobile() || i % 2).map(a => `<span style="left:${X(a) / 10}%">${a}</span>`).join("")}</div>`;
+  const inp = $("input", piste), sortie = $("output", v), fait = $(".fait", v), bj = $(".jouer", v);
+  const majAnnee = () => {
+    const a = EV.annee; svg.classList.toggle("mode-annee", !!a);
+    const cur = $(".curseur", piste); cur.setAttribute("visibility", a ? "visible" : "hidden");
+    if (!a) { $("b", sortie).textContent = "Qui vivait quand\u00a0?"; $("small", sortie).textContent = "Glissez sur les années"; fait.textContent = ""; $$(".cell.vit", svg).forEach(g => g.classList.remove("vit", "peut")); }
+    else {
+      cur.setAttribute("d", `M${X(a)} 0V38`); inp.value = a; let n = 0;
+      $$(".cell[data-id]", svg).forEach(g => { const p = P[g.dataset.id], s = p.viv ? (a >= 1950 ? "sur" : null) : p.vie && vit(p, a); g.classList.toggle("vit", !!s); g.classList.toggle("peut", s === "peut"); if (s && p.so > 1 && !p.viv) n++; });
+      $("b", sortie).textContent = a; $("small", sortie).textContent = n ? `${n} ancêtre${n > 1 ? "s" : ""} connu${n > 1 ? "s" : ""} en vie` : "aucun ancêtre décédé en vie";
+      const f = D.faits.filter(f => a >= f.debut - (f.debut === f.fin ? 1 : 0) && a <= f.fin + (f.debut === f.fin ? 1 : 0)).sort((x, y) => (x.fin - x.debut) - (y.fin - y.debut))[0];
+      fait.textContent = f ? `${f.debut === f.fin ? f.debut : f.debut + "-" + f.fin}, ${f.titre.charAt(0).toLowerCase() + f.titre.slice(1)}. ${f.texte}` : "";
+    }
+    bj.innerHTML = EV.minuterie ? '<svg viewBox="0 0 14 14"><path d="M2 1h4v12H2zM8 1h4v12H8z"/></svg>' : a ? '<svg viewBox="0 0 14 14"><path d="m2 2 10 10M12 2 2 12" stroke="currentColor" stroke-width="2.2"/></svg>' : '<svg viewBox="0 0 14 14"><path d="M3 1v12l10-6z"/></svg>';
+    bj.setAttribute("aria-label", EV.minuterie ? "Arrêter" : a ? "Revenir à toutes les années" : "Faire défiler les années");
+  };
+  inp.oninput = () => { clearInterval(EV.minuterie); EV.minuterie = 0; EV.annee = +inp.value; majAnnee(); };
+  bj.onclick = () => {
+    if (EV.minuterie) { clearInterval(EV.minuterie); EV.minuterie = 0; }
+    else if (EV.annee) EV.annee = null;
+    else { EV.annee = 1640; EV.minuterie = setInterval(() => { EV.annee += 1; if (EV.annee >= A1) { clearInterval(EV.minuterie); EV.minuterie = 0; EV.annee = null; } majAnnee(); }, 85); }
+    majAnnee();
+  };
+  poser(); majPreuves(); majAnnee(); majChemin();
+}
+function majChemin() {
+  const svg = $(".toile>svg"); if (!svg) return;
+  const c = ici.p && chaine(ici.p); svg.classList.toggle("mode-chemin", !!c);
+  $$(".cell", svg).forEach(g => g.classList.toggle("chemin", !!c && c.includes(g.dataset.id)));
+}
+function bulle(e, html) {
+  const b = $("#bulle"); if (!e) { b.hidden = true; return; }
+  b.innerHTML = html; b.hidden = false; const r = b.getBoundingClientRect();
+  b.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 8) + "px"; b.style.top = (e.clientY + 18 + r.height > innerHeight ? e.clientY - r.height - 12 : e.clientY + 18) + "px";
+}
+
+/* --------------------------------------------------------------- fiche */
+let onglet = "vie";
+const evenement = e => {
+  const t = e.k === "marriage" ? `Mariage${e.avec ? " avec " + aP(e.avec, null, "lien") : ""}` : e.k === "military" || e.k === "civic" || e.k === "occupation" || e.k === "residence" || e.k === "propriete" || e.k === "religion" ? esc(e.v || e.t) : e.t;
+  return `<li>${rond(e.n)}<div>${e.d ? `<time>${esc(e.d)}</time>` : ""}<b>${t}</b>${e.l && e.k !== "religion" ? `<small>${esc(e.l)}</small>` : ""}${e.o ? `<small>${esc(e.o)}</small>` : ""}${e.x ? "<small>Déduit de l'acte, qui ne le dit pas directement.</small>" : ""}${e.s ? `<div class="renvois">${e.s.map(s => aS(s)).join("")}</div>` : ""}</div></li>`;
+};
+function fiche() {
+  const f = $("#fiche"), p = P[ici.p]; document.body.classList.toggle("avec-fiche", !!p);
+  if (!p) { f.hidden = true; f.innerHTML = ""; return; }
+  const zone = (SITE.zones || {})[p.b] || "artois"; // pays d'avant l'arrivée dans les mines
+  const epoque = p.vie ? D.faits.filter(x => x.fin >= p.vie[0] && x.debut <= p.vie[1] && (x.zone === zone || (zone !== "artois" && p.ge <= 3 && x.debut > 1929))) : [];
+  const cons = (p.u || []).map(u => ({ u: U[u], q: U[u].p.find(x => x !== p.id) }));
+  const [pe, me] = parents(p.id), freres = p.pu ? U[p.pu].e.filter(x => x !== p.id) : [];
+  const ch = chaine(p.id), contra = D.contradictions.filter(c => c.personnes.includes(p.id));
+  const corps = {
+    vie: () => p.viv ? `<p class="encart">Cette personne est vivante&nbsp;: seul son nom est affiché.</p>` :
+      `${p.notes ? `<p class="f-notes">${esc(p.notes)}</p>` : ""}${contra.map(c => `<div class="encart"><b>${esc(c.titre)}</b><br>${esc(c.texte)} ${tranche(c.tranche)}</div>`).join("")}<ul class="faits">${(p.ev || []).map(evenement).join("") || "<li><span></span><div>Aucun fait daté pour l'instant.</div></li>"}</ul>
+       ${epoque.length ? `<h3>À la même époque</h3><ul class="epoque">${epoque.map(x => `<li><b>${x.debut === x.fin ? x.debut : x.debut + "-" + x.fin}</b> <a class="lien" href="${x.url}" target="_blank" rel="noopener">${esc(x.titre)}</a>. ${esc(x.texte)}</li>`).join("")}</ul>` : ""}`,
+    famille: () => `${pe || me ? `<h3>Parents</h3><div class="puces">${[pe, me].filter(Boolean).map(x => aP(x)).join("")}</div>` : `<h3>Parents</h3><p class="preuve">Inconnus à ce jour</p>`}
+      ${cons.map(c => `${c.q ? `<h3>${P[c.q].sx === "F" ? "Épouse" : "Époux"}${c.u.m ? `, ${/^\d{4}$/.test(c.u.m) ? "en " : /^(vers|entre|avant)/.test(c.u.m) ? "" : "le "}${c.u.m}` : ""}</h3><div class="puces">${aP(c.q)}</div>` : ""}${c.u.e.length ? `<h3>Enfant${c.u.e.length > 1 ? "s" : ""}</h3><div class="puces">${c.u.e.map(x => aP(x)).join("")}</div>` : ""}`).join("")}
+      ${freres.length ? `<h3>Frères et sœurs</h3><div class="puces">${freres.map(x => aP(x)).join("")}</div>` : ""}${p.va ? `<h3>Autres graphies</h3><p>${p.va.map(esc).join(", ")}</p>` : ""}`,
+    preuves: () => {
+      const m = (id, f) => `<li>${rond(f.niveau)}<b>${esc(nom(P[id]))}</b> ${P[id].sx === "F" ? "fille" : "fils"} ${U[P[id].pu].p.map(x => esc(de(nom(P[x])))).join(" et ")}<p>${esc(f.preuve)}</p>${f.sources && f.niveau !== "vivant" ? `<div class="renvois">${f.sources.map(s => aS(s)).join("")}</div>` : ""}</li>`;
+      let h = "";
+      if (ch) {
+        const l = ch.slice(0, -1), faible = l.find(x => !["acte", "vivant"].includes(P[x].f.niveau));
+        h += l.length ? `<p class="encart">${faible ? `La chaîne casse à <b>${esc(nom(P[faible]))}</b>&nbsp;: aucun acte lu ne dit encore qui étaient ses parents.` : "Chaque lien jusqu'à " + esc(PRENOM) + " est appuyé sur un document. Ceux des personnes vivantes ne sont pas publiés."}</p><h3>${esc(de(PRENOM).replace(/^d/, "D"))} à ${esc(p.pr || p.no)}</h3><ol class="maillons">${l.map(x => m(x, P[x].f)).join("")}</ol>` : "";
+        if (p.f && p.id !== RACINE) h += `<h3>Et au-dessus</h3><ol class="maillons">${m(p.id, p.f)}</ol>`;
+      } else if (p.f) h += `<ol class="maillons">${m(p.id, p.f)}</ol>`;
+      const act = Object.keys(cites).filter(s => cites[s].includes(p.id) && S[s].n === "acte");
+      return (h || "<p>Aucun lien de filiation à prouver pour cette personne.</p>") + (act.length && !p.viv ? `<h3>Actes où on la trouve</h3><div class="renvois">${act.map(s => aS(s)).join("")}</div>` : "");
+    }
+  };
+  const l = lienVers(p.id);
+  f.className = "b-" + p.b; f.hidden = false; f.scrollTop = 0;
+  f.innerHTML = `<div class="f-tete${p.ph ? " photo" : ""}">${p.ph ? `<img src="${p.ph}" alt="">` : ""}<div><h2>${esc(nom(p))}${p.nv ? ' <span class="neuf">Nouveau</span>' : ""}</h2><p>${[dates(p), parente(p)].filter(Boolean).map(esc).join("<br>")}</p>${l && l.niveau !== "vivant" ? `<p>${preuve(l.niveau)}</p>` : ""}</div><button class="fermer" type="button" aria-label="Fermer la fiche">×</button></div>
+    <div class="onglets" role="tablist">${[["vie", "Vie"], ["famille", "Famille"], ["preuves", "Preuves"]].map(([k, n]) => `<button type="button" role="tab" data-o="${k}" aria-selected="${k === onglet}">${n}</button>`).join("")}</div><div class="f-corps" role="tabpanel">${corps[onglet]()}</div>`;
+  $(".fermer", f).onclick = () => aller({ p: "" });
+  $$(".onglets button", f).forEach(b => b.onclick = () => { onglet = b.dataset.o; $$(".onglets button", f).forEach(x => x.setAttribute("aria-selected", x === b)); $(".f-corps", f).innerHTML = corps[onglet](); f.scrollTop = 0; });
+}
+
+/* --------------------------------------------------------------- actes */
+const GENRES = { tous: "Tout", eglise: "Église", civil: "État civil", recensement: "Recensements", armee: "Armée", terre: "Terres et assemblées", photo: "Photos", autre: "Bases et papiers" };
+const genre = s => ({ "parish-record": "eglise", "civil-record": "civil", census: "recensement", "military-record": "armee", "land-record": "terre", "assembly-record": "terre" }[s.ty] || "autre");
+let filtre = "tous";
+function vueActes(v) {
+  const l = [...Object.values(S).map(s => ({ id: s.id, a: s.a || 9999, g: genre(s), s })), ...D.photos.map((f, i) => ({ id: "photo" + i, a: [1928, 1933, 1935, 1946, 1951][i] || 1940, g: "photo", f }))].sort((x, y) => x.a - y.a || (x.id < y.id ? -1 : 1));
+  const cnt = k => k === "tous" ? l.length : l.filter(x => x.g === k).length;
+  v.innerHTML = `<div class="page"><h1>Les documents</h1><p class="chapo">Tout ce qui parle de la famille, du plus ancien au plus récent. Ouvrez un acte pour le voir en grand et lire sa transcription.</p>
+    <div class="filtres">${Object.entries(GENRES).filter(([k]) => cnt(k)).map(([k, n]) => `<button class="bouton" type="button" data-f="${k}" aria-pressed="${k === filtre}">${n} <span>${cnt(k)}</span></button>`).join("")}</div><div class="mur"></div></div>`;
+  const mur = () => {
+    // colonnes remplies par la plus courte : l'ordre du temps se lit de gauche à droite
+    const m = $(".mur", v), nb = Math.max(2, Math.min(4, Math.floor(m.clientWidth / 230))), cols = Array.from({ length: nb }, () => ({ h: 0, t: "" }));
+    l.filter(x => filtre === "tous" || x.g === filtre).forEach(x => { const im = x.f || (x.s.im && x.s.im[0]), c = cols.reduce((a, b) => b.h < a.h - .02 ? b : a); c.h += (im ? im.h / im.w : .35) + .42; c.t += carteDe(x); });
+    m.innerHTML = cols.map(c => `<div>${c.t}</div>`).join("");
+  };
+  const carteDe = x => x.f
+    ? `<button class="carte" type="button" data-s="${x.id}"><div class="im"><img src="${x.f.v}" width="${x.f.w}" height="${x.f.h}" loading="lazy" alt=""></div><h3>${esc(x.f.ti)}</h3><p>${esc(x.f.no)}</p></button>`
+    : `<button class="carte" type="button" data-s="${x.id}"><div class="im">${x.s.im ? `<img src="${x.s.im[0].v}" width="${x.s.im[0].w}" height="${x.s.im[0].h}" loading="lazy" alt="">` : `<div class="tx">${esc(x.s.de || x.s.ti)}</div>`}</div><h3>${esc(x.s.co)}</h3><p>${rond(x.s.n)}${esc(x.s.d || "")}${x.s.nv ? '<span class="neuf">Nouveau</span>' : ""}</p></button>`;
+  $$(".filtres button", v).forEach(b => b.onclick = () => { filtre = b.dataset.f; $$(".filtres button", v).forEach(x => x.setAttribute("aria-pressed", x === b)); mur(); });
+  mur();
+}
+
+/* -------------------------------------------------------- visionneuse */
+let avantV = null, finV = null;
+function visionneuse() {
+  const z = $("#visionneuse"), id = ici.s;
+  if (finV) { finV(); finV = null; }
+  const ph = /^photo(\d)$/.exec(id || ""), s = ph ? null : S[id];
+  if (!s && !ph) { if (!z.hidden) { z.hidden = true; z.innerHTML = ""; document.body.style.overflow = ""; if (avantV && avantV.isConnected) avantV.focus(); } return; }
+  if (z.hidden) avantV = document.activeElement;
+  const f = ph && D.photos[+ph[1]], im = ph ? [f] : s.im || [];
+  let vue = 0, texte = "tr";
+  z.hidden = false; document.body.style.overflow = "hidden";
+  z.innerHTML = `<div class="v-image">${im.length ? '<img alt="">' : `<div class="v-vide"><div><p>Ce document n'est pas une image du dossier.</p>${s.url ? `<p><a class="lien" href="${s.url}" target="_blank" rel="noopener">L'ouvrir en ligne</a></p>` : ""}</div></div>`}
+      ${im.length > 1 ? `<div class="v-vues">${im.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}" aria-label="Vue ${i + 1}"><img src="${x.v}" alt=""></button>`).join("")}</div>` : ""}
+      ${im.length ? '<div class="v-outils"><button type="button" data-z=".75" aria-label="Dézoomer">−</button><button type="button" data-z="1.33" aria-label="Zoomer">+</button><button type="button" data-z="0">Ajuster</button><a target="_blank" rel="noopener">Original</a></div>' : ""}</div>
+    <div class="v-texte"><header><h2>${esc(ph ? f.ti : s.ti)}</h2><button class="fermer" type="button" aria-label="Fermer">×</button></header>
+      ${ph ? `<p class="ci">${esc(f.no)}</p>` : `<p class="ci">${[s.de, s.ci].filter(Boolean).map(esc).join("<br>")}</p>${preuve(s.n)}${s.no ? `<p class="note">${esc(s.no)}</p>` : ""}<p class="ci v-leg"></p>
+      ${s.to ? '<div class="choix"><button type="button" data-t="tr" aria-pressed="true">Lecture moderne</button><button type="button" data-t="to" aria-pressed="false">Texte d\'époque</button></div>' : ""}${s.tr ? `<div class="trans">${esc(s.tr)}</div>` : ""}${s.tn ? `<p class="tn">${esc(s.tn)}</p>` : ""}
+      ${cites[id] ? `<h3>Qui apparaît ici</h3><div class="puces">${cites[id].map(x => aP(x)).join("")}</div>` : ""}${s.url && im.length ? `<h3>En ligne</h3><a class="lien" href="${s.url}" target="_blank" rel="noopener">Voir le registre</a>` : ""}`}</div>`;
+  $(".fermer", z).onclick = () => aller({ s: "" }); $(".fermer", z).focus({ preventScroll: true });
+  $$(".choix button", z).forEach(b => b.onclick = () => { texte = b.dataset.t; $$(".choix button", z).forEach(x => x.setAttribute("aria-pressed", x === b)); $(".trans", z).textContent = s[texte]; });
+  const touche = e => {
+    if (e.key === "Escape" && !$("#recherche").open) { e.stopPropagation(); aller({ s: "" }); }
+    if (e.key === "Tab") { const l = $$("button,a[href]", z).filter(x => x.offsetParent), a = document.activeElement; if (e.shiftKey ? a === l[0] : a === l[l.length - 1]) { e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); } }
+  };
+  addEventListener("keydown", touche, true); finV = () => removeEventListener("keydown", touche, true);
+  if (!im.length) return;
+  const boite = $(".v-image", z), img = $(".v-image>img", z); let k = 1, x = 0, y = 0;
+  const poser = () => img.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+  const ajuster = () => { const r = boite.getBoundingClientRect(), w = img.naturalWidth, h = img.naturalHeight; if (!w) return; const g = im.length > 1 && !mobile() ? 84 : 12; k = Math.min((r.width - g - 12) / w, (r.height - 24) / h); x = g + (r.width - g - 12 - w * k) / 2; y = (r.height - h * k) / 2; poser(); };
+  const montrer = i => { vue = i; img.src = im[i].src; img.alt = im[i].l || (ph ? f.ti : s.ti); $(".v-outils a", z).href = im[i].src; const g = $(".v-leg", z); if (g) g.textContent = im[i].l || ""; $$(".v-vues button", z).forEach((b, j) => b.setAttribute("aria-pressed", j === i)); };
+  img.onload = ajuster; $$(".v-vues button", z).forEach(b => b.onclick = () => montrer(+b.dataset.i)); montrer(0);
+  const zoomer = (q, cx, cy) => { const r = boite.getBoundingClientRect(), X = cx - r.left, Y = cy - r.top; q = Math.min(8, Math.max(.05, k * q)) / k; x = X - (X - x) * q; y = Y - (Y - y) * q; k *= q; poser(); };
+  $$(".v-outils button", z).forEach(b => b.onclick = () => { const q = +b.dataset.z, r = boite.getBoundingClientRect(); q ? zoomer(q, r.left + r.width / 2, r.top + r.height / 2) : ajuster(); });
+  boite.addEventListener("wheel", e => { e.preventDefault(); zoomer(Math.exp(-e.deltaY * (e.ctrlKey ? .012 : .0022)), e.clientX, e.clientY); }, { passive: false });
+  const d = new Map();
+  boite.addEventListener("pointerdown", e => { if (e.target.closest("button,a")) return; d.set(e.pointerId, [e.clientX, e.clientY]); boite.setPointerCapture(e.pointerId); });
+  boite.addEventListener("pointermove", e => { const a = d.get(e.pointerId); if (!a) return; if (d.size === 1) { x += e.clientX - a[0]; y += e.clientY - a[1]; poser(); } else { const o = [...d].find(([i]) => i !== e.pointerId)[1], d0 = Math.hypot(a[0] - o[0], a[1] - o[1]); if (d0 > 5) zoomer(Math.hypot(e.clientX - o[0], e.clientY - o[1]) / d0, (e.clientX + o[0]) / 2, (e.clientY + o[1]) / 2); } d.set(e.pointerId, [e.clientX, e.clientY]); });
+  for (const t of ["pointerup", "pointercancel"]) boite.addEventListener(t, e => d.delete(e.pointerId));
+}
+
+/* --------------------------------------------------------------- frise */
+let epoqueVisible = true;
+function vueFrise(v) {
+  const l = [...D.frise.map(x => ({ ...x, tri: x.a + .5 })), ...D.faits.map(f => ({ fond: 1, a: f.debut, tri: f.debut + .4, f }))].sort((x, y) => x.tri - y.tri || ((x.date || "") < (y.date || "") ? -1 : 1));
+  v.innerHTML = `<div class="page"><h1>De 1687 à 2008</h1><p class="chapo">Les moments que l'on peut montrer, chacun avec son document. En gris, ce qui se passait autour.</p>
+    <div class="filtres"><button class="bouton" type="button" aria-pressed="${epoqueVisible}">Faits d'époque</button></div>
+    <div class="frise${epoqueVisible ? "" : " sans-epoque"}">${l.map(x => x.fond ? `<div class="moment fond"><div class="an">${x.f.debut}${x.f.fin !== x.f.debut ? "-" + x.f.fin : ""}</div><div class="tx"><a class="lien" href="${x.f.url}" target="_blank" rel="noopener">${esc(x.f.titre)}</a>. ${esc(x.f.texte)}</div></div>`
+      : `<article class="moment"><div class="an">${x.a}${x.d.length > 4 ? `<small>${esc(x.d.replace(/ \d{4}$/, ""))}</small>` : ""}</div>${S[x.source].im ? `<button class="vg" type="button" data-s="${x.source}" aria-label="Voir : ${esc(S[x.source].co)}"><img src="${S[x.source].im[0].v}" loading="lazy" alt=""></button>` : `<div class="renvois">${aS(x.source)}</div>`}<div class="tx"><h2>${esc(x.titre)}${x.nouveau ? ' <span class="neuf">Nouveau</span>' : ""}</h2><p>${esc(x.texte)}</p><div class="puces">${x.personnes.map(i => aP(i)).join("")}</div></div></article>`).join("")}</div></div>`;
+  const b = $(".filtres button", v); b.onclick = () => { epoqueVisible = !epoqueVisible; b.setAttribute("aria-pressed", epoqueVisible); $(".frise", v).classList.toggle("sans-epoque", !epoqueVisible); };
+}
+
+/* --------------------------------------------------------------- lieux */
+const parLieu = {};
+for (const p of Object.values(P)) for (const e of p.ev || []) if (e.g) (parLieu[e.g] = parLieu[e.g] || []).push({ p: p.id, e });
+let carte = null, jusque = 2026;
+function vueLieux(v) {
+  v.innerHTML = `<div class="lieux"><div id="carte"></div><div class="l-regle"><b></b><input type="range" min="1640" max="2026" value="${jusque}" aria-label="Montrer les faits jusqu'à cette année"><div class="puces">${SITE.cadres.map((c, i) => `<button class="bouton" type="button" data-c="${i}">${esc(c[0])}</button>`).join("")}</div></div><div class="l-liste"></div></div>`;
+  const inp = $("input", v), liste = $(".l-liste", v), marq = {};
+  const faits = k => (parLieu[k] || []).filter(x => (x.e.a || 0) <= jusque && (x.e.a || jusque === 2026));
+  if (!window.L && document.readyState !== "complete") addEventListener("load", () => { if (montee === "lieux") vueLieux(v); }, { once: true });
+  if (window.L && L_ok()) {
+    carte = window.L.map("carte", { zoomControl: true, scrollWheelZoom: true, attributionControl: true });
+    window.L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap France" }).addTo(carte);
+    for (const [k, l] of Object.entries(L)) {
+      if (!parLieu[k]) continue;
+      marq[k] = window.L.marker([l.lat, l.lon], { title: l.nom, alt: l.nom, keyboard: true }).bindTooltip(l.nom, { direction: "top" }).on("click", () => aller({ arg: k })).addTo(carte);
+    }
+  } else $("#carte", v).innerHTML = '<p class="page">La carte a besoin d\'internet. La liste des lieux reste disponible.</p>';
+  const cadrer = k => carte && carte.fitBounds(SITE.cadres[k][1], { animate: !calme });
+  $$("[data-c]", v).forEach(b => b.onclick = () => cadrer(b.dataset.c));
+  const maj = () => {
+    $(".l-regle b", v).textContent = jusque === 2026 ? "Toutes les années" : `Jusqu'en ${jusque}`;
+    for (const k in marq) {
+      const n = faits(k).length, t = Math.round(20 + Math.sqrt(n) * (mobile() ? 1.9 : 3)); marq[k].setOpacity(n ? 1 : 0);
+      marq[k].setIcon(window.L.divIcon({ className: "", iconSize: [t, t], html: `<div class="bulle-lieu${ici.arg === k ? " actif" : ""}" style="width:${t}px;height:${t}px">${n || ""}</div>` })); marq[k].setZIndexOffset(ici.arg === k ? 2000 : 1000 - n * 5);
+    }
+    if (L[ici.arg]) {
+      const l = L[ici.arg], f = faits(ici.arg).sort((x, y) => (x.e.a || 9999) - (y.e.a || 9999)), gens = [...new Set(f.map(x => x.p))];
+      liste.innerHTML = `<button class="lien" type="button" id="tous-lieux">Tous les lieux</button><h2 style="margin-top:14px">${esc(l.nom)}</h2><p class="preuve">${esc(l.pays)}, ${f.length} fait${f.length > 1 ? "s" : ""}, ${gens.length} personne${gens.length > 1 ? "s" : ""}</p>
+        <ul class="chrono" style="margin-top:16px">${f.map(x => `<li><span>${/^vers/.test(x.e.d || "") ? "v. " : ""}${x.e.a || ""}</span><div>${aP(x.p, null, "lien")}<small>${esc(x.e.k === "occupation" || x.e.k === "propriete" || x.e.k === "civic" ? x.e.v : x.e.t)}</small></div></li>`).join("")}</ul>`;
+      $("#tous-lieux", v).onclick = () => aller({ arg: "" });
+    } else liste.innerHTML = `<h2>Où ils ont vécu</h2><p class="preuve" style="margin:7px 0 16px">${Object.keys(parLieu).length} lieux, comptés en faits datés</p>` + Object.keys(parLieu).map(k => [k, faits(k).length]).filter(x => x[1]).sort((x, y) => y[1] - x[1]).map(([k, n]) => `<button class="rang" type="button" data-l="${k}"><b>${esc(L[k].nom)}</b><span>${n}</span></button>`).join("");
+    $$("[data-l]", v).forEach(b => b.onclick = () => aller({ arg: b.dataset.l }));
+  };
+  inp.oninput = () => { jusque = +inp.value; maj(); };
+  majLieu = () => { maj(); if (carte && L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], Math.max(carte.getZoom(), 11), { animate: !calme }); };
+  if (carte) { if (L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], 11); else cadrer(0); }
+  const suivi = new ResizeObserver(() => { if (!carte) return; carte.invalidateSize({ animate: false }); });
+  suivi.observe($("#carte", v));
+  maj(); nettoyer = () => { suivi.disconnect(); if (carte) { carte.remove(); carte = null; } majLieu = null; };
+}
+const L_ok = () => typeof window.L.map === "function";
+let majLieu = null;
+
+/* --------------------------------------------------------------- récit */
+const faitsPar = Object.fromEntries(D.faits.map(f => [f.id, f]));
+const balises = t => esc(t).replace(/\[\[([psc]):([a-zA-Z0-9_]+)\|([^\]]+)\]\]/g, (_, g, id, x) => g === "p" ? aP(id, x, "lien lp") : g === "s" ? aS(id, x) : `<a class="lien" href="${faitsPar[id].url}" target="_blank" rel="noopener" title="${esc(faitsPar[id].texte)}">${x}</a>`);
+function vueRecit(v) {
+  v.innerHTML = `<div class="recit"><div class="sommaire">${D.recit.map(c => `<a href="#/recit/${c.id}" data-ch="${c.id}">${esc(c.titre)}<small>${c.periode}</small></a>`).join("")}</div>
+    <article><h1>D'une marque au bas d'un acte à un arbre dessiné à la main</h1><p class="chapo">Chaque phrase soulignée mène à une personne ou au document qui la prouve. Ce que l'on ignore est dit.</p>
+    ${D.recit.map(c => `<section class="chap" id="ch-${c.id}"><h2>${esc(c.titre)}</h2><p class="per">${c.periode}</p>
+      ${c.image ? `<figure><button type="button"${S[c.image].im[0].w / S[c.image].im[0].h > 2.2 ? ' class="bande"' : ""} data-s="${c.image}" aria-label="Voir : ${esc(S[c.image].co)}"><img src="${S[c.image].im[0].src}" loading="lazy" alt=""${c.cadre ? ` style="object-position:${c.cadre}"` : ""}></button><figcaption>${esc(S[c.image].ti)}</figcaption></figure>` : ""}
+      ${c.blocs.map(b => b.t ? `<p class="t">${balises(b.t)}</p>` : `<div class="doute"><b>Ce que l'on ne sait pas</b>${balises(b.doute)}</div>`).join("")}</section>`).join("")}</article></div>`;
+  const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) $$(".sommaire a", v).forEach(a => a.dataset.ch === e.target.id.slice(3) ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")); }), { rootMargin: "-20% 0px -70% 0px" });
+  $$(".chap", v).forEach(c => ob.observe(c)); nettoyer = () => ob.disconnect();
+  if (ici.arg) versChapitre();
+}
+const versChapitre = () => { const c = $("#ch-" + CSS.escape(ici.arg || "")); if (c) c.scrollIntoView({ behavior: calme ? "auto" : "smooth" }); };
+
+/* ------------------------------------------------------------- enquête */
+function vueEnquete(v) {
+  const G = ["", "Parents", "Grands-parents", "Arrière-grands-parents"], mx = Math.max(...D.gens.map(g => g.vivant + g.acte + g.autre)), total = D.gens.reduce((s, g) => s + g.acte, 0), aP_ = D.gens.reduce((s, g) => s + g.autre, 0);
+  const ST = { trouve: "Trouvé", corrige: "Corrigé", "pas-trouve": "Pas trouvé", bloque: "Bloqué", "a-suivre": "À suivre" };
+  v.innerHTML = `<div class="page enq"><h1>Où en est l'enquête</h1><p class="chapo">Ce qui est prouvé, ce qui ne l'est pas, et l'acte qui ferait le plus avancer l'arbre.</p>
+    <section><h2>${total} ancêtres prouvés, ${aP_} à vérifier</h2><p>Un ancêtre est prouvé quand un document lu nomme le lien avec son enfant. ${D.complets ? `${D.complets} le sont de bout en bout, jusqu'à ${esc(PRENOM)} ; les ${total - D.complets} autres dépendent d'un maillon encore ouvert plus bas.` : esc(SITE.resume)}</p>
+      <div class="gens">${D.gens.map(g => { const n = g.acte + g.vivant; return `<div><span>${G[g.g] || g.g + "ᵉ génération"}</span><span class="bar" title="${n} prouvés, ${g.autre} à vérifier">${n ? `<i style="width:${n / mx * 74}%"></i>` : ""}${g.autre ? `<i class="a" style="width:${g.autre / mx * 74}%"></i>` : ""}<em>${[g.vivant && `${g.vivant} vivant${g.vivant > 1 ? "s" : ""}`, g.acte && `${g.acte} prouvé${g.acte > 1 ? "s" : ""}`, g.autre && `${g.autre} à vérifier`].filter(Boolean).join(", ")}</em></span></div>`; }).join("")}</div>
+      <div class="cles"><span><i></i>Lu sur un acte</span><span><i class="a"></i>À vérifier : index, indices, arbre en ligne ou mémoire familiale</span></div></section>
+    <section><h2>Les prochaines preuves</h2><p>Les liens où la chaîne casse, classés par nombre d'ancêtres qui en dépendent.</p>
+      <ul class="priorites">${D.prochaines.map(x => { const d = D.demandes.find(d => d.prouve === x.p); return `<li><div class="nb">${x.n}<small>ancêtre${x.n > 1 ? "s" : ""}</small></div><div><h3>Qui étaient les parents ${/^[AEIOUYÉÈH]/i.test(P[x.p].pr) ? "d'" : "de "}${esc(nom(P[x.p]))}&nbsp;?</h3><p>${d ? `À lire&nbsp;: ${esc(d.acte.charAt(0).toLowerCase() + d.acte.slice(1))}, ${esc(d.lieu)}, ${esc(d.date)}. ${esc(d.pourquoi)}${d.url ? ` <a class="lien" href="${d.url}" target="_blank" rel="noopener">Voir le registre</a>` : ""}` : "Acte à identifier : son mariage ou son baptême."}</p><div class="puces">${aP(x.p)}</div></div></li>`; }).join("")}</ul>
+      ${D.demandes.filter(d => !d.prouve).length ? `<h3 style="margin-top:26px">Autres actes utiles</h3><ul class="lignes">${D.demandes.filter(d => !d.prouve).map(d => `<li><span class="st">À demander</span><div><b>${esc(d.acte)}</b>, ${esc(d.lieu)}, ${esc(d.date)}<p>${esc(d.pourquoi)}</p>${d.url ? `<a class="lien" href="${d.url}" target="_blank" rel="noopener">Le registre aux archives de Rzeszów</a>` : ""}</div></li>`).join("")}</ul>` : ""}</section>
+    <section><h2>Le carnet</h2><p>Ce qui a été cherché, trouvé, corrigé, ou pas trouvé.</p><ul class="lignes">${D.journal.map(j => `<li><span class="st st-${j.statut}">${ST[j.statut]}</span><div><h3>${esc(j.titre)}</h3><p>${esc(j.texte)}</p>${j.sources || j.liens ? `<div class="renvois">${(j.sources || []).map(s => aS(s)).join("")}${(j.liens || []).map(x => `<a class="lien" href="${x.url}" target="_blank" rel="noopener">${esc(x.titre)}</a>`).join("")}</div>` : ""}${j.personnes.length ? `<div class="puces">${j.personnes.map(p => aP(p)).join("")}</div>` : ""}</div></li>`).join("")}</ul></section>
+    <section><h2>Les documents qui se contredisent</h2><ul class="lignes" style="margin-top:16px">${D.contradictions.map(c => `<li><span class="st">${/^Retenu/.test(c.tranche) ? "Tranché" : "Ouvert"}</span><div><h3>${esc(c.titre)}</h3><p>${esc(c.texte)}</p><p class="tranche">${tranche(c.tranche)}</p><div class="puces">${c.personnes.map(p => aP(p)).join("")}</div></div></li>`).join("")}</ul></section>
+    <section><h2>Ce que le contrôle automatique signale</h2><p>À chaque construction, un programme cherche les dates impossibles ou douteuses. Il signale, il ne corrige pas.</p><ul class="lignes">${D.alertes.map(a => `<li><span class="st">${/^Expliqué/.test(a.note) ? "Expliqué" : "À vérifier"}</span><div>${esc(a.texte)}${a.note ? `<p class="tranche">${esc(a.note.replace(/^Expliqué : /, "").replace(/^./, c => c.toUpperCase()))}</p>` : ""}</div></li>`).join("")}</ul></section></div>`;
+}
+
+/* ----------------------------------------------------------- recherche */
+const plat = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/\u00a0/g, " ").toLowerCase();
+const index = [
+  ...Object.values(P).map(p => ({ t: nom(p), d: dates(p) || "vivant", c: "b-" + p.b, k: plat(nom(p) + " " + (p.va || []).join(" ")), o: { p: p.id, s: "" }, r: p.so ? 0 : 1 })),
+  ...Object.values(S).map(s => ({ t: s.co, d: "document", k: plat(s.ti + " " + s.co), o: { s: s.id }, r: 2 })),
+  ...Object.keys(parLieu).map(k => ({ t: L[k].nom, d: L[k].pays, k: plat(L[k].nom), o: { vue: "lieux", arg: k, p: "", s: "" }, r: 2 })),
+  ...D.recit.map(c => ({ t: c.titre, d: "récit, " + c.periode, k: plat(c.titre), o: { vue: "recit", arg: c.id, p: "", s: "" }, r: 3 }))
+];
+const dial = $("#recherche"), q = $("#q"), res = $("#resultats"); let choix = 0, trouves = [];
+const chercher = () => {
+  const m = plat(q.value).split(/\s+/).filter(Boolean);
+  trouves = index.filter(x => m.every(w => x.k.includes(w))).sort((a, b) => a.r - b.r || (m[0] ? a.k.indexOf(m[0]) - b.k.indexOf(m[0]) : 0)).slice(0, 40); choix = 0;
+  res.innerHTML = trouves.length ? trouves.map((x, i) => `<li><button type="button" class="${x.c || ""}" data-i="${i}" aria-selected="${!i}"><i></i>${esc(x.t)}<span>${esc(x.d)}</span></button></li>`).join("") : `<p>Rien pour «&nbsp;${esc(q.value)}&nbsp;». Essayez un nom de famille ou une commune.</p>`;
+};
+const ouvrirR = () => { if (dial.open) return; dial.showModal(); q.value = ""; chercher(); q.focus(); };
+const valider = i => { const x = trouves[i]; if (!x) return; dial.close(); aller(x.o); };
+$("#ouvrir-recherche").onclick = ouvrirR; q.oninput = chercher;
+res.onclick = e => { const b = e.target.closest("[data-i]"); if (b) valider(+b.dataset.i); };
+dial.onclick = e => { if (e.target === dial) dial.close(); };
+q.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); valider(choix); } const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); choix = Math.max(0, Math.min(trouves.length - 1, choix + d)); $$("button", res).forEach((b, i) => { b.setAttribute("aria-selected", i === choix); if (i === choix) b.scrollIntoView({ block: "nearest" }); }); } };
+addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); ouvrirR(); }
+  if (e.key === "Escape" && !dial.open && !ici.s && ici.p) aller({ p: "" });
+});
+
+/* ------------------------------------------------------------- routage */
+const VUES = { eventail: vueEventail, actes: vueActes, frise: vueFrise, lieux: vueLieux, recit: vueRecit, enquete: vueEnquete };
+const TITRES = { eventail: "Éventail", actes: "Actes", frise: "Frise", lieux: "Lieux", recit: "Récit", enquete: "Enquête" };
+let nettoyer = null, montee = null;
+function suivre() {
+  const av = ici; ici = lireAdresse(); if (!SITE.vues.includes(ici.vue)) ici.vue = "eventail"; if (!P[ici.p]) ici.p = ""; bulle();
+  if (montee !== ici.vue) {
+    if (nettoyer) { nettoyer(); nettoyer = null; }
+    montee = ici.vue; VUES[montee]($("#vue")); scrollTo(0, 0);
+    if (montee === "recit" && ici.arg) versChapitre();
+    $$("nav a").forEach(a => a.dataset.vue === montee ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    document.title = `${TITRES[montee]} · ${SITE.titre}`;
+  } else if (av.arg !== ici.arg) { if (montee === "lieux" && majLieu) majLieu(); if (montee === "recit") versChapitre(); }
+  fiche(); visionneuse(); majChemin();
+}
+addEventListener("hashchange", suivre);
+matchMedia("(max-width:900px)").addEventListener("change", () => { // l'éventail se recadre quand on passe du téléphone au bureau
+  Object.assign(EV, { k: 1, x: 0, y: 0, premier: true }); montee = null; suivre();
+});
+Promise.race([document.fonts ? document.fonts.load('500 14px "Bricolage Grotesque"').catch(() => {}) : 0, new Promise(r => setTimeout(r, 1200))]).then(suivre);
+})();
+
+</script>
+</body>
+</html>
