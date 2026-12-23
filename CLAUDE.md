@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A single-page, vintage-parchment-styled **French** genealogy site for the **Jastrzębski** (Galicia → Drohobycz → Noyelles-sous-Lens) and **Leclercq** (Harnes, ~1640 →) families. Reference person: Vincent Leclercq. Scope is the paternal lines only — the Molnar/Delporte maternal side was deliberately removed; Sylvie remains only as Jean-Marc's spouse leaf. Published (public repo `VinzLc/family-tree`) at https://vinzlc.github.io/family-tree/.
 
-Three pages: `index.html` is the hand-written landing page (choice between the two versions), `v1.html` is this generated site, `v2/index.html` is the V2 (own rules in `v2/CLAUDE.md`, maternal side included).
+Four pages: `index.html` is the hand-written landing page (choice between the two versions), `v1.html` is this generated site, `v2/index.html` is the V2 (own rules in `v2/CLAUDE.md`, maternal side included), `v2/anais/index.html` is the tree of Anaïs Ferron, built with the V2 engine.
 
 ## Build & QA
 

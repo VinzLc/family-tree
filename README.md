@@ -11,7 +11,7 @@ Site d'une page, style parchemin, **piloté par les données** — en ligne :
 | `build.py` | Point d'entrée : `python3 build.py` régénère la page, `--check` valide la donnée. |
 | `builder/` | Le générateur (Python stdlib, zéro dépendance) — un module par responsabilité. |
 | `assets/` | CSS et JS éditables (inlinés dans la page au build). |
-| `index.html` | **Page d'accueil**, écrite à la main : elle mène à la V1 et à la V2. |
+| `index.html` | **Page d'accueil**, écrite à la main : elle mène à la V1, à la V2 et à l'arbre d'Anaïs. |
 | `v1.html` | **Généré** — ne pas éditer à la main (écrasé au prochain build). |
 | `v2/` | La V2, « l'enquête » : générateur, données et documentation à part (`v2/README.md`). |
 | `img/` | Images dérivées affichées (portraits recadrés, photos redimensionnées). |
