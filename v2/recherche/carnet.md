@@ -2,6 +2,14 @@
 
 Fichier généré par `python3 v2/build.py` depuis `donnees/complements.json` : ne pas modifier ici.
 
+## 24 décembre 2026
+
+### Pas trouvé · Un document d'époque sur le maire Leclercq
+
+Wikipédia renvoie à MairesGenWeb, un site qui refuse les robots et qui n'a pas été lu. La recherche en ligne n'a rien donné d'autre. Louis Valentin ne figure pas non plus parmi les noms lus sur la liste des habitants réunis en 1789.
+
+Sources : Maires d'Harnes ; Assemblée d'Harnes 1789.
+
 ## 23 décembre 2026
 
 ### Trouvé · Les Leclercq de Noyelles remontent de trois générations
@@ -278,3 +286,4 @@ Sources : Table des mariages, 1792-1802 ; Portions ménagères de Harnes.
 - **De qui Pierre Joseph était-il le fils ?** Un arbre en ligne fait de lui, et non de Clémentine, l'enfant de Gaspard Leclercq et de Valentine Lesire. Or son baptême, à Harnes en 1770, nomme Pierre Martin et Angélique Devillers. *Retenu : Pierre Joseph est fils de Pierre Martin, et Clémentine fille de Gaspard.*
 - **Pierre Joseph et Clémentine : 24 ou 30 janvier 1797 ?** Un arbre donne le 24, l'autre le 30. Le registre est daté selon le calendrier républicain : une erreur de conversion est possible. *L'acte de mariage, à Noyelles-sous-Lens, en pluviôse an V.*
 - **Gaspard Leclercq : mort en 1793 ou en 1794 ?** Un arbre dit le 1ᵉʳ juin 1793, deux autres le 19 juin 1794. Le 19 juin 1794 est le 1ᵉʳ messidor an II : l'un des deux a sans doute mal converti. *Son acte de décès, à Noyelles-sous-Lens.*
+- **Louis Valentin Leclercq, maire de Harnes de 1791 à 1798 ?** Wikipédia et l'annuaire des mairies donnent ces dates. Mais le plan du marais est signé « Masclef, maire » le 6 août 1792, et la table des décès fait mourir Louis Valentin le 7 janvier 1795. De la fin de 1795 à 1800, une commune de cette taille n'a d'ailleurs plus de maire : la Constitution de l'an III (article 179) lui donne un agent municipal. Un acte de décès de 1799, transcrit par Philippe Cayez, en nomme un à Harnes, Pierre Joseph Dedourge. Enfin, aucun document d'époque ne dit que ce maire est bien le Louis Valentin né en 1726. *Le registre des délibérations de Harnes, de 1790 à 1795.*
