@@ -4,6 +4,18 @@ Fichier généré par `python3 v2/build.py` depuis `donnees/complements.json` : 
 
 ## 23 décembre 2026
 
+### Trouvé · Mokrzany avant 1800
+
+Les baptêmes de 1785 à 1793 donnent le grand-père de Marta Drypan, Jan Szczerbanik, et sans doute les parents de Teodor Dżulak : Andrzej et Marianna, maison n° 28.
+
+Sources : Baptême de Teodor, 1786 ; Baptême de Maria Drypan, 1788.
+
+### À suivre · Michał Bezyk, maison n° 20
+
+Michał Bezyk et Anna, fille de Piotr Borysiak, font baptiser Nastazja en 1785, Katarzyna en 1788 et Bazyli en 1791. Ce sont peut-être les parents ou les grands-parents de Daniel : rien ne le prouve encore. En 1788, Michał est le parrain d'une Drypan.
+
+Sources : Baptême de Maria Drypan, 1788.
+
 ### Trouvé · Le côté de Sylvie entre dans l'arbre
 
 Douze ancêtres maternels décédés, repris des deux arbres de Vincent. Le fichier des décès en confirme quatre : Pierre Molnar, Françoise Zadluzny, Paul Delporte et Julie Delcroix. Les liens de parenté reposent encore sur la mémoire familiale.
@@ -96,7 +108,7 @@ Sources : Forum, famille Legay ; Forum, famille Toulouse ; Forum, famille Lamour
 
 ### Pas trouvé · Le mariage de Daniel Bezyk
 
-Absent du registre de Mokrzany entre 1818 et 1834. À chercher avant, ainsi que les baptêmes de 1785 à 1837, dans le même volume en ligne. Un Michał Bezyk y fait déjà baptiser une fille en 1785.
+Absent du registre de Mokrzany entre 1818 et 1834, et des mariages lisibles de 1808 à 1818. Pas de baptême de Daniel dans les pages lues entre 1785 et 1802, mais plusieurs sont effacées. Restent les années 1802 à 1812.
 
 Sources : Mariage de Cyryl, 1869.
 
