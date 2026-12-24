@@ -1,6 +1,7 @@
 (() => {
 "use strict";
 const D = JSON.parse(document.getElementById("donnees").textContent);
+const PROB = D.gens.some(g => g.probable); // la page compte-t-elle des liens « probables à plus de 90 % » ?
 const { P, U, S, L } = D, RACINE = D.racine, SITE = D.site, PRENOM = SITE.prenom;
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -8,7 +9,7 @@ const calme = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const mobile = () => innerWidth <= 900;
 
 const NIVEAUX = {
-  acte: "Lu sur un acte", base: "Relevé dans un index d'archives", indice: "Déduit de plusieurs indices", arbre: "Repris d'un arbre en ligne",
+  acte: "Lu sur un acte", base: "Relevé dans un index d'archives", probable: "Probable à plus de 90 %", indice: "Déduit de plusieurs indices", arbre: "Repris d'un arbre en ligne",
   famille: "Mémoire familiale", vide: "Inconnu", vivant: "Personne vivante"
 };
 const nom = p => [p.pr, p.no].filter(Boolean).join(" ");
@@ -17,6 +18,7 @@ const dates = p => p.viv ? "" : p.na && p.de ? `${p.na} – ${p.de}` : p.na ? `n
 const rond = n => {
   const f = { acte: '<circle cx="6" cy="6" r="5" fill="currentColor"/>',
     base: '<circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 1.6a4.4 4.4 0 0 0 0 8.8z" fill="currentColor"/>',
+    probable: '<path d="M6 .8 11.6 10.9H.4z" fill="currentColor"/>',
     indice: '<path d="M6 1.4 11 10.4H1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
     arbre: '<circle cx="6" cy="6" r="4.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 1.7"/>',
     famille: '<path d="M6 1 11 6 6 11 1 6z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
@@ -41,6 +43,7 @@ const chaine = id => { // de la personne de départ à id
   return r;
 };
 const lienVers = id => { const c = chaine(id); return c && c.length > 1 ? P[c[c.length - 2]].f : null; };
+const probable = id => { const f = lienVers(id); return !!f && f.niveau === "probable"; };
 const prouve = id => { const f = lienVers(id); return !f || f.niveau === "acte" || f.niveau === "vivant"; };
 const parente = p => {
   if (p.id === RACINE) return "Point de départ de l'arbre";
@@ -142,7 +145,7 @@ function vueEventail(v) {
     const p = P[c.id];
     if (!c.g) return `<g class="cell b-racine" style="--g:0" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, point de départ"><path class="fond" d="${secteur(0, R0, -92, 92)}"/><text text-anchor="middle" font-size="16" font-weight="600" y="-17">${esc(PRENOM)}</text></g>`;
     const r0 = RAY[c.g - 1], r1 = RAY[c.g];
-    return `<g class="cell b-${p.b}${prouve(c.id) ? "" : " np"}" style="--g:${c.g}" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, ${esc(dates(p) || "personne vivante")}"><path class="fond" d="${secteur(r0, r1, c.a0, c.a1)}"/><path class="bord" d="${secteur(r1 - 5, r1 - 1.2, c.a0, c.a1)}"/>${etiquette(c)}</g>`;
+    return `<g class="cell b-${p.b}${prouve(c.id) ? "" : probable(c.id) ? " pb" : " np"}" style="--g:${c.g}" data-id="${c.id}" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(nom(p))}, ${esc(dates(p) || "personne vivante")}"><path class="fond" d="${secteur(r0, r1, c.a0, c.a1)}"/><path class="bord" d="${secteur(r1 - 5, r1 - 1.2, c.a0, c.a1)}"/>${etiquette(c)}</g>`;
   }).join("");
   const att = D.prochaines.filter(x => x.n > 1).map(x => {
     const k = cellules.find(c => c.id === x.p), a = (k.a0 + k.a1) / 2, [X, Y] = pol(RAY[k.g], a).split(" ");
@@ -152,10 +155,10 @@ function vueEventail(v) {
   v.innerHTML = `<div class="eventail">
     <div class="toile">
       <svg viewBox="${-largeur / 2} ${-haut} ${largeur} ${haut + bas}" aria-label="Éventail des ancêtres ${de(PRENOM)}">
-        <defs><pattern id="hachures" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F8F9F7"/><path d="M0 0V7" stroke="#D3D7D1" stroke-width="2.4"/></pattern></defs>
+        <defs><pattern id="hachures" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F8F9F7"/><path d="M0 0V7" stroke="#D3D7D1" stroke-width="2.4"/></pattern><pattern id="points" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#F8F9F7"/><circle cx="3.5" cy="3.5" r="1.5" fill="#8E9694"/></pattern></defs>
         <g class="plan">${c}${att}</g>
       </svg>
-      <div class="intro"><h1>${esc(SITE.accroche)}</h1><p>${D.gens.reduce((s, g) => s + g.vivant + g.acte + g.autre, 0)} ancêtres retrouvés pour ${esc(PRENOM)}. ${D.complets ? `Pour ${D.complets}, chaque lien jusqu'à lui est appuyé sur un acte. Les autres restent à vérifier.` : esc(SITE.resume)}</p></div>
+      <div class="intro"><h1>${esc(SITE.accroche)}</h1><p>${D.gens.reduce((s, g) => s + g.vivant + g.acte + g.probable + g.autre, 0)} ancêtres retrouvés pour ${esc(PRENOM)}. ${D.complets ? `Pour ${D.complets}, chaque lien jusqu'à lui est appuyé sur un acte. Les autres restent à vérifier.` : esc(SITE.resume)}</p></div>
       <div class="outils">
         <button class="bouton" type="button" id="b-preuves" aria-pressed="${EV.preuves}">Preuves</button>
         <div class="zoom"><button type="button" data-z=".77" aria-label="Dézoomer">−</button><button type="button" data-z="1.3" aria-label="Zoomer">+</button><button type="button" data-z="0">Tout voir</button></div>
@@ -214,7 +217,7 @@ function vueEventail(v) {
     svg.classList.toggle("mode-preuves", EV.preuves); bp.setAttribute("aria-pressed", EV.preuves);
     if (mobile()) { const t = $(".intro p", v); introduction = introduction || t.textContent; t.textContent = EV.preuves ? "En couleur, le lien est lu sur un acte. Hachuré, il n'est pas encore prouvé. Le nombre compte les ancêtres qui dépendent d'un lien à prouver." : introduction; }
     $("#legende", v).innerHTML = EV.preuves
-      ? `<span>lu sur un acte<i class="b-racine"></i></span><span>pas encore prouvé<svg width="16" height="11"><rect width="16" height="11" rx="3" fill="url(#hachures)" stroke="#C9CDC8"/></svg></span><span>ancêtres suspendus à ce lien<svg width="18" height="18"><circle cx="9" cy="9" r="9" fill="#1A1C1E"/><text x="9" y="13" text-anchor="middle" font-size="11" fill="#fff">30</text></svg></span>`
+      ? `<span>lu sur un acte<i class="b-racine"></i></span>${PROB ? `<span>probable à plus de 90 %<svg width="16" height="11"><rect width="16" height="11" rx="3" fill="url(#points)" stroke="#C9CDC8"/></svg></span>` : ""}<span>pas encore prouvé<svg width="16" height="11"><rect width="16" height="11" rx="3" fill="url(#hachures)" stroke="#C9CDC8"/></svg></span><span>ancêtres suspendus à ce lien<svg width="18" height="18"><circle cx="9" cy="9" r="9" fill="#1A1C1E"/><text x="9" y="13" text-anchor="middle" font-size="11" fill="#fff">30</text></svg></span>`
       : SITE.familles.map(([k, n]) => `<span>${n}<i class="b-${k}"></i></span>`).join("");
   };
   bp.onclick = () => { EV.preuves = !EV.preuves; majPreuves(); };
@@ -438,12 +441,12 @@ const versChapitre = () => { const c = $("#ch-" + CSS.escape(ici.arg || "")); if
 
 /* ------------------------------------------------------------- enquête */
 function vueEnquete(v) {
-  const G = ["", "Parents", "Grands-parents", "Arrière-grands-parents"], mx = Math.max(...D.gens.map(g => g.vivant + g.acte + g.autre)), total = D.gens.reduce((s, g) => s + g.acte, 0), aP_ = D.gens.reduce((s, g) => s + g.autre, 0);
+  const G = ["", "Parents", "Grands-parents", "Arrière-grands-parents"], mx = Math.max(...D.gens.map(g => g.vivant + g.acte + g.probable + g.autre)), total = D.gens.reduce((s, g) => s + g.acte, 0), aP_ = D.gens.reduce((s, g) => s + g.autre, 0), pr_ = D.gens.reduce((s, g) => s + g.probable, 0);
   const ST = { trouve: "Trouvé", corrige: "Corrigé", "pas-trouve": "Pas trouvé", bloque: "Bloqué", "a-suivre": "À suivre" };
   v.innerHTML = `<div class="page enq"><h1>Où en est l'enquête</h1><p class="chapo">Ce qui est prouvé, ce qui ne l'est pas, et l'acte qui ferait le plus avancer l'arbre.</p>
-    <section><h2>${total} ancêtres prouvés, ${aP_} à vérifier</h2><p>Un ancêtre est prouvé quand un document lu nomme le lien avec son enfant. ${D.complets ? `${D.complets} le sont de bout en bout, jusqu'à ${esc(PRENOM)} ; les ${total - D.complets} autres dépendent d'un maillon encore ouvert plus bas.` : esc(SITE.resume)}</p>
-      <div class="gens">${D.gens.map(g => { const n = g.acte + g.vivant; return `<div><span>${G[g.g] || g.g + "ᵉ génération"}</span><span class="bar" title="${n} prouvés, ${g.autre} à vérifier">${n ? `<i style="width:${n / mx * 74}%"></i>` : ""}${g.autre ? `<i class="a" style="width:${g.autre / mx * 74}%"></i>` : ""}<em>${[g.vivant && `${g.vivant} vivant${g.vivant > 1 ? "s" : ""}`, g.acte && `${g.acte} prouvé${g.acte > 1 ? "s" : ""}`, g.autre && `${g.autre} à vérifier`].filter(Boolean).join(", ")}</em></span></div>`; }).join("")}</div>
-      <div class="cles"><span><i></i>Lu sur un acte</span><span><i class="a"></i>À vérifier : index, indices, arbre en ligne ou mémoire familiale</span></div></section>
+    <section><h2>${total} ancêtres prouvés, ${pr_ ? `${pr_} probables, ` : ""}${aP_} à vérifier</h2><p>Un ancêtre est prouvé quand un document lu nomme le lien avec son enfant. ${D.complets ? `${D.complets} le sont de bout en bout, jusqu'à ${esc(PRENOM)} ; les ${total - D.complets} autres dépendent d'un maillon encore ouvert plus bas.` : esc(SITE.resume)}</p>
+      <div class="gens">${D.gens.map(g => { const n = g.acte + g.vivant; return `<div><span>${G[g.g] || g.g + "ᵉ génération"}</span><span class="bar" title="${n} prouvés, ${g.probable} probables, ${g.autre} à vérifier">${n ? `<i style="width:${n / mx * 74}%"></i>` : ""}${g.probable ? `<i class="p" style="width:${g.probable / mx * 74}%"></i>` : ""}${g.autre ? `<i class="a" style="width:${g.autre / mx * 74}%"></i>` : ""}<em>${[g.vivant && `${g.vivant} vivant${g.vivant > 1 ? "s" : ""}`, g.acte && `${g.acte} prouvé${g.acte > 1 ? "s" : ""}`, g.probable && `${g.probable} probable${g.probable > 1 ? "s" : ""}`, g.autre && `${g.autre} à vérifier`].filter(Boolean).join(", ")}</em></span></div>`; }).join("")}</div>
+      <div class="cles"><span><i></i>Lu sur un acte</span>${pr_ ? `<span><i class="p"></i>Probable à plus de 90 % : plusieurs sources concordent, l'acte reste à lire</span>` : ""}<span><i class="a"></i>À vérifier : index, indices, arbre en ligne ou mémoire familiale</span></div></section>
     <section><h2>Les prochaines preuves</h2><p>Les liens où la chaîne casse, classés par nombre d'ancêtres qui en dépendent.</p>
       <ul class="priorites">${D.prochaines.map(x => { const d = D.demandes.find(d => d.prouve === x.p); return `<li><div class="nb">${x.n}<small>ancêtre${x.n > 1 ? "s" : ""}</small></div><div><h3>Qui étaient les parents ${/^[AEIOUYÉÈH]/i.test(P[x.p].pr) ? "d'" : "de "}${esc(nom(P[x.p]))}&nbsp;?</h3><p>${d ? `À lire&nbsp;: ${esc(d.acte.charAt(0).toLowerCase() + d.acte.slice(1))}, ${esc(d.lieu)}, ${esc(d.date)}. ${esc(d.pourquoi)}${d.url ? ` <a class="lien" href="${d.url}" target="_blank" rel="noopener">Voir le registre</a>` : ""}` : "Acte à identifier : son mariage ou son baptême."}</p><div class="puces">${aP(x.p)}</div></div></li>`; }).join("")}</ul>
       ${D.demandes.filter(d => !d.prouve).length ? `<h3 style="margin-top:26px">Autres actes utiles</h3><ul class="lignes">${D.demandes.filter(d => !d.prouve).map(d => `<li><span class="st">À demander</span><div><b>${esc(d.acte)}</b>, ${esc(d.lieu)}, ${esc(d.date)}<p>${esc(d.pourquoi)}</p>${d.url ? `<a class="lien" href="${d.url}" target="_blank" rel="noopener">Le registre aux archives de Rzeszów</a>` : ""}</div></li>`).join("")}</ul>` : ""}</section>

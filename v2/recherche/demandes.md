@@ -26,22 +26,22 @@ Les archives du Pas-de-Calais sont hors ligne depuis le 21 octobre 2026. Elles p
 - Date : 30 janvier 1797
 - Où : Archives départementales du Pas-de-Calais
 - Pourquoi : Deux Leclercq qui se marient : l'acte dira qui étaient les parents de Clémentine, et s'ils étaient cousins.
-- Ancêtres qui en dépendent : 11
+- Ancêtres qui en dépendent : 26
 
 ## 4. Mariage de Hubert Leclercq et de Marie Catherine Bauduin
 
 - Lieu : Harnes
 - Date : 30 juillet 1731
-- Où : Archives départementales du Pas-de-Calais
-- Pourquoi : Il confirmerait que ses parents sont Charles Henry Bauduin et Marie Jeanne Delvallez. Le contrat de mariage, n° 1311 de l'index Béthencourt (2 J 12, 1728-1731), le dirait aussi.
-- Ancêtres qui en dépendent : 6
+- Où : Archives du Pas-de-Calais, collection Béthencourt, 2 J 12, folio 109 verso
+- Pourquoi : L'acte ferait passer les parents de la mariée de « probable » à « lu sur un acte ». L'analyse du contrat de mariage, elle, est localisée au folio près : elle peut se demander tout de suite.
+- Ancêtres qui en dépendent : 8
 
 ## 5. Baptême de Noël Leclercq
 
 - Lieu : Harnes
 - Date : vers avril 1665
 - Où : Archives départementales du Pas-de-Calais
-- Pourquoi : Le plus ancien maillon : sans lui, Hubert, né vers 1640, n'est qu'un nom sur un arbre en ligne.
+- Pourquoi : Le plus ancien maillon. Deux chercheurs disent ses parents inconnus : Hubert, né vers 1640, n'est qu'un nom sur un arbre en ligne.
 - Ancêtres qui en dépendent : 1
 
 ## 6. Mariage de Feliks Jastrzębski
@@ -111,6 +111,30 @@ Les archives du Pas-de-Calais sont hors ligne depuis le 21 octobre 2026. Elles p
 - Où : Archives d'État de Kalisz (Archiwum Państwowe w Kaliszu)
 - Pourquoi : Il confirme ou écarte la piste d'Aleksandria.
 - Ancêtres qui en dépendent : 2
+
+## 15. Contrat de mariage d'Antoine Leclercq et de Marie Thérèse Caron
+
+- Lieu : Annay ou Noyelles-sous-Lens
+- Date : 1699
+- Où : Archives du Pas-de-Calais, collection Béthencourt, 2 J 10, n° 11 de l'index 1699-1708
+- Pourquoi : L'analyse nommerait les parents des deux époux : Nicolas Leclercq et Péronne Sion d'un côté, les Caron de l'autre.
+- Ancêtres qui en dépendent : 5
+
+## 16. Contrat de mariage de Robert Devillers et de Marie Marguerite Caron
+
+- Lieu : Givenchy-en-Gohelle
+- Date : 20 juin 1698
+- Où : Archives du Pas-de-Calais, collection Béthencourt, 2 J 10, folio 169
+- Pourquoi : L'analyse n'est connue que par un forum : la copie permettrait de la vérifier mot à mot.
+- Ancêtres qui en dépendent : 3
+
+## 17. Mariage de Charles Joseph Devillers et de Marie Joseph Leveugle
+
+- Lieu : Givenchy-en-Gohelle
+- Date : 3 novembre 1739
+- Où : Archives départementales du Pas-de-Calais
+- Pourquoi : Il dirait si elle est fille de Nicolas Antoine ou de son frère Pierre.
+- Ancêtres qui en dépendent : 5
 
 ## Brouillon de message (acte n° 1)
 

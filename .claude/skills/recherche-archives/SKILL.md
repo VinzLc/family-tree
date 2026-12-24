@@ -1,0 +1,56 @@
+---
+name: recherche-archives
+description: Runbook de recherche d'ancêtres pour les arbres V2 (Vincent et Anaïs). À utiliser quand l'utilisateur demande de « pousser les recherches », « trouver d'autres ancêtres », « lire les registres », « remonter une branche » ou « recouper avec d'autres arbres ». Dit quelles archives et quels sites sont lisibles, comment les lire vite, quand un lien mérite le niveau « probable à plus de 90 % », et comment saisir, contrôler et noter ce qui n'a pas été trouvé.
+---
+
+# Rechercher des ancêtres
+
+Règles de preuve et de vie privée : `v2/CLAUDE.md`. Elles priment sur tout ce qui suit.
+
+## 1. Partir des impasses
+
+`python3 v2/build.py --controle` liste les liens à prouver, classés par nombre d'ancêtres derrière. Pour Anaïs, ajouter `--site anais`. Lire aussi `journal` et `contradictions` dans `donnees/complements.json` : ce qui a déjà été cherché sans succès y est.
+
+La branche Leclercq passe avant les autres.
+
+## 2. Chercher dans cet ordre
+
+1. **Sites personnels de descendants.** Ce sont les plus riches : ils transcrivent des actes entiers. Un site disparu est souvent dans l'Internet Archive. Pour un site Heredis (`fiches/ficheN.htm`), `v2/outils/fiches_archive.py` remonte les ascendants tout seul.
+2. **Index de contrats** (collection Béthencourt, 1691-1738) : un numéro de contrat par nom et par village. Trois noms rares sous le même numéro valent presque une preuve.
+3. **Forums et Geneanet**, seulement par les extraits d'un moteur de recherche. Poser une question précise (un couple, un lieu, une date) et demander la source citée.
+4. **Registres numérisés**, si le site l'autorise. Somme : `v2/outils/loupe-somme.js` dans le navigateur intégré.
+
+Lire `robots.txt` avant tout. Une vérification anti-robot ne se contourne pas : on passe à une autre source. Une seule requête à la fois sur l'Internet Archive.
+
+## 3. Lire un registre sans tout lire
+
+- Situer les années avec quelques vignettes, puis noter les **lacunes** : un mariage introuvable tombe souvent dans un trou du registre.
+- Parcourir les marges (`mg`), n'agrandir que les actes utiles.
+- Les tables annuelles, quand il y en a, sont après le dernier acte de l'année.
+- Deux exemplaires existent souvent pour une paroisse : prendre le plus net.
+- Chercher aussi les frères et sœurs. Leurs actes nomment les parents et les oncles.
+
+## 4. Décider du niveau
+
+| Ce qu'on a | Niveau |
+|---|---|
+| L'acte, lu soi-même, nomme le lien | `acte` |
+| Au moins deux sources, dont un contrat, un index ou un acte transcrit, et aucune contradiction ouverte sur le lien | `probable` (plus de 90 %) |
+| Une déduction plus fragile | `indice` |
+| Un ou plusieurs arbres, sans document | `arbre` |
+
+Avant d'écrire `probable`, essayer de démolir le lien : âge de la mère, dates de décès, homonymes du village, arbres qui se recopient. Exemple : Jean Bauduin reste `arbre`, car un Jean fils d'Adrienne Dupont vit encore en 1703 alors que le nôtre est mort en 1694.
+
+Sous 90 %, le lien ne se pose pas : il va dans `journal` (`a-suivre`).
+
+## 5. Saisir
+
+- Un script qui charge `complements.json`, ajoute, puis réécrit **au même format** (une entrée par ligne). Vérifier d'abord que réécrire sans rien changer redonne le même fichier.
+- Chaque filiation dit en une phrase ce qui la soutient, et ce qui manque.
+- Dates divergentes : garder les deux dans `note` ou `contradictions`.
+- Ce qui n'a pas été trouvé va dans `journal`, avec ce qui a été lu exactement.
+- Un acte repéré mais non lisible en ligne devient une `demande`, avec sa cote au folio près.
+
+## 6. Contrôler
+
+Les deux arbres (`--controle`), le déterminisme (deux `PYTHONHASHSEED`), la V1 (`python3 build.py --check`), puis un regard sur les pages (skill `qa-render`). Publier seulement sur demande (skill `publish`).

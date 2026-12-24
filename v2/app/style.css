@@ -89,6 +89,8 @@ kbd{font:500 12px var(--ui);color:var(--cendre)}
 .mode-preuves .cell.np .fond{fill:url(#hachures)}
 .mode-preuves .cell.np .bord{opacity:.35}
 .mode-preuves .cell.np text{opacity:.72}
+.mode-preuves .cell.pb .fond{fill:url(#points)}
+.mode-preuves .cell.pb .bord{opacity:.7}
 .attente{pointer-events:none;opacity:0;transition:opacity .25s}
 .mode-preuves .attente{opacity:1}
 .attente circle{fill:var(--charbon)}
@@ -260,10 +262,12 @@ kbd{font:500 12px var(--ui);color:var(--cendre)}
 .gens div{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center}
 .gens .bar{display:flex;gap:2px;height:18px}
 .gens .bar i{height:100%;border-radius:0 4px 4px 0;background:var(--charbon);position:relative}
+.gens .bar i.p{background:radial-gradient(circle at 50% 50%,#6E7674 0 1.4px,var(--voile) 1.5px) 0 0/5px 5px}
 .gens .bar i.a{background:repeating-linear-gradient(135deg,#A9AEAE 0 2px,var(--voile) 2px 5px)}
 .gens .bar em{font-style:normal;font-size:13.5px;color:var(--suie);padding-left:8px;white-space:nowrap;line-height:18px}
 .cles{display:flex;gap:18px;margin-top:14px;font-size:14px;color:var(--suie)}
 .cles i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--charbon)}
+.cles i.p{background:radial-gradient(circle at 50% 50%,#6E7674 0 1.4px,var(--voile) 1.5px) 0 0/5px 5px}
 .cles i.a{background:repeating-linear-gradient(135deg,#A9AEAE 0 2px,var(--voile) 2px 5px)}
 .priorites{margin-top:18px}
 .priorites li,.lignes li{display:grid;grid-template-columns:92px 1fr;gap:20px;padding:15px 0;border-top:1px solid var(--trait)}
@@ -324,7 +328,10 @@ kbd{font:500 12px var(--ui);color:var(--cendre)}
   .chap{margin-top:64px}.chap h2{font-size:27px}.chap p.t{font-size:18px}
   .chap figure button{height:190px}
   .gens div{grid-template-columns:104px 1fr}
+  .gens .bar{flex-wrap:wrap;height:auto;row-gap:1px}
+  .gens .bar i{height:16px}
   .gens .bar em{font-size:12.5px}
+  .cles{flex-direction:column;gap:6px}
   .priorites li,.lignes li{grid-template-columns:1fr;gap:5px}
   .mur{gap:12px}
 }

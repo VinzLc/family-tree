@@ -17,8 +17,9 @@ Bibliothèque standard seulement, sortie déterministe : ne jamais itérer un `s
 ## Règles de preuve
 
 - **On ne crée jamais un fait sans source.** Une hypothèse va dans `contradictions`, `journal` ou un bloc `doute` du récit, pas dans `peoplePatch`.
-- Niveaux : `acte` (document lu) > `base` (index d'archives ou base officielle) > `indice` (déduction qui croise plusieurs sources ; dire lesquelles dans `preuve`) > `arbre` (arbre en ligne) > `famille` (mémoire, ne jamais la monter en `acte`) > `vide`.
+- Niveaux : `acte` (document lu) > `base` (index d'archives ou base officielle) > `probable` (confiance de plus de 90 %, voir plus bas) > `indice` (déduction qui croise plusieurs sources ; dire lesquelles dans `preuve`) > `arbre` (arbre en ligne) > `famille` (mémoire, ne jamais la monter en `acte`) > `vide`.
 - Un ancêtre est **prouvé** si `filiations[enfant].niveau == "acte"` : un document lu nomme le lien. Un acte qui cite seulement la personne ne prouve pas ses parents.
+- Un lien est **`probable`** s'il a au moins deux sources, dont un contrat, un index ou un acte transcrit par un autre chercheur, et aucune contradiction ouverte sur ce lien. Des arbres seuls, même nombreux, restent `arbre`. Règle demandée par Vincent le 23 décembre 2026. Un `probable` n'est pas « prouvé » et ne compte pas dans une chaîne complète. Le contrôle refuse un `probable` à moins de deux sources.
 - Une **chaîne complète** n'a que des liens `acte` jusqu'à Vincent. Dans un texte, ne pas confondre les deux nombres (`gens` et `complets`).
 - Deux sources se contredisent : garder les deux dans `contradictions`, dire laquelle est retenue (`tranche` commence par « Retenu ») ou quel acte trancherait.
 - Lecture douteuse d'un manuscrit : `[?]` dans la transcription.
@@ -34,6 +35,9 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 - Lire `robots.txt` avant d'interroger un site. Geneachtimi, MemorialGenWeb et Open Archives refusent les robots d'IA ; Geneanet, GenNPdC, Geneawiki et szukajwarchiwach affichent une vérification anti-robot : ne pas la contourner. Même chose pour la base des mineurs des Archives nationales du monde du travail (recherche-anmt.culture.gouv.fr). Un moteur de recherche en montre des extraits, à noter comme tels.
 - Geneteka : passer par la page du site, son interface de données ne rend que des morceaux. Paroisse de Niebylec avant 1864, de Gwoźnica Górna après. **Une veuve y est indexée sous le nom de son premier mari.**
 - Registres de Mokrzany : https://archium.tsdial.archives.gov.ua/files/141195/ (naissances 1785-1837, mariages 1785-1874, décès 1785-1844) et `/files/141196/` (décès 1845-1888).
+- Fiches de Philippe Cayez (Harnes, Noyelles, Givenchy ; actes transcrits, cotes de contrats) : site disparu, lisible dans l'Internet Archive avec `outils/fiches_archive.py`. Ascendance Beghin (Noyelles) : http://maxime.beghin.free.fr/a5.htm.
+- genealogiepasdecalais.fr refuse `curl` : passer par le navigateur.
+- Somme : `outils/loupe-somme.js`. Lacunes connues : Hautvillers 1727-1732, Cambron 1717-1736.
 - Collection Béthencourt : l'index donne des numéros de contrat par nom et par village ; croiser les listes révèle les noms d'un même contrat.
 
 ## Vie privée (dépôt public)

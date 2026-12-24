@@ -4,6 +4,54 @@ Fichier généré par `python3 v2/build.py` depuis `donnees/complements.json` : 
 
 ## 23 décembre 2026
 
+### Trouvé · Les Leclercq de Noyelles remontent de trois générations
+
+Clémentine Leclercq épouse un autre Leclercq, venu de Harnes. Son arrière-grand-père Antoine était ménager à Annay. Il était fils de Nicolas et de Péronne Sion : leurs trois noms se croisent dans un seul contrat, en 1699.
+
+Sources : Fiches Cayez ; Ascendance Beghin ; Index Béthencourt.
+
+### Trouvé · Vingt-cinq parents de plus autour de Hubert
+
+Une fille, neuf neveux et nièces et deux petites-nièces de Hubert, avec leurs conjoints. Parmi eux, Marie Élisabeth, sœur aînée de Pierre Martin, et Noël Valentin, le Leclercq qui signe les doléances de 1789.
+
+Sources : Fiches Cayez ; Relevé de mariages.
+
+### Trouvé · Un contrat de 1698 pour les Devillers
+
+Robert, laboureur d'Ablain, épouse une veuve de Givenchy. Le contrat nomme son père et ses deux oncles, et un second contrat donne le nom de sa mère, Jeanne Dambrine.
+
+Sources : Contrat de 1698.
+
+### Trouvé · Une sage-femme et un maréchal-ferrant à Noyelles
+
+Les parents d'Éloy Lesire sont Jean Claude, qui ferrait les chevaux et mourut à 90 ans, et Marie Lansay, qui mettait au monde les enfants du village.
+
+Sources : Fiches Cayez ; Ascendance Beghin.
+
+### Trouvé · Un contrat de mariage localisé au folio près
+
+Celui de Hubert Leclercq et de Marie Catherine Bauduin, le 30 juillet 1731, est au folio 109 verso du registre 2 J 12. Il suffit maintenant d'en demander la copie.
+
+Sources : Actes transcrits de Harnes.
+
+### Pas trouvé · Les parents de Noël Leclercq
+
+Cherchés dans quatre arbres et deux forums. Aucun chercheur ne les a trouvés, même parmi ceux qui ont lu les registres de Harnes. Hubert, né vers 1640, ne repose que sur un arbre en ligne.
+
+Sources : Fiches Cayez ; Arbres de Harnes.
+
+### À suivre · Deux Jean Claude Lesire à Noyelles
+
+L'un naît vers 1670, l'autre en 1697, dans le même village. Père et fils, sans doute, et donc une seule famille Lesire. Aucun document ne le dit encore : le lien n'est pas posé dans l'arbre.
+
+Sources : Fiches Cayez.
+
+### À suivre · Les parents de Jeanne Dambrine
+
+Un arbre la dit fille de Pierre Dambrine et d'Anne Devillers, un autre de Charles et de Marguerite de Haussi. Faute de document, aucun des deux couples n'entre dans l'arbre.
+
+Sources : Forums Devillers et Leveugle.
+
 ### Trouvé · Mokrzany avant 1800
 
 Les baptêmes de 1785 à 1793 donnent le grand-père de Marta Drypan, Jan Szczerbanik, et sans doute les parents de Teodor Dżulak : Andrzej et Marianna, maison n° 28.
@@ -223,3 +271,10 @@ Sources : Table des mariages, 1792-1802 ; Portions ménagères de Harnes.
 - **Françoise Zadluzny : morte en 2013 ou en 2014 ?** L'arbre de Vincent dit 2014, l'arbre en ligne le 12 mars 2013 à Avion, le fichier des décès le 12 mars 2013 à Achicourt. *Retenu : le 12 mars 2013 à Achicourt, selon l'Insee.*
 - **Quelle Aleksandria ?** Plusieurs villages polonais portent ce nom. Celui de la paroisse de Godziesze Wielkie, près de Kalisz, est le plus probable : des Dzięcielski et des Zadłużny y vivent dans les années 1840. Mais aucun Nowicki n'y est indexé. *L'acte de naissance de Françoise Nowicka, en 1894.*
 - **Où est « Merbek » ?** Deux lieux d'Allemagne conviennent : Meerbeck, cité minière de Moers bâtie à partir de 1904, et Merbeck, un village de Wegberg. *L'acte de naissance ou de mariage de François, ou sa carte d'étranger.*
+- **Qui étaient les parents de Noël et de Thérèse ?** Un seul arbre en ligne nomme Hubert Leclercq, Laurent Delattre et Marie Deprez. Deux chercheurs qui ont lu les registres de Harnes écrivent « parents inconnus », pour Noël comme pour Thérèse. *Les baptêmes de Harnes autour de 1665. Un registre existe : Catherine, fille de Laurent Delattre et de Marie Depré, y est baptisée le 14 juin 1665.*
+- **Jean Bauduin, mort en 1694 et présent en 1703 ?** Jean meurt en octobre 1694. Pourtant, à l'enterrement d'Adrienne Dupont, en 1703, un Jean Bauduin est dit son enfant et sait signer. Soit elle avait deux fils Jean, soit notre Jean n'est pas le sien. *Le mariage de Jean Bauduin et de Jeanne Dedourges, à Harnes, avant 1666.*
+- **Le père de Marie Joseph Leveugle : Nicolas Antoine ou Pierre ?** Un arbre désigne Nicolas Antoine, dont la femme aurait 46 ans en 1716. Son frère Pierre, marié en 1707 à Marie Jeanne Lelong, aurait eu un enfant cette année-là. Les deux sont fils de Georges Leveugle et de Marie Jeanne Lefebvre : les grands-parents ne changent pas. *Son baptême, le 31 mars 1716, ou son mariage, le 3 novembre 1739, à Givenchy-en-Gohelle.*
+- **Jacques Albert Leclercq, né avant ou après 1699 ?** Son âge au décès le fait naître vers 1693 ou 1698, selon l'arbre. Le contrat de mariage de ses parents est de 1699. *Son baptême, à Annay ou à Noyelles-sous-Lens. L'âge donné à un décès est souvent faux de quelques années.*
+- **De qui Pierre Joseph était-il le fils ?** Un arbre en ligne fait de lui, et non de Clémentine, l'enfant de Gaspard Leclercq et de Valentine Lesire. Or son baptême, à Harnes en 1770, nomme Pierre Martin et Angélique Devillers. *Retenu : Pierre Joseph est fils de Pierre Martin, et Clémentine fille de Gaspard.*
+- **Pierre Joseph et Clémentine : 24 ou 30 janvier 1797 ?** Un arbre donne le 24, l'autre le 30. Le registre est daté selon le calendrier républicain : une erreur de conversion est possible. *L'acte de mariage, à Noyelles-sous-Lens, en pluviôse an V.*
+- **Gaspard Leclercq : mort en 1793 ou en 1794 ?** Un arbre dit le 1ᵉʳ juin 1793, deux autres le 19 juin 1794. Le 19 juin 1794 est le 1ᵉʳ messidor an II : l'un des deux a sans doute mal converti. *Son acte de décès, à Noyelles-sous-Lens.*

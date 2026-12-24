@@ -44,6 +44,7 @@ Full schema reference with examples and recipes: **docs/SCHEMA.md**. Non-negotia
 - `.claude/skills/ingest-documents` — runbook: new scans → genealogie.json → rebuild.
 - `.claude/skills/publish` — GitHub Pages publication (allowlist + privacy checks + NFC gotchas).
 - `.claude/skills/qa-render` — headless render QA loop and per-section checkpoints.
+- `.claude/skills/recherche-archives` — runbook: finding new ancestors for the V2 trees (readable sources, the 90 % rule, data entry).
 - `docs/ARCHITECTURE.md` (generator internals) · `docs/SCHEMA.md` (JSON reference + recipes) · `docs/ROADMAP-V2.md` (V2 backlog).
 
 ## Image tooling

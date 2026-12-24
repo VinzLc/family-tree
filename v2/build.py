@@ -18,7 +18,7 @@ RACINE = V2.parent
 sys.path.insert(0, str(RACINE))
 from builder.imgsize import image_size  # noqa: E402  (outil V1, lecture seule)
 
-RANG = {"acte": 0, "base": 1, "indice": 2, "arbre": 3, "famille": 4, "vide": 5, "vivant": -1}
+RANG = {"acte": 0, "base": 1, "probable": 2, "indice": 3, "arbre": 4, "famille": 5, "vide": 6, "vivant": -1}
 TYPE_NIVEAU = {"parish-record": "acte", "civil-record": "acte", "military-record": "acte",
                "passport": "acte", "census": "acte", "land-record": "acte", "assembly-record": "acte",
                "press": "acte", "index-database": "base", "compiled-tree": "arbre",
@@ -388,6 +388,8 @@ class Arbre:
                     E.append(f"filiation {i} : source inconnue {s}")
             if f["niveau"] == "acte" and not any(self.S[s]["niveau"] == "acte" for s in f.get("sources", []) if s in self.S):
                 E.append(f"filiation {i} : dite « lue sur l'acte » sans acte")
+            if f["niveau"] == "probable" and len({s for s in f.get("sources", []) if s in self.S}) < 2:
+                E.append(f"filiation {i} : dite « probable à plus de 90 % » avec moins de deux sources")
         for s in self.S.values():
             for f in [s.get("file")] + [a["file"] for a in s.get("annexes") or []]:
                 if f and "PRIVE" in f.upper():
@@ -522,8 +524,8 @@ class Arbre:
         for g in range(1, max(self.gen.values()) + 1):
             l = [i for i in self.ancetres if self.gen[i] == g]
             niv = [("vivant" if self.P[i].get("living") else self._niveau_ancetre(i)) for i in l]
-            gens.append({"g": g, "total": 2 ** g, "vivant": niv.count("vivant"), "acte": niv.count("acte"),
-                         "autre": len(l) - niv.count("acte") - niv.count("vivant")})
+            gens.append({"g": g, "total": 2 ** g, "vivant": niv.count("vivant"), "acte": niv.count("acte"), "probable": niv.count("probable"),
+                         "autre": len(l) - niv.count("acte") - niv.count("vivant") - niv.count("probable")})
         albums = {it.get("full") or it["file"]: it for it in self.v1["gallery"]["items"]}
         photos = []
         for f in self.images["albums"]:
@@ -614,7 +616,7 @@ def main():
             print("à prouver ", a.nom(x["p"]), "·", x["n"], "ancêtres derrière")
     anc = [i for i in a.ancetres if not a.P[i].get("living")]
     print(f"{len(a.P)} personnes, {len(a.ancetres)} ancêtres, {len(a.S)} sources ; {len(a.erreurs)} erreur(s), {len(a.alertes)} alerte(s) ; "
-          f"{sum(a._niveau_ancetre(i) == 'acte' for i in anc)}/{len(anc)} ancêtres décédés prouvés par un acte, dont {a.complets()} par une chaîne complète.")
+          f"{sum(a._niveau_ancetre(i) == 'acte' for i in anc)}/{len(anc)} ancêtres décédés prouvés par un acte, dont {a.complets()} par une chaîne complète ; {sum(a._niveau_ancetre(i) == 'probable' for i in anc)} probables à plus de 90 %.")
     if a.erreurs:
         sys.exit(1)
     if "--controle" not in sys.argv:
