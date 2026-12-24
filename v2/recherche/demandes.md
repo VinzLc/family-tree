@@ -136,6 +136,27 @@ Les archives du Pas-de-Calais sont hors ligne depuis le 21 octobre 2026. Elles p
 - Pourquoi : Il dirait si elle est fille de Nicolas Antoine ou de son frère Pierre.
 - Ancêtres qui en dépendent : 5
 
+## 18. Tables des naissances Leclercq, enfants de Pierre Joseph et de Clémence Aufreville
+
+- Lieu : Noyelles-sous-Lens
+- Date : 1857 à 1882
+- Où : Archives départementales du Pas-de-Calais
+- Pourquoi : Elles donneraient les frères et sœurs de Jean-Baptiste, et donc une branche entière de cousins.
+
+## 19. Tables des mariages Leclercq : Berthe, Jeanne et Georget
+
+- Lieu : Noyelles-sous-Lens
+- Date : 1911 à 1932
+- Où : Archives départementales du Pas-de-Calais
+- Pourquoi : Sans le nom de leurs conjoints, on ne peut pas suivre leurs enfants, cousins germains d'André.
+
+## 20. Mariage de François Joseph Mercier et de Justine Leclercq
+
+- Lieu : Noyelles-sous-Lens
+- Date : 20 janvier 1857
+- Où : Archives départementales du Pas-de-Calais
+- Pourquoi : Il prouverait que Justine est bien la sœur de Pierre Joseph.
+
 ## Brouillon de message (acte n° 1)
 
 > Objet : demande de copie d'un acte de mariage, Noyelles-sous-Lens, 1919

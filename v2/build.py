@@ -212,7 +212,7 @@ class Arbre:
                     self.sosa[a], self.gen[a] = 2 * self.sosa[i] + k, self.gen[i] + 1
                     self.br[a] = self.site["branches"].get(a, self.br[i])
                     file.append(a)
-        for _ in range(4):
+        for _ in range(12):
             for i in self.P:
                 if i in self.br:
                     continue
@@ -390,6 +390,19 @@ class Arbre:
                 E.append(f"filiation {i} : dite « lue sur l'acte » sans acte")
             if f["niveau"] == "probable" and len({s for s in f.get("sources", []) if s in self.S}) < 2:
                 E.append(f"filiation {i} : dite « probable à plus de 90 % » avec moins de deux sources")
+        for i, x in self.comp.get("descendance", {}).items():
+            if i not in self.P:
+                E.append(f"descendance : personne inconnue {i}")
+                continue
+            if x["etat"] not in ("sans", "piste", "cherche", "recent"):
+                E.append(f"descendance {i} : état inconnu {x['etat']}")
+            if self.P[i].get("living"):
+                E.append(f"descendance {i} : personne vivante, rien à chercher ni à dire")
+            if any(self.U[u]["children"] for u in self.unions_de.get(i, [])):
+                E.append(f"descendance {i} : des enfants sont connus, retirer cette ligne")
+            for s in x.get("sources", []):
+                if s not in self.S:
+                    E.append(f"descendance {i} : source inconnue {s}")
         for s in self.S.values():
             for f in [s.get("file")] + [a["file"] for a in s.get("annexes") or []]:
                 if f and "PRIVE" in f.upper():
@@ -540,6 +553,8 @@ class Arbre:
                 "faits": self.ctx["faits"], "frise": [dict(x, a=annee(x["date"]), d=date_fr(x["date"])) for x in self.ctx["frise"]],
                 "recit": self.ctx["recit"], "journal": [dict(j, d=date_fr(j["date"])) for j in self.comp["journal"]],
                 "demandes": dem, "contradictions": self.comp["contradictions"], "alertes": self.alertes,
+                "desc": {i: {"e": x["etat"], "t": x["texte"], **({"s": x["sources"]} if x.get("sources") else {})}
+                         for i, x in self.comp.get("descendance", {}).items()},
                 "prochaines": proch, "gens": gens, "complets": self.complets()}
 
     def complets(self):

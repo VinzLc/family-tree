@@ -4,6 +4,42 @@ Fichier généré par `python3 v2/build.py` depuis `donnees/complements.json` : 
 
 ## 24 décembre 2026
 
+### Trouvé · Une sœur pour Pierre Joseph : Justine Leclercq
+
+Née en 1834, un an et demi avant lui, elle épouse François Joseph Mercier en 1857. On suit sa descendance jusqu'à un arrière-petit-fils, Gustave Legay, mort en 1985. Ce sont les cousins les plus proches trouvés jusqu'ici.
+
+Sources : Fiches Cayez ; WikiTree, Leclercq ; Arbres Mercier et Legay ; Fichier des décès, Insee.
+
+### Trouvé · Les descendants de Noël Leclercq, à Harnes et Montigny
+
+83 descendants de plus, lus sur les fiches de Philippe Cayez : des Masclef, Corroyez, Caillier, Plateau, Dupont et Roche. Chaque fiche renvoie à une source, mais aucun acte n'a été relu : ces liens gardent le niveau « arbre en ligne ».
+
+Sources : Fiches Cayez.
+
+### Corrigé · Deux Noël Valentin Leclercq
+
+Le Noël Valentin mort à Harnes le 30 décembre 1792 n'est sans doute pas le signataire du cahier de doléances, mais son dernier fils, né en 1791. Le signataire meurt dix ans plus tard.
+
+Sources : TD décès 1792 ; Arbre Filae ; Fiches Cayez.
+
+### Pas trouvé · Berthe, Jeanne et Georget après 1911
+
+Aucun des trois n'est dans le fichier des décès depuis 1970, et aucun arbre en ligne ne donne leur mariage. Leurs descendants seraient les cousins Leclercq les plus proches après ceux de Jean.
+
+Sources : Fichier des décès, Insee ; Recensement 1911.
+
+### Pas trouvé · Les frères et sœurs de Jean-Baptiste
+
+En 1887, l'armée le dit « fils aîné » : il a donc sans doute des frères plus jeunes. Aucun arbre en ligne ne les nomme. La table des naissances de Noyelles, de 1857 à 1882, les donnerait.
+
+Sources : Fiche matricule de Jean-Baptiste (n° 551).
+
+### À suivre · Marie Rose Leclercq, épouse Cerf
+
+Née en 1803, elle épouse Jean Antoine Cerf à Noyelles en 1834. Elle pourrait être une sœur de Pierre François Joseph, né en 1800 et marié la même année. Aucun arbre ne donne ses parents : le lien n'est pas posé.
+
+Sources : [Arbre Cerf sur Geneanet](https://gw.geneanet.org/lcerf?lang=fr&m=N&v=cerf).
+
 ### Pas trouvé · Un document d'époque sur le maire Leclercq
 
 Wikipédia renvoie à MairesGenWeb, un site qui refuse les robots et qui n'a pas été lu. La recherche en ligne n'a rien donné d'autre. Louis Valentin ne figure pas non plus parmi les noms lus sur la liste des habitants réunis en 1789.

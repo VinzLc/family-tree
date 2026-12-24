@@ -35,7 +35,8 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 - Lire `robots.txt` avant d'interroger un site. Geneachtimi, MemorialGenWeb et Open Archives refusent les robots d'IA ; Geneanet, GenNPdC, Geneawiki et szukajwarchiwach affichent une vérification anti-robot : ne pas la contourner. Même chose pour la base des mineurs des Archives nationales du monde du travail (recherche-anmt.culture.gouv.fr). Un moteur de recherche en montre des extraits, à noter comme tels.
 - Geneteka : passer par la page du site, son interface de données ne rend que des morceaux. Paroisse de Niebylec avant 1864, de Gwoźnica Górna après. **Une veuve y est indexée sous le nom de son premier mari.**
 - Registres de Mokrzany : https://archium.tsdial.archives.gov.ua/files/141195/ (naissances 1785-1837, mariages 1785-1874, décès 1785-1844) et `/files/141196/` (décès 1845-1888).
-- Fiches de Philippe Cayez (Harnes, Noyelles, Givenchy ; actes transcrits, cotes de contrats) : site disparu, lisible dans l'Internet Archive avec `outils/fiches_archive.py`. Ascendance Beghin (Noyelles) : http://maxime.beghin.free.fr/a5.htm.
+- Fiches de Philippe Cayez (Harnes, Noyelles, Givenchy ; actes transcrits, cotes de contrats) : site disparu, lisible dans l'Internet Archive avec `outils/fiches_archive.py` (ascendants, ou descendants avec `--descendre`). Ascendance Beghin (Noyelles) : http://maxime.beghin.free.fr/a5.htm.
+- WikiTree : la page web affiche une vérification, mais l'interface publique (`api.wikitree.com/api.php`) est ouverte. Leur documentation demande un paramètre `appId` ; sans lui, la limite est atteinte aussitôt.
 - genealogiepasdecalais.fr refuse `curl` : passer par le navigateur.
 - Somme : `outils/loupe-somme.js`. Lacunes connues : Hautvillers 1727-1732, Cambron 1717-1736.
 - Collection Béthencourt : l'index donne des numéros de contrat par nom et par village ; croiser les listes révèle les noms d'un même contrat.
@@ -45,7 +46,7 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 - Personne vivante : prénom et nom seulement. `fuites()` dans `build.py` refuse la page si une fiche de vivant contient autre chose, ou si une date complète depuis 1920 n'appartient ni à un défunt, ni à un document, ni au carnet. Une date légitime se justifie dans `datesPubliques`, avec sa raison. Le contrôle ne voit pas une année seule ni un lieu : relire les textes.
 - Aucun fichier `PRIVE*`, aucun acte récent. `sourcesExclues` retire de la V2 les sources V1 concernées.
 - Recensements du XXᵉ siècle : recadrer sur le ménage de la famille. L'arbre d'André a une note masquée (date de naissance d'une personne peut-être vivante) : utiliser `img/actes/`, pas le scan d'origine.
-- Aucune recherche en ligne sur une personne vivante. Aucun courrier envoyé sans accord explicite.
+- Aucune recherche en ligne sur une personne vivante. Une descendance s'arrête donc à la dernière personne morte ; pour la suite, demander à la famille. Aucun courrier envoyé sans accord explicite.
 - Avant de publier : voir le skill `publish`. La V2 affiche des fichiers de `../sources/` et `../img/`, ils doivent être suivis par git.
 
 ## Données (`donnees/`)
@@ -60,6 +61,7 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 | `peopleExclus`, `unionsExclues` | Retire de la V2 des personnes ou des unions V1 reconnues fausses. L'expliquer dans `contradictions`. |
 | `peoplePatch` | `noms`, `notes`, `evenements` (ajoutés), `remplace` (types d'événements V1 écartés), `confirme` (source en plus sur un événement). |
 | `filiations` | Par enfant : `niveau`, `preuve` (une phrase), `sources`, `nouveau`. |
+| `descendance` | Par personne sans enfant connu : `etat` (`sans`, `cherche`, `piste`, `recent`) et `texte`, montrés dans l'onglet Cousins. Sans entrée : mort avant 15 ans → sans descendance ; né après 1900 → suite trop récente ; sinon → à chercher. |
 | `contradictions`, `alertesExpliquees`, `journal`, `demandes` | L'enquête. `demandes[].prouve` = l'enfant dont l'acte prouverait les parents. |
 | `lieux` | Coordonnées et alias. Tout lieu cité doit y être rattachable. |
 
@@ -73,6 +75,7 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 
 - Adresse : `#/vue/argument;p=personne;s=source`. Tout ce qui s'ouvre passe par `aller()`, pour que le bouton Retour le referme.
 - Couleurs des branches, une par arrière-grand-parent de Vincent : lin (Leclercq), brique (Lesire), seigle (Jastrzębski), sapin (Bezyk), prune (Molnar), azur (Zadłużny), mûre (Delporte), olive (Delcroix). Dans cet ordre, deux voisines restent distinctes pour un daltonien : le revérifier avant d'en changer. Elles désignent une famille, jamais un niveau de preuve. Le texte reste à l'encre.
+- Onglet **Cousins** (`#/cousins/UNION`) : descendance d'un couple, de gauche à droite. La lignée directe reste sur la première ligne, les frères et sœurs dessous. `site.json` → `cousins` donne le couple ouvert par défaut. Au-delà de 40 descendants, les branches collatérales sont repliées. `cousinage()` calcule la parenté affichée sur la fiche.
 - Un niveau de preuve se lit à la forme du signe et au texte, jamais à la couleur seule.
 - Part d'un ancêtre dans l'éventail : proportionnelle à (nombre d'ancêtres terminaux)^0,64. Un parent inconnu garde une case « ? ».
 
@@ -82,4 +85,4 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 python3 v2/build.py --controle
 ```
 
-Puis regarder les six vues, une fiche, un acte et la recherche, en 1440 px et en 375 px. La V1 doit rester intacte : `python3 build.py --check` et `git diff --stat` sans fichier touché hors de `v2/`.
+Puis regarder les sept vues, une fiche, un acte et la recherche, en 1440 px et en 375 px. La V1 doit rester intacte : `python3 build.py --check` et `git diff --stat` sans fichier touché hors de `v2/`.

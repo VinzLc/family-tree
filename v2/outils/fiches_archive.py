@@ -1,6 +1,6 @@
-"""Lit un site généalogique Heredis conservé par l'Internet Archive et remonte les ascendants d'une fiche.
+"""Lit un site généalogique Heredis conservé par l'Internet Archive : remonte les ascendants d'une fiche, ou descend ses enfants.
 
-    python3 v2/outils/fiches_archive.py DOSSIER SITE PAGE#ID [PAGE#ID…]
+    python3 v2/outils/fiches_archive.py DOSSIER SITE PAGE#ID [PAGE#ID…] [--descendre]
     ex. … /tmp/fiches philippe.cayez.pagesperso-orange.fr 1224#24484
 
 Une seule requête à la fois, avec une pause : au-delà, l'Internet Archive refuse les connexions.
@@ -51,10 +51,15 @@ def fiches(octets):
             k = k and re.search(r'fiche(\d+)\.htm#f(\d+)"', k[1])
             return k and [int(k[1]), int(k[2])]
         nom = re.sub(r"\s+", " ", net(re.split(r"(?i)</DIV>", b)[0]))
-        yield int(bl[i]), {"nom": nom, "pere": parent("P[eè]re"), "mere": parent("M[eè]re"), "texte": net(b).split("Ces pages ont été créées")[0]}
+        yield int(bl[i]), {"nom": nom, "pere": parent("P[eè]re"), "mere": parent("M[eè]re"),
+                             "enfants": [[int(x), int(y)] for z in re.findall(r"Enfants?\s*:\s*</TD>(.*?)</TR>", b, re.S | re.I)
+                                         for x, y in re.findall(r"fiche(\d+)\.htm#f(\d+)", z)], "texte": net(b).split("Ces pages ont été créées")[0]}
 
 
 def main():
+    bas = "--descendre" in sys.argv
+    if bas:
+        sys.argv.remove("--descendre")
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     d, site = pathlib.Path(sys.argv[1]), sys.argv[2]
@@ -65,9 +70,12 @@ def main():
         c, b = lire(c, "/cdx/search/cdx?" + q)
         index.write_bytes(b or sys.exit("L'Internet Archive ne répond pas."))
     pages = {int(m[2]): (m[1], m[3]) for m in re.finditer(r"(\S+/fiches/fiche(\d+)\.htm) (\d+)", index.read_text())}
-    P, vues, file = {}, set(), [tuple(map(int, a.split("#"))) + (0, 1) for a in sys.argv[3:]]
+    P, vues, lus, file = {}, set(), set(), [tuple(map(int, a.split("#"))) + (0, 1) for a in sys.argv[3:]]
     while file:
         n, i, g, sosa = file.pop(0)
+        if bas and i in lus:
+            continue
+        lus.add(i)
         f = d / f"{n}.htm"
         if n not in vues and n in pages:
             if not f.exists():
@@ -79,7 +87,10 @@ def main():
                 P.update(fiches(f.read_bytes()))
             vues.add(n)
         p = P.get(i)
-        print("  " * g + f"{sosa} {p['nom'] if p else 'page absente'}  [fiche {n}#{i}]", flush=True)
+        print("  " * g + f"{'' if bas else str(sosa) + ' '}{p['nom'] if p else 'page absente'}  [fiche {n}#{i}]", flush=True)
+        if bas:
+            file[:0] = [(*e, g + 1, 0) for e in (p or {}).get("enfants", [])]
+            continue
         for k, r in (("pere", 0), ("mere", 1)):
             if p and p[k]:
                 file.append((*p[k], g + 1, 2 * sosa + r))

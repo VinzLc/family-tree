@@ -45,12 +45,21 @@ const chaine = id => { // de la personne de départ à id
 const lienVers = id => { const c = chaine(id); return c && c.length > 1 ? P[c[c.length - 2]].f : null; };
 const probable = id => { const f = lienVers(id); return !!f && f.niveau === "probable"; };
 const prouve = id => { const f = lienVers(id); return !f || f.niveau === "acte" || f.niveau === "vivant"; };
+const parSosa = Object.fromEntries(Object.values(P).filter(p => p.so).map(p => [p.so, p.id]));
+const cousinage = id => { // lien d'un collatéral avec la personne de la lignée directe qui est de sa génération
+  let rang = [id], a = null, d = 0;
+  while (rang.length && !a) { rang = [...new Set(rang.flatMap(x => parents(x).filter(Boolean)))]; d++; a = rang.filter(x => P[x].so).sort((x, y) => P[x].ge - P[y].ge)[0]; }
+  if (!a) return "";
+  const f = P[id].sx === "F", e = f ? "e" : "", g = P[a].ge - d;
+  if (g < 0) return P[a].ge === 1 ? `${f ? "Nièce" : "Neveu"} ${de(PRENOM)}` : `Descendant${e} d'un cousin ${de(PRENOM)}`;
+  const x = de(g ? nom(P[parSosa[P[a].so >> d]]) : PRENOM);
+  return d === 1 ? `${f ? "Sœur" : "Frère"} ${x}` : d === 2 ? `Cousin${e} germain${e} ${x}` : d === 3 ? `Cousin${e} issu${e} de germain ${x}` : `Cousin${e} au ${2 * d}ᵉ degré ${x}`;
+};
 const parente = p => {
   if (p.id === RACINE) return "Point de départ de l'arbre";
   if (!p.so) {
-    const c = p.u && p.u.flatMap(u => U[u].p).find(x => x !== p.id && P[x].so);
-    if (p.pu && U[p.pu].e.some(x => P[x].so)) { const q = U[p.pu].e.find(x => P[x].so); return `${p.sx === "F" ? "Sœur" : "Frère"} de ${nom(P[q])}`; }
-    return c ? `Conjoint${p.sx === "F" ? "e" : ""} de ${nom(P[c])}` : "Parenté collatérale";
+    const c = cousinage(p.id), q = (p.u || []).flatMap(u => U[u].p).filter(x => x !== p.id);
+    return c || (q.length ? `${p.sx === "F" ? "Épouse" : "Époux"} ${de(nom(P[q.find(x => P[x].so) || q[0]]))}` : "Parenté collatérale");
   }
   const f = p.sx === "F";
   if (p.ge === 1) return `${f ? "Mère" : "Père"} ${de(PRENOM)}`;
@@ -286,7 +295,7 @@ function fiche() {
       `${p.notes ? `<p class="f-notes">${esc(p.notes)}</p>` : ""}${contra.map(c => `<div class="encart"><b>${esc(c.titre)}</b><br>${esc(c.texte)} ${tranche(c.tranche)}</div>`).join("")}<ul class="faits">${(p.ev || []).map(evenement).join("") || "<li><span></span><div>Aucun fait daté pour l'instant.</div></li>"}</ul>
        ${epoque.length ? `<h3>À la même époque</h3><ul class="epoque">${epoque.map(x => `<li><b>${x.debut === x.fin ? x.debut : x.debut + "-" + x.fin}</b> <a class="lien" href="${x.url}" target="_blank" rel="noopener">${esc(x.titre)}</a>. ${esc(x.texte)}</li>`).join("")}</ul>` : ""}`,
     famille: () => `${pe || me ? `<h3>Parents</h3><div class="puces">${[pe, me].filter(Boolean).map(x => aP(x)).join("")}</div>` : `<h3>Parents</h3><p class="preuve">Inconnus à ce jour</p>`}
-      ${cons.map(c => `${c.q ? `<h3>${P[c.q].sx === "F" ? "Épouse" : "Époux"}${c.u.m ? `, ${/^\d{4}$/.test(c.u.m) ? "en " : /^(vers|entre|avant)/.test(c.u.m) ? "" : "le "}${c.u.m}` : ""}</h3><div class="puces">${aP(c.q)}</div>` : ""}${c.u.e.length ? `<h3>Enfant${c.u.e.length > 1 ? "s" : ""}</h3><div class="puces">${c.u.e.map(x => aP(x)).join("")}</div>` : ""}`).join("")}
+      ${cons.map(c => `${c.q ? `<h3>${P[c.q].sx === "F" ? "Épouse" : "Époux"}${c.u.m ? `, ${/^\d{4}$/.test(c.u.m) ? "en " : /^(vers|entre|avant)/.test(c.u.m) ? "" : "le "}${c.u.m}` : ""}</h3><div class="puces">${aP(c.q)}</div>` : ""}${c.u.e.length ? `<h3>Enfant${c.u.e.length > 1 ? "s" : ""}</h3><div class="puces">${c.u.e.map(x => aP(x)).join("")}</div>${SITE.vues.includes("cousins") ? `<p class="suite"><a class="lien" href="${adresse({ vue: "cousins", arg: c.u.id })}">Voir toute leur descendance</a></p>` : ""}` : ""}`).join("")}
       ${freres.length ? `<h3>Frères et sœurs</h3><div class="puces">${freres.map(x => aP(x)).join("")}</div>` : ""}${p.va ? `<h3>Autres graphies</h3><p>${p.va.map(esc).join(", ")}</p>` : ""}`,
     preuves: () => {
       const m = (id, f) => `<li>${rond(f.niveau)}<b>${esc(nom(P[id]))}</b> ${P[id].sx === "F" ? "fille" : "fils"} ${U[P[id].pu].p.map(x => esc(de(nom(P[x])))).join(" et ")}<p>${esc(f.preuve)}</p>${f.sources && f.niveau !== "vivant" ? `<div class="renvois">${f.sources.map(s => aS(s)).join("")}</div>` : ""}</li>`;
@@ -368,6 +377,61 @@ function visionneuse() {
   boite.addEventListener("pointerdown", e => { if (e.target.closest("button,a")) return; d.set(e.pointerId, [e.clientX, e.clientY]); boite.setPointerCapture(e.pointerId); });
   boite.addEventListener("pointermove", e => { const a = d.get(e.pointerId); if (!a) return; if (d.size === 1) { x += e.clientX - a[0]; y += e.clientY - a[1]; poser(); } else { const o = [...d].find(([i]) => i !== e.pointerId)[1], d0 = Math.hypot(a[0] - o[0], a[1] - o[1]); if (d0 > 5) zoomer(Math.hypot(e.clientX - o[0], e.clientY - o[1]) / d0, (e.clientX + o[0]) / 2, (e.clientY + o[1]) / 2); } d.set(e.pointerId, [e.clientX, e.clientY]); });
   for (const t of ["pointerup", "pointercancel"]) boite.addEventListener(t, e => d.delete(e.pointerId));
+}
+
+/* ------------------------------------------------------------- cousins */
+/* Descendance d'un couple, de gauche à droite. La lignée directe reste sur la première ligne ; ses frères et sœurs descendent dessous. */
+for (const u in U) U[u].id = u;
+const enfants = id => (P[id].u || []).flatMap(u => U[u].e);
+const an4 = x => +(/\d{4}/.exec(x || "") || [0])[0];
+const issue = id => { // pourquoi une branche s'arrête
+  const p = P[id], s = D.desc[id]; if (enfants(id).length || p.viv) return null;
+  if (s) return s;
+  return p.na && p.de && an4(p.de) - an4(p.na) < 15 ? { e: "sans", t: `Mort${p.sx === "F" ? "e" : ""} enfant` } : an4(p.na) >= 1900 ? { e: "recent" } : { e: "cherche" };
+};
+const lignee = []; for (let c = RACINE; c && P[c].pu; c = parents(c)[0]) lignee.push(P[c].pu);
+while (lignee.length && U[lignee[lignee.length - 1]].e.length < 2) lignee.pop();
+const replies = new Set(), pliees = new Set(); // branches fermées ; couples déjà ouverts une fois
+function descendants(u) { // [id, profondeur], sans compter deux fois un mariage entre cousins
+  const vus = new Set(), l = [], va = (id, d) => { if (vus.has(id)) return; vus.add(id); l.push([id, d]); enfants(id).forEach(x => va(x, d + 1)); };
+  U[u].e.forEach(x => va(x, 1)); return l;
+}
+const epoux = u => [...U[u].p].sort((a, b) => (P[a].sx === "F") - (P[b].sx === "F"));
+const couple = u => epoux(u).map(x => esc(P[x].pr || P[x].no)).join(" et ") + (U[u].ma ? ` <small>${U[u].ma}</small>` : "");
+function vueCousins(v) {
+  const u = U[ici.arg] && U[ici.arg].e.length ? ici.arg : SITE.cousins, tete = U[u], tous = descendants(u), vus = new Set();
+  const pliables = tous.map(x => x[0]).filter(id => !P[id].so && enfants(id).length);
+  if (!pliees.has(u)) { pliees.add(u); if (tous.length > 40) pliables.forEach(id => replies.add(id)); else pliables.forEach(id => replies.delete(id)); }
+  const suite = id => { const s = new Set(), va = x => enfants(x).forEach(y => { if (!s.has(y)) { s.add(y); va(y); } }); va(id); return s.size; };
+  const direct = tete.p.map(x => P[x]).find(p => p.so), niveau = direct ? direct.ge : 0;
+  const ouverts = tous.map(([id]) => id).filter(id => (issue(id) || {}).e === "cherche" || (issue(id) || {}).e === "piste");
+  const carte = (id, cl = "") => {
+    const p = P[id], q = (p.u || []).map(x => U[x]).map(x => [x.p.find(y => y !== id), x.m]).filter(x => x[0]), s = issue(id), n = enfants(id).length;
+    return `<div class="ca${p.so ? " dir" : ""}${cl}"><a class="ca-n" href="${adresse({ ...ici, p: id, s: "" })}" data-p="${id}">${esc(p.pr)} <b>${esc(p.no)}</b></a>
+      <small>${p.f && !p.viv ? rond(p.f.niveau) : ""}${p.viv ? "Personne vivante" : esc(dates(p))}</small>
+      ${q.map(([x, m]) => `<small class="ca-q">× <a href="${adresse({ ...ici, p: x, s: "" })}" data-p="${x}">${esc(nom(P[x]))}</a>${m && !P[x].viv ? `, ${an4(m) || ""}` : ""}</small>`).join("")}
+      ${s && s.e === "sans" ? `<small class="ca-s">${esc(s.t)}</small>` : s && s.e === "recent" ? `<small class="ca-s">Suite trop récente</small>` : ""}
+      ${n ? `<button type="button" class="pli" data-pli="${id}" aria-expanded="${!replies.has(id)}" aria-label="${replies.has(id) ? "Montrer" : "Cacher"} les enfants ${esc(de(nom(p)))}">${replies.has(id) ? "+" + suite(id) : "−"}</button>` : ""}</div>`;
+  };
+  const noeud = id => {
+    if (vus.has(id)) return `<li class="${P[id].so ? "dir" : ""}">${carte(id, " deja")}</li>`; vus.add(id);
+    const e = [...enfants(id)].sort((a, b) => !!P[b].so - !!P[a].so || (an4(P[a].na) || 9999) - (an4(P[b].na) || 9999)), s = issue(id);
+    return `<li class="${P[id].so ? "dir" : ""}">${carte(id)}${e.length && !replies.has(id) ? `<ul>${e.map(noeud).join("")}</ul>` : ""}${s && (s.e === "cherche" || s.e === "piste") ? `<ul><li class="ouvert"><div class="ca vide">${s.e === "piste" ? "Une piste, pas encore de preuve" : "Descendance à chercher"}</div></li></ul>` : ""}</li>`;
+  };
+  const prof = Math.max(...tous.map(x => x[1])), viv = tous.filter(([id]) => P[id].viv).length;
+  const col = d => { const g = niveau - d; return !direct ? "" : g < 0 ? "Après " + esc(PRENOM) : `Génération ${esc(de(g ? P[parSosa[direct.so >> d]].pr : PRENOM))}`; };
+  const rangs = [...new Set(ouverts)].sort((a, b) => tous.find(x => x[0] === b)[1] - tous.find(x => x[0] === a)[1]);
+  v.innerHTML = `<div class="cousins"><div class="co-tete"><h1>Les descendants ${epoux(u).map(x => esc(de(nom(P[x])))).join(" et ")}</h1>
+      <p class="chapo">${tous.length} descendant${tous.length > 1 ? "s" : ""} connu${tous.length > 1 ? "s" : ""}${viv ? `, dont ${viv} vivant${viv > 1 ? "s" : ""}` : ""}. ${ouverts.length ? `${ouverts.length} branche${ouverts.length > 1 ? "s" : ""} s'arrête${ouverts.length > 1 ? "nt" : ""} faute de document&nbsp;: d'autres cousins sont sans doute derrière.` : "Aucune branche ouverte."}${pliables.some(x => replies.has(x)) ? " Le chiffre noir compte les descendants repliés." : ""}</p>
+      <div class="filtres" role="group" aria-label="Couple de départ">${lignee.slice(1).map(x => `<a class="bouton" href="${adresse({ vue: "cousins", arg: x })}"${x === u ? ' aria-current="true"' : ""}>${couple(x)}</a>`).join("")}
+        ${pliables.length ? `<button class="bouton" type="button" id="b-plis">${pliables.some(x => replies.has(x)) ? "Tout déplier" : "Tout replier"}</button>` : ""}<select class="bouton" aria-label="Partir d'un autre couple"><option value="">Un autre couple…</option>${Object.values(U).filter(x => x.e.length > 1 && x.p.some(y => P[y].so > 1) && !lignee.includes(x.id)).map(x => [epoux(x.id).map(y => nom(P[y])).join(" et "), x.id]).sort((a, b) => a[0].localeCompare(b[0], "fr")).map(([t, x]) => `<option value="${x}"${x === u ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div>
+    <div class="co-arbre" tabindex="0" role="region" aria-label="Arbre des descendants"><div class="cols"><span>Couple de départ</span>${Array.from({ length: prof }, (_, i) => `<span${niveau === i + 1 ? ' class="moi"' : ""}>${col(i + 1)}</span>`).join("")}</div>
+      <ul class="desc"><li class="dir"><div class="ca dir souche">${epoux(u).map(x => `<a class="ca-n" href="${adresse({ ...ici, p: x, s: "" })}" data-p="${x}">${esc(P[x].pr)} <b>${esc(P[x].no)}</b></a><small>${esc(dates(P[x]))}</small>`).join("")}</div><ul>${[...tete.e].sort((a, b) => !!P[b].so - !!P[a].so || (an4(P[a].na) || 9999) - (an4(P[b].na) || 9999)).map(noeud).join("")}</ul></li></ul></div>
+    <div class="page co-bas">${rangs.length ? `<section><h2>Où chercher la suite</h2><p>Les branches ouvertes, des plus proches ${esc(de(PRENOM))} aux plus anciennes.</p><ul class="lignes">${rangs.map((id, k) => { const s = issue(id), der = (P[id].ev || []).filter(e => e.a && e.k !== "death").pop(); return `${k === 12 ? `</ul><details class="co-plus"><summary>${rangs.length - 12} branches plus anciennes</summary><ul class="lignes">` : ""}<li><span class="st">${s.e === "piste" ? "Piste" : "À chercher"}</span><div><h3>${aP(id, null, "lien")}</h3><p>${esc(cousinage(id))}, ${esc(dates(P[id]))}. ${s.t ? esc(s.t) : der ? `Dernière trace&nbsp;: ${esc(der.t.toLowerCase())}, ${esc(der.d || der.a)}.` : ""}</p>${s.s ? `<div class="renvois">${s.s.map(x => aS(x)).join("")}</div>` : ""}</div></li>`; }).join("")}</ul>${rangs.length > 12 ? "</details>" : ""}</section>` : ""}
+      <p class="co-note">Une personne vivante n'a ici que son prénom et son nom, et n'est pas recherchée en ligne. Pour les générations récentes, la famille est la meilleure source.</p></div></div>`;
+  $$("[data-pli]", v).forEach(b => b.onclick = () => { const id = b.dataset.pli, z = $(".co-arbre", v), x = z.scrollLeft, y = scrollY; replies.has(id) ? replies.delete(id) : replies.add(id); vueCousins(v); $(".co-arbre", v).scrollLeft = x; scrollTo(0, y); const c = $(`[data-pli="${CSS.escape(id)}"]`, v); if (c) c.focus({ preventScroll: true }); });
+  const bp = $("#b-plis", v); if (bp) bp.onclick = () => { const ouvrir = pliables.some(x => replies.has(x)); pliables.forEach(x => ouvrir ? replies.delete(x) : replies.add(x)); const y = scrollY; vueCousins(v); scrollTo(0, y); $("#b-plis", v).focus({ preventScroll: true }); };
+  $("select", v).onchange = e => e.target.value && aller({ arg: e.target.value });
 }
 
 /* --------------------------------------------------------------- frise */
@@ -481,8 +545,8 @@ addEventListener("keydown", e => {
 });
 
 /* ------------------------------------------------------------- routage */
-const VUES = { eventail: vueEventail, actes: vueActes, frise: vueFrise, lieux: vueLieux, recit: vueRecit, enquete: vueEnquete };
-const TITRES = { eventail: "Éventail", actes: "Actes", frise: "Frise", lieux: "Lieux", recit: "Récit", enquete: "Enquête" };
+const VUES = { eventail: vueEventail, cousins: vueCousins, actes: vueActes, frise: vueFrise, lieux: vueLieux, recit: vueRecit, enquete: vueEnquete };
+const TITRES = { eventail: "Éventail", cousins: "Cousins", actes: "Actes", frise: "Frise", lieux: "Lieux", recit: "Récit", enquete: "Enquête" };
 let nettoyer = null, montee = null;
 function suivre() {
   const av = ici; ici = lireAdresse(); if (!SITE.vues.includes(ici.vue)) ici.vue = "eventail"; if (!P[ici.p]) ici.p = ""; bulle();
@@ -492,7 +556,7 @@ function suivre() {
     if (montee === "recit" && ici.arg) versChapitre();
     $$("nav a").forEach(a => a.dataset.vue === montee ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     document.title = `${TITRES[montee]} · ${SITE.titre}`;
-  } else if (av.arg !== ici.arg) { if (montee === "lieux" && majLieu) majLieu(); if (montee === "recit") versChapitre(); }
+  } else if (av.arg !== ici.arg) { if (montee === "lieux" && majLieu) majLieu(); if (montee === "recit") versChapitre(); if (montee === "cousins") { vueCousins($("#vue")); scrollTo(0, 0); } }
   fiche(); visionneuse(); majChemin();
 }
 addEventListener("hashchange", suivre);

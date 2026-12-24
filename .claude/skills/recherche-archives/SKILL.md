@@ -1,6 +1,6 @@
 ---
 name: recherche-archives
-description: Runbook de recherche d'ancêtres pour les arbres V2 (Vincent et Anaïs). À utiliser quand l'utilisateur demande de « pousser les recherches », « trouver d'autres ancêtres », « lire les registres », « remonter une branche » ou « recouper avec d'autres arbres ». Dit quelles archives et quels sites sont lisibles, comment les lire vite, quand un lien mérite le niveau « probable à plus de 90 % », et comment saisir, contrôler et noter ce qui n'a pas été trouvé.
+description: Runbook de recherche d'ancêtres pour les arbres V2 (Vincent et Anaïs). À utiliser quand l'utilisateur demande de « pousser les recherches », « trouver d'autres ancêtres », « lire les registres », « remonter une branche » « recouper avec d'autres arbres » ou « trouver des cousins ». Dit quelles archives et quels sites sont lisibles, comment les lire vite, quand un lien mérite le niveau « probable à plus de 90 % », et comment saisir, contrôler et noter ce qui n'a pas été trouvé.
 ---
 
 # Rechercher des ancêtres
@@ -42,6 +42,15 @@ Lire `robots.txt` avant tout. Une vérification anti-robot ne se contourne pas :
 Avant d'écrire `probable`, essayer de démolir le lien : âge de la mère, dates de décès, homonymes du village, arbres qui se recopient. Exemple : Jean Bauduin reste `arbre`, car un Jean fils d'Adrienne Dupont vit encore en 1703 alors que le nôtre est mort en 1694.
 
 Sous 90 %, le lien ne se pose pas : il va dans `journal` (`a-suivre`).
+
+## Chercher des cousins (vers le bas)
+
+1. L'onglet Cousins montre les branches ouvertes, des plus proches aux plus anciennes.
+2. Partir des frères et sœurs d'un ancêtre : recensements, « fils aîné » d'une fiche matricule, héritiers au pluriel d'une succession.
+3. Descendre un site Heredis archivé avec `v2/outils/fiches_archive.py … --descendre`.
+4. Confirmer les morts depuis 1970 dans le fichier des décès (matchID). Il confirme les dates, jamais les parents.
+5. S'arrêter à la dernière personne morte. Les vivants : prénom et nom, donnés par la famille seulement.
+6. Un homonyme du même village ne se rattache pas sans ses parents : le noter dans `sources/recherche/`, pas dans l'arbre.
 
 ## 5. Saisir
 
