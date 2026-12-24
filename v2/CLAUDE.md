@@ -38,6 +38,9 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 - Fiches de Philippe Cayez (Harnes, Noyelles, Givenchy ; actes transcrits, cotes de contrats) : site disparu, lisible dans l'Internet Archive avec `outils/fiches_archive.py` (ascendants, ou descendants avec `--descendre`). Ascendance Beghin (Noyelles) : http://maxime.beghin.free.fr/a5.htm.
 - WikiTree : la page web affiche une vérification, mais l'interface publique (`api.wikitree.com/api.php`) est ouverte. Leur documentation demande un paramètre `appId` ; sans lui, la limite est atteinte aussitôt.
 - genealogiepasdecalais.fr refuse `curl` : passer par le navigateur.
+- Genealo (https://www.genealo.net/Index-Mariages-PdC) : index des mariages, Noyelles 1737-1936, Harnes 1793-1913, Montigny 1737-1907, Lens et Hénin jusqu'en 1937. La recherche demande un compte, que Vincent doit créer lui-même. `robots.txt` : dix secondes entre deux pages.
+- Mariages de Harnes 1900-1913, lisibles sans compte, sans les parents : http://reneservais.wifeo.com/mariages-de-harnes-1900-1913.php (en `http` seulement).
+- Filae interdit tout outil automatique dans ses conditions de vente ; GénéaFrance et schneiderch.com le refusent dans `robots.txt`. Ne pas les ouvrir : au mieux, l'extrait d'un moteur de recherche.
 - Somme : `outils/loupe-somme.js`. Lacunes connues : Hautvillers 1727-1732, Cambron 1717-1736.
 - Collection Béthencourt : l'index donne des numéros de contrat par nom et par village ; croiser les listes révèle les noms d'un même contrat.
 

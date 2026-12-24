@@ -146,9 +146,9 @@ Les archives du Pas-de-Calais sont hors ligne depuis le 21 octobre 2026. Elles p
 ## 19. Tables des mariages Leclercq : Berthe, Jeanne et Georget
 
 - Lieu : Noyelles-sous-Lens
-- Date : 1911 à 1932
+- Date : 1911 à 1936
 - Où : Archives départementales du Pas-de-Calais
-- Pourquoi : Sans le nom de leurs conjoints, on ne peut pas suivre leurs enfants, cousins germains d'André.
+- Pourquoi : Sans le nom de leurs conjoints, on ne peut pas suivre leurs enfants, cousins germains d'André. L'index de Genealo couvre ces années.
 
 ## 20. Mariage de François Joseph Mercier et de Justine Leclercq
 

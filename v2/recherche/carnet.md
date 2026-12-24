@@ -24,7 +24,7 @@ Sources : TD décès 1792 ; Arbre Filae ; Fiches Cayez.
 
 ### Pas trouvé · Berthe, Jeanne et Georget après 1911
 
-Aucun des trois n'est dans le fichier des décès depuis 1970, et aucun arbre en ligne ne donne leur mariage. Leurs descendants seraient les cousins Leclercq les plus proches après ceux de Jean.
+Aucun des trois n'est dans le fichier des décès depuis 1970, et aucun arbre en ligne ne donne leur mariage. Deux recherches le même jour, sans résultat. Leurs descendants seraient les cousins Leclercq les plus proches après ceux de Jean.
 
 Sources : Fichier des décès, Insee ; Recensement 1911.
 
@@ -39,6 +39,36 @@ Sources : Fiche matricule de Jean-Baptiste (n° 551).
 Née en 1803, elle épouse Jean Antoine Cerf à Noyelles en 1834. Elle pourrait être une sœur de Pierre François Joseph, né en 1800 et marié la même année. Aucun arbre ne donne ses parents : le lien n'est pas posé.
 
 Sources : [Arbre Cerf sur Geneanet](https://gw.geneanet.org/lcerf?lang=fr&m=N&v=cerf).
+
+### Trouvé · Cinq enfants pour Marie Alexandrine Leclercq
+
+Fille de Valentin, elle n'avait aucun enfant connu dans l'arbre. Un arbre en ligne lui en donne cinq, nés entre 1764 et 1780. Un seul, Charles Louis Corroyez, a un conjoint connu. Un second arbre lui donne les mêmes parents.
+
+Sources : Arbres de Harnes.
+
+### Trouvé · Augustin Legay, sur le même monument que Pierre Joseph
+
+Le mari d'Adelina Mercier est l'un des soldats inscrits à Noyelles. Caporal de zouaves, il est tué dans l'Oise le 30 mars 1918. Les arbres ne donnaient que l'année.
+
+Sources : Noms du monument ; Arbres Mercier et Legay.
+
+### À suivre · Une autre famille Leclercq à Noyelles
+
+Elle vient de Quelmes, près de Saint-Omer. L'un de ses membres habite Noyelles en 1915, deux autres y meurent en 1949 et en 1956. Un Leclercq né à Noyelles après 1905 n'est donc pas forcément de notre famille : il faut le nom de ses parents.
+
+Sources : [Quelmes et les deux grandes guerres](http://www.quelmes.fr/medias/files/expo.-quelmes-et-les-2-grandes-guerres.pdf).
+
+### Pas trouvé · Les branches de Harnes et de Montigny encore ouvertes
+
+Masclef, Caillier, Plateau, Gérard, Gourlez, Bucquet, Corroyez : une cinquantaine de personnes n'ont toujours ni conjoint ni enfant connu. Les arbres en ligne et le relevé des mariages de Harnes de 1900 à 1913 n'apportent rien de sûr.
+
+Sources : Arbres de Harnes ; Mariages de Harnes ; Fiches Cayez.
+
+### À suivre · L'index des mariages de Genealo
+
+Cette association a indexé les mariages de Noyelles de 1737 à 1936, de Harnes de 1793 à 1913, de Montigny de 1737 à 1907 et de Lens jusqu'en 1937. Presque toutes nos branches ouvertes sont dedans. La recherche demande un compte.
+
+Sources : [Communes couvertes par Genealo](https://www.genealo.net/Index-Mariages-PdC).
 
 ### Pas trouvé · Un document d'époque sur le maire Leclercq
 

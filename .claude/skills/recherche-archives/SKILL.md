@@ -51,6 +51,8 @@ Sous 90 %, le lien ne se pose pas : il va dans `journal` (`a-suivre`).
 4. Confirmer les morts depuis 1970 dans le fichier des décès (matchID). Il confirme les dates, jamais les parents.
 5. S'arrêter à la dernière personne morte. Les vivants : prénom et nom, donnés par la famille seulement.
 6. Un homonyme du même village ne se rattache pas sans ses parents : le noter dans `sources/recherche/`, pas dans l'arbre.
+7. À Noyelles, une autre famille Leclercq, venue de Quelmes, est présente dès 1915. Un Leclercq né là après 1905 n'est pas forcément des nôtres.
+8. Sur Geneanet, demander au moteur de recherche le nom de l'arbre et le couple (« oneveu Corroyez Leclercq Harnes ») : l'extrait donne souvent la liste des frères et sœurs.
 
 ## 5. Saisir
 
