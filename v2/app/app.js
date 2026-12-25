@@ -278,9 +278,11 @@ function bulle(e, html) {
 
 /* --------------------------------------------------------------- fiche */
 let onglet = "vie";
-const evenement = e => {
+const SAISONS = ["Hiver", "Printemps", "Été", "Automne"];
+const saison = ([s, x]) => `${SAISONS[s]} plus ${x < 0 ? (s ? "frais" : "froid") : (s ? "chaud" : "doux")} de ${String(Math.abs(x) / 10).replace(".", ",")} °C que la moyenne du XXᵉ siècle.`;
+const evenement = (e, _, l, p) => {
   const t = e.k === "marriage" ? `Mariage${e.avec ? " avec " + aP(e.avec, null, "lien") : ""}` : e.k === "military" || e.k === "civic" || e.k === "occupation" || e.k === "residence" || e.k === "propriete" || e.k === "religion" ? esc(e.v || e.t) : e.t;
-  return `<li>${rond(e.n)}<div>${e.d ? `<time>${esc(e.d)}</time>` : ""}<b>${t}</b>${e.l && e.k !== "religion" ? `<small>${esc(e.l)}</small>` : ""}${e.o ? `<small>${esc(e.o)}</small>` : ""}${e.x ? "<small>Déduit de l'acte, qui ne le dit pas directement.</small>" : ""}${e.s ? `<div class="renvois">${e.s.map(s => aS(s)).join("")}</div>` : ""}</div></li>`;
+  return `<li>${rond(e.n)}<div>${e.d ? `<time>${esc(e.d)}</time>` : ""}<b>${t}</b>${e.l && e.k !== "religion" ? `<small>${esc(e.l)}</small>` : ""}${e.o ? `<small>${esc(e.o)}</small>` : ""}${p && p.sa && Math.abs(p.sa[1]) > 9 && e === l.find(x => (x.k === "birth" || x.k === "baptism") && x.d) ? `<small>${saison(p.sa)} <a class="lien" href="#/frise/chiffres">Saison reconstituée</a></small>` : ""}${e.x ? "<small>Déduit de l'acte, qui ne le dit pas directement.</small>" : ""}${e.s ? `<div class="renvois">${e.s.map(s => aS(s)).join("")}</div>` : ""}</div></li>`;
 };
 function fiche() {
   const f = $("#fiche"), p = P[ici.p]; document.body.classList.toggle("avec-fiche", !!p);
@@ -292,7 +294,7 @@ function fiche() {
   const ch = chaine(p.id), contra = D.contradictions.filter(c => c.personnes.includes(p.id));
   const corps = {
     vie: () => p.viv ? `<p class="encart">Cette personne est vivante&nbsp;: seul son nom est affiché.</p>` :
-      `${p.notes ? `<p class="f-notes">${esc(p.notes)}</p>` : ""}${contra.map(c => `<div class="encart"><b>${esc(c.titre)}</b><br>${esc(c.texte)} ${tranche(c.tranche)}</div>`).join("")}<ul class="faits">${(p.ev || []).map(evenement).join("") || "<li><span></span><div>Aucun fait daté pour l'instant.</div></li>"}</ul>
+      `${p.notes ? `<p class="f-notes">${esc(p.notes)}</p>` : ""}${contra.map(c => `<div class="encart"><b>${esc(c.titre)}</b><br>${esc(c.texte)} ${tranche(c.tranche)}</div>`).join("")}<ul class="faits">${(p.ev || []).map((e, i, l) => evenement(e, i, l, p)).join("") || "<li><span></span><div>Aucun fait daté pour l'instant.</div></li>"}</ul>
        ${epoque.length ? `<h3>À la même époque</h3><ul class="epoque">${epoque.map(x => `<li><b>${x.debut === x.fin ? x.debut : x.debut + "-" + x.fin}</b> <a class="lien" href="${x.url}" target="_blank" rel="noopener">${esc(x.titre)}</a>. ${esc(x.texte)}</li>`).join("")}</ul>` : ""}`,
     famille: () => `${pe || me ? `<h3>Parents</h3><div class="puces">${[pe, me].filter(Boolean).map(x => aP(x)).join("")}</div>` : `<h3>Parents</h3><p class="preuve">Inconnus à ce jour</p>`}
       ${cons.map(c => `${c.q ? `<h3>${P[c.q].sx === "F" ? "Épouse" : "Époux"}${c.u.m ? `, ${/^\d{4}$/.test(c.u.m) ? "en " : /^(vers|entre|avant)/.test(c.u.m) ? "" : "le "}${c.u.m}` : ""}</h3><div class="puces">${aP(c.q)}</div>` : ""}${c.u.e.length ? `<h3>Enfant${c.u.e.length > 1 ? "s" : ""}</h3><div class="puces">${c.u.e.map(x => aP(x)).join("")}</div>${SITE.vues.includes("cousins") ? `<p class="suite"><a class="lien" href="${adresse({ vue: "cousins", arg: c.u.id })}">Voir toute leur descendance</a></p>` : ""}` : ""}`).join("")}
@@ -436,27 +438,108 @@ function vueCousins(v) {
 
 /* --------------------------------------------------------------- frise */
 let epoqueVisible = true;
+const SOUS = [["", "Les moments", () => D.frise.length], ["vies", "Les vies"], ["chiffres", "Les chiffres"]].filter(x => !x[2] || x[2]());
+const sousFrise = () => `<div class="filtres sous">${SOUS.map(([a, n]) => `<a class="bouton" href="${adresse({ vue: "frise", arg: a })}"${a === (ici.arg || SOUS[0][0]) ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</div>`;
 function vueFrise(v) {
+  if (nettoyer) { nettoyer(); nettoyer = null; }
+  const k = ici.arg || SOUS[0][0]; k === "vies" ? vueVies(v) : k === "chiffres" ? vueChiffres(v) : vueMoments(v);
+}
+function vueMoments(v) {
   const l = [...D.frise.map(x => ({ ...x, tri: x.a + .5 })), ...D.faits.map(f => ({ fond: 1, a: f.debut, tri: f.debut + .4, f }))].sort((x, y) => x.tri - y.tri || ((x.date || "") < (y.date || "") ? -1 : 1));
-  v.innerHTML = `<div class="page"><h1>De 1687 à 2008</h1><p class="chapo">Les moments que l'on peut montrer, chacun avec son document. En gris, ce qui se passait autour.</p>
+  v.innerHTML = `<div class="page">${sousFrise()}<h1>De 1687 à 2008</h1><p class="chapo">Les moments que l'on peut montrer, chacun avec son document. En gris, ce qui se passait autour.</p>
     <div class="filtres"><button class="bouton" type="button" aria-pressed="${epoqueVisible}">Faits d'époque</button></div>
     <div class="frise${epoqueVisible ? "" : " sans-epoque"}">${l.map(x => x.fond ? `<div class="moment fond"><div class="an">${x.f.debut}${x.f.fin !== x.f.debut ? "-" + x.f.fin : ""}</div><div class="tx"><a class="lien" href="${x.f.url}" target="_blank" rel="noopener">${esc(x.f.titre)}</a>. ${esc(x.f.texte)}</div></div>`
       : `<article class="moment"><div class="an">${x.a}${x.d.length > 4 ? `<small>${esc(x.d.replace(/ \d{4}$/, ""))}</small>` : ""}</div>${S[x.source].im ? `<button class="vg" type="button" data-s="${x.source}" aria-label="Voir : ${esc(S[x.source].co)}"><img src="${S[x.source].im[0].v}" loading="lazy" alt=""></button>` : `<div class="renvois">${aS(x.source)}</div>`}<div class="tx"><h2>${esc(x.titre)}${x.nouveau ? ' <span class="neuf">Nouveau</span>' : ""}</h2><p>${esc(x.texte)}</p><div class="puces">${x.personnes.map(i => aP(i)).join("")}</div></div></article>`).join("")}</div></div>`;
-  const b = $(".filtres button", v); b.onclick = () => { epoqueVisible = !epoqueVisible; b.setAttribute("aria-pressed", epoqueVisible); $(".frise", v).classList.toggle("sans-epoque", !epoqueVisible); };
+  const b = $("button.bouton", v); b.onclick = () => { epoqueVisible = !epoqueVisible; b.setAttribute("aria-pressed", epoqueVisible); $(".frise", v).classList.toggle("sans-epoque", !epoqueVisible); };
+}
+
+/* ------------------------------------------- vies : qui vivait en même temps */
+let anVies = null;
+function vueVies(v) {
+  const l = Object.values(P).filter(p => p.so && p.vie).sort((a, b) => a.vie[0] - b.vie[0] || a.so - b.so);
+  const d = Math.floor(l[0].vie[0] / 20) * 20, f = Math.ceil(Math.max(...l.map(p => p.vie[1])) / 20) * 20, x = a => (a - d) / (f - d) * 100;
+  const pas = mobile() ? 100 : 50, ans = Array.from({ length: Math.floor(f / pas) - Math.ceil(d / pas) + 1 }, (_, i) => (Math.ceil(d / pas) + i) * pas);
+  v.innerHTML = `<div class="page vies">${sousFrise()}<h1>Qui vivait en même temps</h1><p class="chapo">Une ligne par ancêtre, de la naissance à la mort. Le trait s'efface là où la date est estimée. La couleur est celle de la famille.</p>
+    <div class="v-regle"><p aria-live="polite"></p><input type="range" min="${d}" max="${f}" value="${anVies ?? Math.round((d + f) / 2)}" aria-label="Année"><div class="v-ans" aria-hidden="true">${ans.map(a => `<span${x(a) < 3 ? ' class="d"' : ""} style="left:${x(a)}%">${a}</span>`).join("")}</div></div>
+    <div class="v-lignes">${l.map(p => { const [a, b, ea, eb] = p.vie, droite = 100 - x(b) >= x(a); return `<a class="vl b-${p.b}" href="${adresse({ ...ici, vue: "frise", arg: "vies", p: p.id })}" data-a="${a}" data-b="${b}"><i class="${ea ? "ea " : ""}${eb ? "eb" : ""}" style="left:${x(a)}%;width:${Math.max(.4, x(b) - x(a))}%"></i><span style="${droite ? `left:calc(${x(b)}% + 7px)` : `right:calc(${100 - x(a)}% + 7px)`}">${esc(nom(p))} <small>${ea ? "v. " : ""}${a}-${eb ? "?" : b}</small></span></a>`; }).join("")}<b class="v-trait" hidden></b></div></div>`;
+  const inp = $("input", v), t = $(".v-regle p", v), tr = $(".v-trait", v), vl = $$(".vl", v);
+  const maj = () => {
+    if (anVies === null) { t.innerHTML = `<b>${l.length} ancêtres</b> Déplacez la règle pour voir qui vivait la même année.`; vl.forEach(e => e.hidden = false); tr.hidden = true; return; }
+    let n = 0; vl.forEach(e => { const ok = +e.dataset.a <= anVies && +e.dataset.b >= anVies; n += ok; e.hidden = !ok; });
+    const e = D.faits.filter(q => q.debut <= anVies && q.fin >= anVies).sort((a, b) => a.fin - a.debut - b.fin + b.debut)[0];
+    tr.hidden = false; tr.style.left = x(anVies) + "%";
+    t.innerHTML = `<b>${anVies}</b> ${n ? `${n} ancêtre${n > 1 ? "s" : ""} en vie` : "Aucun ancêtre connu en vie"}${e ? `. ${esc(e.titre)}` : ""}. <button class="lien" type="button">Tout montrer</button>`;
+    $("button", t).onclick = () => { anVies = null; maj(); };
+  };
+  inp.oninput = () => { anVies = +inp.value; maj(); }; maj();
+}
+
+/* ------------------------------------------------------------ chiffres */
+const mediane = l => { const s = [...l].sort((a, b) => a - b), n = s.length; return n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const distance = (a, b) => { const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+const premier = (p, ...k) => (p.ev || []).find(e => k.includes(e.k) && e.d), naissance = p => premier(p, "birth", "baptism");
+const s_ = n => n > 1 ? "s" : "";
+function vueChiffres(v) {
+  const G = Object.values(P).filter(p => !p.viv), W = Math.min(1072, v.clientWidth - (mobile() ? 32 : 48)), petit = W < 620;
+  /* âges */
+  const A = G.filter(p => p.ag !== undefined), an0 = p => naissance(p).a, adultes = A.filter(p => p.ag >= 20), jeunes = A.length - adultes.length;
+  const y0 = Math.floor(Math.min(...A.map(an0)) / 50) * 50, y1 = Math.ceil((Math.max(...A.map(an0)) + 1) / 50) * 50, X = a => 34 + (a - y0) / (y1 - y0) * (W - 44), Y = n => 292 - n / 100 * 270;
+  const per = []; for (let a = y0; a < y1; a += 50) { const l = adultes.filter(p => an0(p) >= a && an0(p) < a + 50); if (l.length > 4) per.push({ a, n: l.length, m: Math.round(mediane(l.map(p => p.ag))) }); }
+  const doyen = [...A].sort((a, b) => b.ag - a.ag)[0];
+  const ages = `<section><h2>Combien de temps ils ont vécu</h2><p class="dit">Passé vingt ans, la moitié d'entre eux ont atteint ${Math.round(mediane(adultes.map(p => p.ag)))} ans. La plus longue vie est celle ${esc(de(nom(doyen)))}, ${doyen.ag} ans.</p>
+    <svg class="g-ages" width="${W}" height="322" role="img" aria-label="Âge au décès selon l'année de naissance">${[0, 20, 40, 60, 80, 100].map(n => `<path class="gr" d="M34 ${Y(n)}H${W}"/><text x="0" y="${Y(n) + 5}">${n}</text>`).join("")}${Array.from({ length: (y1 - y0) / 50 + 1 }, (_, i) => y0 + i * 50).filter(a => !petit || a % 100 === 0).map(a => `<text x="${Math.min(W - 18, X(a))}" y="318" text-anchor="middle">${a}</text>`).join("")}
+      ${A.map(p => `<circle data-q="${p.id}" class="${p.sx === "F" ? "f" : ""}" cx="${X(an0(p)).toFixed(1)}" cy="${Y(p.ag).toFixed(1)}" r="4"/>`).join("")}${per.map(q => `<path class="med" d="M${X(q.a) + 3} ${Y(q.m)}H${X(q.a + 50) - 3}"/><text class="fort" x="${X(q.a + 25)}" y="${Y(q.m) - 8}" text-anchor="middle">${q.m}</text>`).join("")}</svg>
+    <p class="cle"><i class="pt"></i>hommes <i class="pt f"></i>femmes <i class="tr"></i>âge médian des adultes, par demi-siècle</p>
+    <p class="note">${A.length} vies dont les deux dates sont complètes. Ce n'est pas l'espérance de vie de l'époque : un arbre garde surtout ceux qui ont vécu assez longtemps pour avoir des enfants. ${jeunes ? `${jeunes > 1 ? `Seules ${jeunes} morts avant vingt ans sont connues` : "Une seule mort avant vingt ans est connue"} ici, alors que les registres en sont pleins.` : "Les enfants morts jeunes y manquent."}</p>
+    ${per.length ? `<details><summary>Voir les nombres</summary><table><tr><th>Nés entre</th><th>Adultes</th><th>Âge médian</th></tr>${per.map(q => `<tr><td>${q.a} et ${q.a + 49}</td><td>${q.n}</td><td>${q.m} ans</td></tr>`).join("")}</table></details>` : ""}</section>`;
+  /* métiers */
+  const avec = G.filter(p => (p.ev || []).some(e => e.k === "occupation")), M = D.metiers.map((t, k) => ({ t, l: G.filter(p => (p.mt || []).includes(k)) })).filter(m => m.l.length).sort((a, b) => b.l.length - a.l.length);
+  const metiers = `<section><h2>De quoi ils vivaient</h2><p class="dit">Un métier est connu pour ${avec.length} personnes sur ${G.length}. Quelques-unes en ont eu plusieurs.</p><div class="barres">${M.map(m => `<details><summary><span>${esc(m.t)}</span><b>${m.l.length}</b><i style="width:${m.l.length / M[0].l.length * 100}%"></i></summary><div class="puces">${m.l.map(p => aP(p.id)).join("")}</div></details>`).join("")}</div></section>`;
+  /* couples */
+  const C = Object.values(U).map(u => { if (u.p.length < 2) return null; const l = u.p.map(i => (naissance(P[i]) || {}).g); return l.every(Boolean) ? { u, km: l[0] === l[1] ? 0 : distance(L[l[0]], L[l[1]]) } : null; }).filter(Boolean);
+  const CL = [["Même commune", 0], ["Moins de 10 km", 10], ["De 10 à 30 km", 30], ["De 30 à 100 km", 100], ["Plus de 100 km", 1e9]].map(([t, m], i, l) => ({ t, n: C.filter(c => c.km <= m && (!i || c.km > l[i - 1][1])).length })), mc = Math.max(...CL.map(c => c.n)), pres = C.filter(c => c.km <= 10).length, loin = [...C].sort((a, b) => b.km - a.km)[0];
+  const couples = C.length > 9 ? `<section><h2>Où ils trouvaient à se marier</h2><p class="dit">${pres} couples sur ${C.length} sont nés à moins de dix kilomètres l'un de l'autre. Le plus éloigné&nbsp;: ${loin.u.p.map(i => aP(i, null, "lien")).join(" et ")}, nés à ${Math.round(loin.km).toLocaleString("fr")} km de distance.</p><div class="barres">${CL.map(c => `<div class="rg"><span>${c.t}</span><b>${c.n}</b><i style="width:${c.n / mc * 100}%"></i></div>`).join("")}</div><p class="note">Distance à vol d'oiseau entre les deux lieux de naissance, quand ils sont connus.</p></section>` : "";
+  /* mois */
+  const MO = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" "), compte = l => { const n = Array(12).fill(0); l.forEach(d => { const k = MO.findIndex(m => (d || "").includes(" " + m + " ") || (d || "").startsWith(m + " ")); if (k >= 0 && !/^(vers|avant|après|entre)/.test(d)) n[k]++; }); return n; };
+  const T = [["Naissances", G.map(p => (naissance(p) || {}).d)], ["Mariages", Object.values(U).map(u => u.m)], ["Décès", G.map(p => (premier(p, "death") || {}).d)]].map(([t, l]) => { const n = compte(l); return { t, n, s: n.reduce((a, b) => a + b, 0) }; }).filter(t => t.s > 11), ma = T.find(t => t.t === "Mariages");
+  const careme = ma && ma.s > 40 && ma.n[2] < ma.s / 24, avent = careme && ma.n[11] < ma.s / 24;
+  const mois = `<section><h2>Mois par mois</h2>${careme ? `<p class="dit">On se marie très peu en mars${avent ? " et en décembre" : ""}&nbsp;: ${ma.n[2]}${avent ? ` et ${ma.n[11]}` : ""} mariages sur ${ma.s}. L'Église les interdisait pendant le carême${avent ? " et l'avent" : ""}.</p>` : ""}<div class="trio">${T.map(t => { const m = Math.max(...t.n); return `<figure><figcaption>${t.t}, ${t.s}</figcaption><div class="mois" role="img" aria-label="${t.t} : ${t.n.map((n, i) => MO[i] + " " + n).join(", ")}">${t.n.map((n, i) => `<div title="${MO[i]} : ${n}"><small>${n || ""}</small><i style="height:${n / m * 96}px"></i><span>${MO[i][0].toUpperCase()}</span></div>`).join("")}</div></figure>`; }).join("")}</div></section>`;
+  /* climat */
+  const K = D.climat, n = K.h.length, cx = i => 40 + i / (n - 1) * (W - 48), cy = t => 16 + (20 - t) * 2.35, liss = l => l.map((_, i) => { let s = 0, w = 0; for (let j = -8; j <= 8; j++) if (l[i + j] !== undefined) { const g = Math.exp(-j * j / 18); s += l[i + j] * g; w += g; } return s / w; }), tr = l => liss(l).map((t, i) => `${i ? "L" : "M"}${cx(i).toFixed(1)} ${cy(t).toFixed(1)}`).join("");
+  const rudes = K.h.map((t, i) => ({ t, a: K.de + i })).filter(q => q.a <= 1963).sort((a, b) => a.t - b.t).slice(0, 5).sort((a, b) => a.a - b.a), rude = [...rudes].filter(q => q.a < 1900).sort((a, b) => a.t - b.t)[0], pro = q => G.filter(p => p.so && p.vie && p.vie[0] <= q.a && p.vie[1] >= q.a).length;
+  const climat = `<section><h2>Les hivers et les étés qu'ils ont connus</h2><p class="dit">Autour ${esc(de(L[K.g].nom))}, les cinq hivers les plus rudes sont ceux de ${rudes.map(q => q.a).join(", ").replace(/, (\d+)$/, " et $1")}. Celui de ${rude.a} a été plus froid de ${String(-rude.t / 10).replace(".", ",")} °C qu'un hiver moyen du XXᵉ siècle${pro(rude) ? `&nbsp;; environ ${pro(rude)} ancêtres connus l'ont traversé` : ""}.</p>
+    <svg width="${W}" height="240" role="img" aria-label="Écart des hivers et des étés avec la moyenne du XXᵉ siècle, depuis ${K.de}">${[-40, -20, 0, 20].map(t => `<path class="gr${t ? "" : " z"}" d="M40 ${cy(t)}H${W}"/><text x="0" y="${cy(t) + 5}">${t > 0 ? "+" : t < 0 ? "−" : ""}${Math.abs(t / 10)}°</text>`).join("")}${K.h.map((_, i) => K.de + i).filter(a => a % (petit ? 100 : 50) === 0).map(a => `<text x="${cx(a - K.de)}" y="236" text-anchor="middle">${a}</text>`).join("")}
+      <path class="hi" d="${tr(K.h)}"/><path class="et" d="${tr(K.e)}"/>${rudes.map((q, i) => `<circle class="rude" cx="${cx(q.a - K.de).toFixed(1)}" cy="${cy(q.t).toFixed(1)}" r="4"/>${rudes[i + 1] && cx(rudes[i + 1].a - q.a) - cx(0) < 40 ? `<text class="fort" x="${(cx(q.a - K.de) - 8).toFixed(1)}" y="${(cy(q.t) + 5).toFixed(1)}" text-anchor="end">${q.a}</text>` : `<text class="fort" x="${cx(q.a - K.de).toFixed(1)}" y="${(cy(q.t) + 18).toFixed(1)}" text-anchor="middle">${q.a}</text>`}`).join("")}</svg>
+    <p class="cle"><i class="tr hi"></i>hivers <i class="tr et"></i>étés, lissés sur une dizaine d'années <i class="pt"></i>les hivers les plus rudes</p>
+    <p class="note">Ces températures ne sont pas toutes mesurées. Avant les thermomètres, des chercheurs les ont reconstituées à partir des archives, des dates de récolte et des glaces. Plus on remonte, moins c'est sûr. Le calcul se fait par cases d'environ deux cents kilomètres. Données de <a class="lien" href="https://www.ncei.noaa.gov/pub/data/paleo/historical/europe-seasonal-files/" target="_blank" rel="noopener">Luterbacher et Xoplaki, NOAA</a>, préparées par le projet <a class="lien" href="https://github.com/etienne0101/storigin" target="_blank" rel="noopener">Storigin</a>, qui a aussi inspiré cette page.</p></section>`;
+  v.innerHTML = `<div class="page chiffres">${sousFrise()}<h1>La famille en chiffres</h1><p class="chapo">${G.length} personnes décédées, ancêtres et collatéraux. Chaque chiffre dit sur combien de personnes il repose, et ce qu'il ne dit pas.</p>${ages}${metiers}${couples}${mois}${climat}</div>`;
+  $$("[data-q]", v).forEach(c => { const p = P[c.dataset.q]; c.onpointermove = e => bulle(e, `<b>${esc(nom(p))}</b><span>${esc(dates(p))}, ${p.ag} an${s_(p.ag)}</span>`); c.onpointerleave = () => bulle(); c.onclick = () => { bulle(); aller({ p: p.id }); }; });
+  let w = v.clientWidth; const suivi = new ResizeObserver(() => { if (Math.abs(v.clientWidth - w) > 24) { const y = scrollY; vueFrise(v); scrollTo(0, y); } }); suivi.observe(v); nettoyer = () => suivi.disconnect();
 }
 
 /* --------------------------------------------------------------- lieux */
 const parLieu = {};
 for (const p of Object.values(P)) for (const e of p.ev || []) if (e.g) (parLieu[e.g] = parLieu[e.g] || []).push({ p: p.id, e });
-let carte = null, jusque = 2026;
+let carte = null, jusque = 2026, fond = "auj";
+const IGN = (l, f) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${l}&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/${f}`;
+const FONDS = {
+  auj: ["Aujourd'hui", "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap France" }],
+  em: ["Vers 1850", IGN("GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40", "jpeg"), { maxZoom: 18, maxNativeZoom: 15, attribution: "Carte de l'état-major (1820-1866), © IGN" }],
+  cassini: ["Vers 1760", IGN("BNF-IGNF_GEOGRAPHICALGRIDSYSTEMS.CASSINI", "png"), { maxZoom: 18, maxNativeZoom: 14, attribution: "Carte de Cassini (XVIIIᵉ siècle), © IGN et BnF" }]
+};
 function vueLieux(v) {
-  v.innerHTML = `<div class="lieux"><div id="carte"></div><div class="l-regle"><b></b><input type="range" min="1640" max="2026" value="${jusque}" aria-label="Montrer les faits jusqu'à cette année"><div class="puces">${SITE.cadres.map((c, i) => `<button class="bouton" type="button" data-c="${i}">${esc(c[0])}</button>`).join("")}</div></div><div class="l-liste"></div></div>`;
-  const inp = $("input", v), liste = $(".l-liste", v), marq = {};
+  v.innerHTML = `<div class="lieux"><div id="carte"></div><div class="l-regle"><b></b><input type="range" min="1640" max="2026" value="${jusque}" aria-label="Montrer les faits jusqu'à cette année"><div class="puces">${SITE.cadres.map((c, i) => `<button class="bouton" type="button" data-c="${i}">${esc(c[0])}</button>`).join("")}</div></div><div class="l-liste"></div><div class="l-fonds" role="group" aria-label="Fond de carte">${Object.entries(FONDS).map(([k, f]) => `<button type="button" data-f="${k}" aria-pressed="${k === fond}">${f[0]}</button>`).join("")}</div></div>`;
+  let poser = null; const inp = $("input", v), liste = $(".l-liste", v), marq = {};
   const faits = k => (parLieu[k] || []).filter(x => (x.e.a || 0) <= jusque && (x.e.a || jusque === 2026));
   if (!window.L && document.readyState !== "complete") addEventListener("load", () => { if (montee === "lieux") vueLieux(v); }, { once: true });
   if (window.L && L_ok()) {
     carte = window.L.map("carte", { zoomControl: true, scrollWheelZoom: true, attributionControl: true });
-    window.L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap France" }).addTo(carte);
+    let couche = null; const enFrance = () => { const c = carte.getCenter(); return c.lat > 41.3 && c.lat < 51.2 && c.lng > -5.3 && c.lng < 9.7; };
+    poser = k => {
+      fond = k; if (couche) couche.remove(); couche = window.L.tileLayer(FONDS[k][1], FONDS[k][2]).addTo(carte);
+      $("#carte").classList.toggle("ancienne", k !== "auj"); $$("[data-f]", v).forEach(b => b.setAttribute("aria-pressed", b.dataset.f === k));
+      if (k !== "auj") { if (!enFrance()) cadrer(0); if (carte.getZoom() < 11) carte.setZoom(12, { animate: !calme }); }
+    };
     for (const [k, l] of Object.entries(L)) {
       if (!parLieu[k]) continue;
       marq[k] = window.L.marker([l.lat, l.lon], { title: l.nom, alt: l.nom, keyboard: true }).bindTooltip(l.nom, { direction: "top" }).on("click", () => aller({ arg: k })).addTo(carte);
@@ -472,18 +555,18 @@ function vueLieux(v) {
     }
     if (L[ici.arg]) {
       const l = L[ici.arg], f = faits(ici.arg).sort((x, y) => (x.e.a || 9999) - (y.e.a || 9999)), gens = [...new Set(f.map(x => x.p))];
-      liste.innerHTML = `<button class="lien" type="button" id="tous-lieux">Tous les lieux</button><h2 style="margin-top:14px">${esc(l.nom)}</h2><p class="preuve">${esc(l.pays)}, ${f.length} fait${f.length > 1 ? "s" : ""}, ${gens.length} personne${gens.length > 1 ? "s" : ""}</p>
-        <ul class="chrono" style="margin-top:16px">${f.map(x => `<li><span>${/^vers/.test(x.e.d || "") ? "v. " : ""}${x.e.a || ""}</span><div>${aP(x.p, null, "lien")}<small>${esc(x.e.k === "occupation" || x.e.k === "propriete" || x.e.k === "civic" ? x.e.v : x.e.t)}</small></div></li>`).join("")}</ul>`;
+      liste.innerHTML = `<button class="lien" type="button" id="tous-lieux">Tous les lieux</button><h2 style="margin-top:14px">${esc(l.nom)}</h2><p class="preuve">${esc(l.pays)}, ${f.length} fait${f.length > 1 ? "s" : ""}, ${gens.length} personne${gens.length > 1 ? "s" : ""}</p>${l.histoire ? `<p class="l-hist">${esc(l.histoire)} <a class="lien" href="${l.histoireUrl}" target="_blank" rel="noopener">La Galicie</a></p>` : ""}
+        <ul class="chrono" style="margin-top:16px">${f.map(x => `<li><span>${/^vers/.test(x.e.d || "") ? "v. " : ""}${x.e.a || ""}</span><div>${aP(x.p, null, "lien")}<small>${esc(x.e.k === "occupation" || x.e.k === "propriete" || x.e.k === "civic" ? x.e.v : x.e.t)}</small></div></li>`).join("")}</ul>${l.vo ? `<h3 class="l-vo">Connus, et nés ici aussi</h3><p class="preuve">Des voisins, pas des parents.</p><ul class="chrono">${[...l.vo].sort((a, b) => a.ne - b.ne).map(q => `<li><span>${q.ne}</span><div><a class="lien" href="https://www.wikidata.org/wiki/${q.q}?uselang=fr" target="_blank" rel="noopener">${esc(q.nom)}</a><small>${q.quoi ? esc(q.quoi) + ", " : ""}<span class="nc">${q.ne}-${q.mort}</span></small></div></li>`).join("")}</ul>` : ""}`;
       $("#tous-lieux", v).onclick = () => aller({ arg: "" });
     } else liste.innerHTML = `<h2>Où ils ont vécu</h2><p class="preuve" style="margin:7px 0 16px">${Object.keys(parLieu).length} lieux, comptés en faits datés</p>` + Object.keys(parLieu).map(k => [k, faits(k).length]).filter(x => x[1]).sort((x, y) => y[1] - x[1]).map(([k, n]) => `<button class="rang" type="button" data-l="${k}"><b>${esc(L[k].nom)}</b><span>${n}</span></button>`).join("");
     $$("[data-l]", v).forEach(b => b.onclick = () => aller({ arg: b.dataset.l }));
   };
   inp.oninput = () => { jusque = +inp.value; maj(); };
   majLieu = () => { maj(); if (carte && L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], Math.max(carte.getZoom(), 11), { animate: !calme }); };
-  if (carte) { if (L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], 11); else cadrer(0); }
+  if (carte) { if (L[ici.arg]) carte.setView([L[ici.arg].lat, L[ici.arg].lon], 11); else cadrer(0); poser(fond); $$("[data-f]", v).forEach(b => b.onclick = () => poser(b.dataset.f)); } else $(".l-fonds", v).hidden = true;
   const suivi = new ResizeObserver(() => { if (!carte) return; carte.invalidateSize({ animate: false }); });
   suivi.observe($("#carte", v));
-  maj(); nettoyer = () => { suivi.disconnect(); if (carte) { carte.remove(); carte = null; } majLieu = null; };
+  maj(); nettoyer = () => { suivi.disconnect(); if (carte) { carte.stop(); carte._animatingZoom = false; carte.remove(); carte = null; } majLieu = null; };
 }
 const L_ok = () => typeof window.L.map === "function";
 let majLieu = null;
@@ -556,7 +639,7 @@ function suivre() {
     if (montee === "recit" && ici.arg) versChapitre();
     $$("nav a").forEach(a => a.dataset.vue === montee ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     document.title = `${TITRES[montee]} · ${SITE.titre}`;
-  } else if (av.arg !== ici.arg) { if (montee === "lieux" && majLieu) majLieu(); if (montee === "recit") versChapitre(); if (montee === "cousins") { vueCousins($("#vue")); scrollTo(0, 0); } }
+  } else if (av.arg !== ici.arg) { if (montee === "lieux" && majLieu) majLieu(); if (montee === "recit") versChapitre(); if (montee === "cousins" || montee === "frise") { VUES[montee]($("#vue")); scrollTo(0, 0); } }
   fiche(); visionneuse(); majChemin();
 }
 addEventListener("hashchange", suivre);

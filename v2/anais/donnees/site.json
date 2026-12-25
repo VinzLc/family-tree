@@ -110,6 +110,7 @@
  "vues": [
   "eventail",
   "actes",
+  "frise",
   "lieux",
   "enquete"
  ]

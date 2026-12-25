@@ -70,6 +70,16 @@ def nom_vignette(fichier):
     return re.sub(r"[^a-z0-9]+", "-", s.rsplit(".", 1)[0]).strip("-") + ".jpg"
 
 
+# Familles de métiers, d'après les mots mêmes des documents. Une personne peut en compter plusieurs.
+METIERS = [("La terre", r"cultivat|laboureur|censier|fermi|\bmenager\b|manouvrier|journali|jardinier|charrue|valet de ferme"),
+           ("Le lin, le fil et la toile", r"\blin\b|tisser|fileuse|coutur|tailleur d.habits|barracannier|saint freres"),
+           ("La mine", r"mineur|mines|houill|herscheur"),
+           ("Le fer, le bois et la pierre", r"marechal|menuisier|charpentier|macon|ajusteur|chaudronnier|sabotier|limes|mecanicien"),
+           ("Le commerce et les moulins", r"marchand|epici|commercant|boucher|colporteur|voiturier|meunier|cabareti|brasseur"),
+           ("Le service des autres", r"domestique|gouvernante|concierge|sage-femme|garde|gardien|sergent|echevin|clerc|commis|douane|cantonnier|chemin de fer|appariteur|arpenteur"),
+           ("Ouvriers, sans plus de détail", r"^ouvrie|, (puis )?ouvrie|; ouvrie|ouvrier de fabrique")]
+
+
 def annee(d):
     m = re.match(r"(\d{4})", d or "")
     return int(m.group(1)) if m else None
@@ -116,6 +126,7 @@ class Arbre:
         self.comp = lire(d / "complements.json")
         self.ctx = {"faits": [], "frise": [], "recit": []} if autre else lire(d / "contexte.json")
         self.images = {"albums": [], "derives": []} if autre else lire(d / "images.json")
+        self.alentours = lire(V2 / "donnees" / "alentours.json")
         self.erreurs, self.alertes = [], []
         self._sources()
         self._personnes()
@@ -460,6 +471,31 @@ class Arbre:
             r["l"] = legende
         return r
 
+    def saison(self, e):
+        """Saison d'une naissance datée au mois près : [0 hiver … 3 automne, écart en dixièmes de degré avec le XXᵉ siècle]."""
+        s = self.alentours["saisons"]
+        m = re.match(r"(\d{4})-(\d\d)", (e or {}).get("date") or "")
+        case = m and "/" not in e["date"] and not e.get("q") and s["lieux"].get(self.lieu(e.get("place")))
+        if not case:
+            return None
+        a, q = int(m[1]) + (m[2] == "12"), int(m[2]) % 12 // 3
+        return [q, s["ecarts"][str(case)][(a - s["de"]) * 4 + q]] if s["de"] <= a <= s["a"] else None
+
+    def climat(self):
+        """Hivers et étés là où sont nés le plus d'ancêtres."""
+        n = {}
+        for i in self.ancetres:
+            k = self.lieu((self.ev(i, "birth", "baptism") or {}).get("place"))
+            if k:
+                n[k] = n.get(k, 0) + 1
+        k, s = max(sorted(n), key=n.get), self.alentours["saisons"]
+        e, d = s["ecarts"][str(s["lieux"][k])], 1640
+        return {"g": k, "de": d, "h": e[(d - s["de"]) * 4::4], "e": e[(d - s["de"]) * 4 + 2::4]}
+
+    def metiers(self, p):
+        t = [sans_accent(propre(e.get("value"))).lower() for e in p["events"] if e["type"] == "occupation"]
+        return [k for k, (_, r) in enumerate(METIERS) if any(re.search(r, x) for x in t)]
+
     def evenement(self, e, conjoint=None):
         r = {"t": TYPES_EV[e["type"]], "k": e["type"], "d": date_fr(e.get("date"), e.get("q")), "a": annee(e.get("date")),
              "v": propre(e.get("value")), "l": e.get("place") or "", "o": propre(e.get("note")),
@@ -491,11 +527,15 @@ class Arbre:
              "na": self._court(nais), "de": self._court(dec),
              "ev": [self.evenement(e, c) for e, c in evs], "notes": propre(p.get("notes")),
              "u": self.unions_de.get(i, []), "pu": self.parents_de.get(i), "vie": self.vie(i)}
+        if not p.get("living"):
+            r["sa"], r["mt"] = self.saison(nais), self.metiers(p)
+            if all(e and re.fullmatch(r"\d{4}-\d\d-\d\d", e["date"]) and not e.get("q") for e in (nais, dec)):
+                r["ag"] = int(dec["date"][:4]) - int(nais["date"][:4]) - (dec["date"][5:] < nais["date"][5:])
         if p.get("portrait") and not p.get("living"):
             r["ph"] = "../" + (p["portrait"]["file"] if isinstance(p["portrait"], dict) else p["portrait"])
         if i in self.F:
             r["f"] = self.F[i]
-        return {k: v for k, v in r.items() if v not in ("", None, [], False)}
+        return {k: v for k, v in r.items() if v not in ("", None, [], False) or k == "ag"}  # mort avant un an : l'âge 0 compte
 
     @staticmethod
     def _court(e):
@@ -544,7 +584,10 @@ class Arbre:
         for f in self.images["albums"]:
             it = albums[f]
             photos.append(dict(self.image(f), ti=propre(it["caption"]), no=propre(it["note"])))
-        lieux = {k: {x: l[x] for x in ("nom", "pays", "lat", "lon")} for k, l in self.comp["lieux"].items()}
+        lieux = {k: {x: l[x] for x in ("nom", "pays", "lat", "lon", "histoire", "histoireUrl") if x in l} for k, l in self.comp["lieux"].items()}
+        for k, l in lieux.items():
+            if k in self.alentours["voisins"]:
+                l["vo"] = self.alentours["voisins"][k]
         site = {k: v for k, v in self.site.items() if k not in ("racine", "branches", "marque", "description")}
         return {"racine": self.racine, "site": site, "P": {i: self.personne(i) for i in self.P},
                 "U": {i: {"p": u["partners"], "e": u["children"], "m": date_fr((self.mariage(i) or {}).get("date")),
@@ -555,7 +598,7 @@ class Arbre:
                 "demandes": dem, "contradictions": self.comp["contradictions"], "alertes": self.alertes,
                 "desc": {i: {"e": x["etat"], "t": x["texte"], **({"s": x["sources"]} if x.get("sources") else {})}
                          for i, x in self.comp.get("descendance", {}).items()},
-                "prochaines": proch, "gens": gens, "complets": self.complets()}
+                "prochaines": proch, "gens": gens, "complets": self.complets(), "climat": self.climat(), "metiers": [m[0] for m in METIERS]}
 
     def complets(self):
         """Ancêtres décédés reliés à la personne de départ par des actes, sans aucun maillon manquant."""

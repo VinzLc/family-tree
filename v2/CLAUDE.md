@@ -70,6 +70,8 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 
 `contexte.json` : `faits` d'époque (chacun avec son URL, vérifiée), `frise`, `recit`. Balises du récit : `[[p:id|texte]]` personne, `[[s:id|texte]]` source, `[[c:id|texte]]` fait d'époque.
 
+`alentours.json` (commun aux deux pages, produit par `outils/alentours.py`) : saisons depuis 1600 par case de deux degrés, et gens connus nés dans les mêmes villes. À relancer quand un lieu est ajouté, sinon il n'a pas de saison. `lieux[].histoire` et `histoireUrl` : sous quel pays était le lieu.
+
 `images.json` : recadrages (`cadre` = gauche, haut, droite, bas en pixels du scan) et masques, produits par `tools/venv/bin/python v2/outils/images.py` (`--tout` pour tout refaire).
 
 ## Application (`app/`)
@@ -79,6 +81,10 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 - Adresse : `#/vue/argument;p=personne;s=source`. Tout ce qui s'ouvre passe par `aller()`, pour que le bouton Retour le referme.
 - Couleurs des branches, une par arrière-grand-parent de Vincent : lin (Leclercq), brique (Lesire), seigle (Jastrzębski), sapin (Bezyk), prune (Molnar), azur (Zadłużny), mûre (Delporte), olive (Delcroix). Dans cet ordre, deux voisines restent distinctes pour un daltonien : le revérifier avant d'en changer. Elles désignent une famille, jamais un niveau de preuve. Le texte reste à l'encre.
 - Onglet **Cousins** (`#/cousins/UNION`) : descendance d'un couple, de gauche à droite. La lignée directe reste sur la première ligne, les frères et sœurs dessous. `site.json` → `cousins` donne le couple ouvert par défaut. Au-delà de 40 descendants, les branches collatérales sont repliées. `cousinage()` calcule la parenté affichée sur la fiche.
+- Onglet **Frise** : trois vues, `#/frise` (les moments), `#/frise/vies` (une ligne par ancêtre, une année choisie ne montre que les vivants de l'année), `#/frise/chiffres` (âges, métiers, distances, mois, climat). Chaque chiffre dit sur combien de personnes il repose. Les âges ne comptent que les vies dont les deux dates sont complètes ; pas de médiane sous cinq adultes. Les graphiques restent à l'encre, la couleur désigne une famille.
+- Onglet **Lieux** : fond d'aujourd'hui, carte de l'état-major (vers 1850) ou de Cassini (vers 1760), servies par l'IGN. Elles ne couvrent que la France.
+- Une saison n'apparaît sur une fiche que si elle s'écarte d'au moins un degré de la moyenne du XXᵉ siècle. Elle est reconstituée, jamais dite « mesurée ».
+- Le projet Storigin (https://github.com/etienne0101/storigin, licence Apache 2.0) a servi de référence le 24 décembre 2026. Ses guides `prompts/guides/` valent une relecture avant d'ajouter une vue. Garder son crédit et celui de la NOAA au bas des chiffres.
 - Un niveau de preuve se lit à la forme du signe et au texte, jamais à la couleur seule.
 - Part d'un ancêtre dans l'éventail : proportionnelle à (nombre d'ancêtres terminaux)^0,64. Un parent inconnu garde une case « ? ».
 
@@ -88,4 +94,4 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 python3 v2/build.py --controle
 ```
 
-Puis regarder les sept vues, une fiche, un acte et la recherche, en 1440 px et en 375 px. La V1 doit rester intacte : `python3 build.py --check` et `git diff --stat` sans fichier touché hors de `v2/`.
+Puis regarder les sept vues et les trois pages de la frise, une fiche, un acte et la recherche, en 1440 px et en 375 px. La V1 doit rester intacte : `python3 build.py --check` et `git diff --stat` sans fichier touché hors de `v2/`.

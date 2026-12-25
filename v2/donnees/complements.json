@@ -863,10 +863,10 @@
     {"id": "d20", "acte": "Mariage de François Joseph Mercier et de Justine Leclercq", "lieu": "Noyelles-sous-Lens", "date": "20 janvier 1857", "pourquoi": "Il prouverait que Justine est bien la sœur de Pierre Joseph."}
   ],
   "lieux": {
-    "gwoznica": {"nom": "Gwoźnica Górna", "pays": "Pologne", "lat": 49.8382, "lon": 21.9881, "alias": ["Gwoźnica"]},
-    "katy": {"nom": "Kąty Luteckie", "pays": "Pologne", "lat": 49.8249, "lon": 21.9721, "alias": ["Kąty Luteckie"]},
-    "mokrzany": {"nom": "Mokrzany", "pays": "Ukraine", "lat": 49.4192, "lon": 23.2814, "alias": ["Mokrzany"]},
-    "drohobycz": {"nom": "Drohobycz", "pays": "Ukraine", "lat": 49.349, "lon": 23.508, "alias": ["Drohobycz"]},
+    "gwoznica": {"nom": "Gwoźnica Górna", "pays": "Pologne", "lat": 49.8382, "lon": 21.9881, "alias": ["Gwoźnica"], "histoire": "Autriche de 1772 à 1918, Pologne depuis.", "histoireUrl": "https://fr.wikipedia.org/wiki/Royaume_de_Galicie_et_de_Lodom%C3%A9rie"},
+    "katy": {"nom": "Kąty Luteckie", "pays": "Pologne", "lat": 49.8249, "lon": 21.9721, "alias": ["Kąty Luteckie"], "histoire": "Autriche de 1772 à 1918, Pologne depuis.", "histoireUrl": "https://fr.wikipedia.org/wiki/Royaume_de_Galicie_et_de_Lodom%C3%A9rie"},
+    "mokrzany": {"nom": "Mokrzany", "pays": "Ukraine", "lat": 49.4192, "lon": 23.2814, "alias": ["Mokrzany"], "histoire": "Autriche de 1772 à 1918, Pologne entre les deux guerres, puis Union soviétique. Ukraine depuis 1991.", "histoireUrl": "https://fr.wikipedia.org/wiki/Royaume_de_Galicie_et_de_Lodom%C3%A9rie"},
+    "drohobycz": {"nom": "Drohobycz", "pays": "Ukraine", "lat": 49.349, "lon": 23.508, "alias": ["Drohobycz"], "histoire": "Autriche de 1772 à 1918, Pologne entre les deux guerres, puis Union soviétique. Ukraine depuis 1991.", "histoireUrl": "https://fr.wikipedia.org/wiki/Royaume_de_Galicie_et_de_Lodom%C3%A9rie"},
     "noyelles": {"nom": "Noyelles-sous-Lens", "pays": "Pas-de-Calais", "lat": 50.4295, "lon": 2.8764, "alias": ["Noyelles"]},
     "harnes": {"nom": "Harnes", "pays": "Pas-de-Calais", "lat": 50.4522, "lon": 2.9036, "alias": ["Harnes"]},
     "sallaumines": {"nom": "Sallaumines", "pays": "Pas-de-Calais", "lat": 50.4215, "lon": 2.8631, "alias": ["Sallaumines"]},
@@ -880,7 +880,7 @@
     "lens": {"nom": "Lens", "pays": "Pas-de-Calais", "lat": 50.4395, "lon": 2.8191, "alias": ["Lens (", "Lens,"]},
     "courcelles": {"nom": "Courcelles-lès-Lens", "pays": "Pas-de-Calais", "lat": 50.4149, "lon": 3.0151, "alias": ["Courcelles-lès-Lens"]},
     "henin": {"nom": "Hénin-Beaumont", "pays": "Pas-de-Calais", "lat": 50.4189, "lon": 2.9584, "alias": ["Hénin"]},
-    "douai": {"nom": "Douai", "pays": "Nord", "lat": 50.3785, "lon": 3.1004, "alias": ["Douai"]},
+    "douai": {"nom": "Douai", "pays": "Nord", "lat": 50.3678, "lon": 3.0805, "alias": ["Douai"]},
     "lille": {"nom": "Lille", "pays": "Nord", "lat": 50.6311, "lon": 3.0468, "alias": ["Lille"]},
     "nanteuil": {"nom": "Nanteuil-le-Haudouin", "pays": "Oise", "lat": 49.1393, "lon": 2.813, "alias": ["Nanteuil-le-Haudouin (Oise)"]},
     "villeneuve": {"nom": "Villeneuve-sur-Verberie", "pays": "Oise", "lat": 49.2758, "lon": 2.6784, "alias": ["Villeneuve-sur-Verberie"]},
