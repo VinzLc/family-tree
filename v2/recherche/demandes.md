@@ -8,8 +8,8 @@ Les archives du Pas-de-Calais sont hors ligne depuis le 21 octobre 2026. Elles p
 
 - Lieu : Noyelles-sous-Lens
 - Date : 18 septembre ou 18 octobre 1919
-- Où : Archives départementales du Pas-de-Calais
-- Pourquoi : Il nomme les parents des deux époux et tranche la date.
+- Où : Mairie de Noyelles-sous-Lens, ou Archives du Pas-de-Calais
+- Pourquoi : Il nomme les parents des deux époux et tranche la date. L'acte a plus de 75 ans : il est ouvert à tous, et la mairie a en principe son propre registre.
 - Ancêtres qui en dépendent : 41
 
 ## 2. Mariage de Jean-Baptiste Leclercq et de Marie-Antoinette Léonard
@@ -156,6 +156,35 @@ Les archives du Pas-de-Calais sont hors ligne depuis le 21 octobre 2026. Elles p
 - Date : 20 janvier 1857
 - Où : Archives départementales du Pas-de-Calais
 - Pourquoi : Il prouverait que Justine est bien la sœur de Pierre Joseph.
+
+## 21. Acte de naissance de François (Franz) Molnar
+
+- Lieu : Moers, bureau de Repelen-Baerl (Allemagne)
+- Date : 3 septembre 1914
+- Où : Stadtarchiv Moers ([registre](https://www.moers.de/kultur-bildung/stadtarchiv/familienforschung/personenstandsregister))
+- Pourquoi : Il nomme ses deux parents. Les naissances de plus de 110 ans sont ouvertes au public.
+- Ancêtres qui en dépendent : 2
+
+## 22. Acte de naissance d'Eugénie Lesire
+
+- Lieu : Noyelles-sous-Lens
+- Date : 4 mars 1897
+- Où : Mairie de Noyelles-sous-Lens
+- Pourquoi : Il nomme ses parents : c'est le lien qui porte le plus d'ancêtres sans aucun acte. À demander avec le mariage de 1919.
+
+## 23. Actes de naissance de Berthe, Jeanne et Georget Leclercq, avec les mentions en marge
+
+- Lieu : Noyelles-sous-Lens
+- Date : 1889, 1893 et 1903
+- Où : Mairie de Noyelles-sous-Lens
+- Pourquoi : La marge d'une naissance porte le mariage et le nom du conjoint. C'est la voie la plus courte vers des cousins germains d'André.
+
+## 24. Registre des concessions de la famille Leclercq
+
+- Lieu : cimetière de Noyelles-sous-Lens
+- Date : depuis 1900
+- Où : Mairie de Noyelles-sous-Lens
+- Pourquoi : Il dit qui a payé la tombe et qui y repose, donc parfois le nom d'une branche perdue.
 
 ## Brouillon de message (acte n° 1)
 

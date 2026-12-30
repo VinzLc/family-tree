@@ -33,8 +33,10 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 ## Sources en ligne
 
 - Lire `robots.txt` avant d'interroger un site. Geneachtimi, MemorialGenWeb et Open Archives refusent les robots d'IA ; Geneanet, GenNPdC, Geneawiki et szukajwarchiwach affichent une vérification anti-robot : ne pas la contourner. Même chose pour la base des mineurs des Archives nationales du monde du travail (recherche-anmt.culture.gouv.fr). Un moteur de recherche en montre des extraits, à noter comme tels.
-- Geneteka : passer par la page du site, son interface de données ne rend que des morceaux. Paroisse de Niebylec avant 1864, de Gwoźnica Górna après. **Une veuve y est indexée sous le nom de son premier mari.**
-- Registres de Mokrzany : https://archium.tsdial.archives.gov.ua/files/141195/ (naissances 1785-1837, mariages 1785-1874, décès 1785-1844) et `/files/141196/` (décès 1845-1888).
+- Geneteka : **à faire lire par Vincent**. Le site peut donner de fausses lignes aux programmes (constat du 30 décembre 2026 ; nos lignes concordent avec les actes que nous avons). Paroisse de Niebylec avant 1864, de Gwoźnica Górna après. **Une veuve y est indexée sous le nom de son premier mari.**
+- Registres de Mokrzany : https://archium.tsdial.archives.gov.ua/files/141195/ (naissances 1785-1837, mariages 1785-1874, décès 1785-1844) et `/files/141196/` (décès 1845-1888, puis ceux de Winniki 1894-1907). Baptêmes et décès lus en entier le 30 décembre 2026 : le rang des vues utiles est dans `sources/recherche/recherche-6-strategies-2026-12-30.md`. Outil : `outils/loupe-lviv.js`.
+- Archives nationales hongroises (https://adatbazisokonline.mnl.gov.hu) : recherche permise, images interdites aux robots. Sárisáp y est, mais les registres civils lus par ordinateur ne couvrent que le comitat de Pest.
+- Refusés aux robots, en plus de la liste ci-dessus : bibliothèque de Haute-Autriche (`/viewer/search/`), hungaricana, Matricula, FamilySearch.
 - Fiches de Philippe Cayez (Harnes, Noyelles, Givenchy ; actes transcrits, cotes de contrats) : site disparu, lisible dans l'Internet Archive avec `outils/fiches_archive.py` (ascendants, ou descendants avec `--descendre`). Ascendance Beghin (Noyelles) : http://maxime.beghin.free.fr/a5.htm.
 - WikiTree : la page web affiche une vérification, mais l'interface publique (`api.wikitree.com/api.php`) est ouverte. Leur documentation demande un paramètre `appId` ; sans lui, la limite est atteinte aussitôt.
 - genealogiepasdecalais.fr refuse `curl` : passer par le navigateur.
@@ -63,7 +65,7 @@ Contrairement à la V1, la V2 couvre aussi le côté maternel (Molnar, Zadłużn
 | `unionsPatch` | `childrenAjout`, `evenements` (ajoutés), `remplace: true` (écarte les événements V1). |
 | `peopleExclus`, `unionsExclues` | Retire de la V2 des personnes ou des unions V1 reconnues fausses. L'expliquer dans `contradictions`. |
 | `peoplePatch` | `noms`, `notes`, `evenements` (ajoutés), `remplace` (types d'événements V1 écartés), `confirme` (source en plus sur un événement). |
-| `filiations` | Par enfant : `niveau`, `preuve` (une phrase), `sources`, `nouveau`. |
+| `filiations` | Par enfant : `niveau`, `preuve` (une phrase), `sources`, `nouveau`, et `suite` (ce qui manque encore, affiché dans l'Enquête quand aucune `demande` ne vise ce lien). |
 | `descendance` | Par personne sans enfant connu : `etat` (`sans`, `cherche`, `piste`, `recent`) et `texte`, montrés dans l'onglet Cousins. Sans entrée : mort avant 15 ans → sans descendance ; né après 1900 → suite trop récente ; sinon → à chercher. |
 | `contradictions`, `alertesExpliquees`, `journal`, `demandes` | L'enquête. `demandes[].prouve` = l'enfant dont l'acte prouverait les parents. |
 | `lieux` | Coordonnées et alias. Tout lieu cité doit y être rattachable. |

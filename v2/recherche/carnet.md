@@ -2,6 +2,68 @@
 
 Fichier généré par `python3 v2/build.py` depuis `donnees/complements.json` : ne pas modifier ici.
 
+## 30 décembre 2026
+
+### À suivre · Les maillons qui portent le plus
+
+Quarante et un ancêtres tiennent à Eugénie Lesire, dont aucun acte lu ne nomme les parents. Vingt-six tiennent à Clémentine Leclercq, connue par deux arbres en ligne seulement. Ces deux actes passent avant tous les autres.
+
+Sources : Arbre Filae ; Ascendance Beghin.
+
+### Trouvé · Daniel Bezyk, né et mort au n° 23
+
+Son baptême de 1807 et son décès de 1847 sont retrouvés. Ses parents, Aleksander et Maria Utach, se marient en 1799 et baptisent huit enfants dans la maison. Aleksander sort lui-même du n° 20, la maison de Michał Bezyk.
+
+Sources : Baptême de Daniel, 1807 ; Décès de Daniel, 1847 ; Mariage d'Aleksander, 1799.
+
+### Trouvé · Le meunier de Mokrzany
+
+Michał Solomczak est baptisé le 2 juin 1788, fils de Teodor et de Jewdokia Drypan. Teodor meurt en 1823, à 82 ans : le registre le dit meunier. Trois ancêtres de plus.
+
+Sources : Baptême de Michał, 1788 ; Décès, 1787-1840.
+
+### Trouvé · Les morts de Mokrzany
+
+Les décès de 1785 à 1888, lus page à page, donnent la fin de treize ancêtres. Ils disent aussi la variole, le choléra de 1831 et l'épidémie de 1847, qui emporte Daniel.
+
+Sources : Décès, 1787-1840 ; Décès de Daniel, 1847 ; Décès de Mokrzany.
+
+### Pas trouvé · Le baptême de Maria Solomczak
+
+Absent des baptêmes de Mokrzany, lus de 1800 à 1837, alors que sept de ses frères et sœurs y sont, entre 1809 et 1829. Elle est peut-être née à Łukawica, le village de sa mère.
+
+Sources : Maisons de Mokrzany.
+
+### Pas trouvé · Marta, Cyryl et Ahafia après 1869
+
+Aucun des trois n'est dans les décès de Mokrzany, lus jusqu'en 1888. Marta a pu mourir ailleurs, ou échapper à la lecture. Cyryl et Ahafia ont vécu au-delà de 1888, ou sont partis.
+
+Sources : Décès de Mokrzany.
+
+### À suivre · Deux autres enfants de Fedio Drypan ?
+
+Kost se marie en 1795 et Helena en février 1810, avec Lesko Solomczak. Leur père s'appelle Fedio Drypan, mais plusieurs hommes portent ce nom et l'acte ne donne pas la maison.
+
+Sources : Baptême de Marta, 1807.
+
+### À suivre · Deux Lesire de Noyelles déportés
+
+Guislain Lesire, né à Noyelles le 8 mars 1895, est arrêté après la grève des mineurs de 1941 et meurt à Sachsenhausen en février 1942. Émile Lesire figure aussi sur le monument de la commune. Eugénie est née à Noyelles deux ans après Guislain : étaient-ils de la même famille ? Rien ne le dit encore.
+
+Sources : [Le train des mineurs, juin 1941 (Fondation pour la mémoire de la déportation)](https://www.bddm.org/liv/details.php?id=I.6.).
+
+### À suivre · « Merbek » est sans doute Meerbeck
+
+La cité minière de Meerbeck, à Moers, comptait 261 Hongrois en 1910. Les parents de François Molnar viennent d'un village minier de Hongrie. Les archives de Moers gardent les naissances de 1914 et les ouvrent après 110 ans.
+
+Sources : [Registres d'état civil aux archives de Moers (allemand)](https://www.moers.de/kultur-bildung/stadtarchiv/familienforschung/personenstandsregister).
+
+### À suivre · Molnár et Varga à Sárisáp
+
+Les archives nationales hongroises montrent plusieurs couples Molnár et Varga au village, dont János Molnár et Anna Bulfán, parents de Károly (1883) et de Béla, tué en 1915. Michel Molnar, né en 1881, pourrait être leur fils. Aucun acte ne le dit.
+
+Sources : [Bases en ligne des archives nationales hongroises](https://adatbazisokonline.mnl.gov.hu).
+
 ## 24 décembre 2026
 
 ### Trouvé · Une sœur pour Pierre Joseph : Justine Leclercq
@@ -132,11 +194,11 @@ Les baptêmes de 1785 à 1793 donnent le grand-père de Marta Drypan, Jan Szczer
 
 Sources : Baptême de Teodor, 1786 ; Baptême de Maria Drypan, 1788.
 
-### À suivre · Michał Bezyk, maison n° 20
+### Trouvé · Michał Bezyk, maison n° 20
 
-Michał Bezyk et Anna, fille de Piotr Borysiak, font baptiser Nastazja en 1785, Katarzyna en 1788 et Bazyli en 1791. Ce sont peut-être les parents ou les grands-parents de Daniel : rien ne le prouve encore. En 1788, Michał est le parrain d'une Drypan.
+Michał Bezyk et Anna, fille de Piotr Borysiak, font baptiser trois enfants entre 1785 et 1791. Lesko Bezyk se marie dans leur maison en 1799 : c'est sans doute leur fils, et le père de Daniel.
 
-Sources : Baptême de Maria Drypan, 1788.
+Sources : Mariage d'Aleksander, 1799 ; Maisons de Mokrzany.
 
 ### Trouvé · Le côté de Sylvie entre dans l'arbre
 
@@ -230,7 +292,7 @@ Sources : Forum, famille Legay ; Forum, famille Toulouse ; Forum, famille Lamour
 
 ### Pas trouvé · Le mariage de Daniel Bezyk
 
-Absent du registre de Mokrzany entre 1818 et 1834, et des mariages lisibles de 1808 à 1818. Pas de baptême de Daniel dans les pages lues entre 1785 et 1802, mais plusieurs sont effacées. Restent les années 1802 à 1812.
+Absent du registre de Mokrzany entre 1808 et 1834, alors que son fils Jerzy naît vers 1831. Le mariage a pu se faire dans la paroisse de sa femme : Łukawica est à quatre kilomètres.
 
 Sources : Mariage de Cyryl, 1869.
 
@@ -344,7 +406,7 @@ Sources : Table des mariages, 1792-1802 ; Portions ménagères de Harnes.
 - **La femme de Paul Delporte : Irène ou Julie ?** L'arbre de Vincent dit Irène, l'arbre en ligne Julie Delcroix. Le fichier des décès connaît une Julie Célinie, née et morte aux dates de l'arbre en ligne. Irène peut être son prénom d'usage. *Le livret de famille de Paul Delporte, ou un souvenir de famille.*
 - **Françoise Zadluzny : morte en 2013 ou en 2014 ?** L'arbre de Vincent dit 2014, l'arbre en ligne le 12 mars 2013 à Avion, le fichier des décès le 12 mars 2013 à Achicourt. *Retenu : le 12 mars 2013 à Achicourt, selon l'Insee.*
 - **Quelle Aleksandria ?** Plusieurs villages polonais portent ce nom. Celui de la paroisse de Godziesze Wielkie, près de Kalisz, est le plus probable : des Dzięcielski et des Zadłużny y vivent dans les années 1840. Mais aucun Nowicki n'y est indexé. *L'acte de naissance de Françoise Nowicka, en 1894.*
-- **Où est « Merbek » ?** Deux lieux d'Allemagne conviennent : Meerbeck, cité minière de Moers bâtie à partir de 1904, et Merbeck, un village de Wegberg. *L'acte de naissance ou de mariage de François, ou sa carte d'étranger.*
+- **Où est « Merbek » ?** Deux lieux d'Allemagne conviennent : Meerbeck, cité minière de Moers bâtie à partir de 1904, et Merbeck, un village de Wegberg. Meerbeck comptait 261 Hongrois en 1910, et les parents de François viennent d'un village minier de Hongrie. *Sans doute Meerbeck. L'acte de naissance le dira : les archives de Moers gardent ceux de 1914, ouverts au public après 110 ans.*
 - **Qui étaient les parents de Noël et de Thérèse ?** Un seul arbre en ligne nomme Hubert Leclercq, Laurent Delattre et Marie Deprez. Deux chercheurs qui ont lu les registres de Harnes écrivent « parents inconnus », pour Noël comme pour Thérèse. *Les baptêmes de Harnes autour de 1665. Un registre existe : Catherine, fille de Laurent Delattre et de Marie Depré, y est baptisée le 14 juin 1665.*
 - **Jean Bauduin, mort en 1694 et présent en 1703 ?** Jean meurt en octobre 1694. Pourtant, à l'enterrement d'Adrienne Dupont, en 1703, un Jean Bauduin est dit son enfant et sait signer. Soit elle avait deux fils Jean, soit notre Jean n'est pas le sien. *Le mariage de Jean Bauduin et de Jeanne Dedourges, à Harnes, avant 1666.*
 - **Le père de Marie Joseph Leveugle : Nicolas Antoine ou Pierre ?** Un arbre désigne Nicolas Antoine, dont la femme aurait 46 ans en 1716. Son frère Pierre, marié en 1707 à Marie Jeanne Lelong, aurait eu un enfant cette année-là. Les deux sont fils de Georges Leveugle et de Marie Jeanne Lefebvre : les grands-parents ne changent pas. *Son baptême, le 31 mars 1716, ou son mariage, le 3 novembre 1739, à Givenchy-en-Gohelle.*
@@ -353,3 +415,6 @@ Sources : Table des mariages, 1792-1802 ; Portions ménagères de Harnes.
 - **Pierre Joseph et Clémentine : 24 ou 30 janvier 1797 ?** Un arbre donne le 24, l'autre le 30. Le registre est daté selon le calendrier républicain : une erreur de conversion est possible. *L'acte de mariage, à Noyelles-sous-Lens, en pluviôse an V.*
 - **Gaspard Leclercq : mort en 1793 ou en 1794 ?** Un arbre dit le 1ᵉʳ juin 1793, deux autres le 19 juin 1794. Le 19 juin 1794 est le 1ᵉʳ messidor an II : l'un des deux a sans doute mal converti. *Son acte de décès, à Noyelles-sous-Lens.*
 - **Louis Valentin Leclercq, maire de Harnes de 1791 à 1798 ?** Wikipédia et l'annuaire des mairies donnent ces dates. Mais le plan du marais est signé « Masclef, maire » le 6 août 1792, et la table des décès fait mourir Louis Valentin le 7 janvier 1795. De la fin de 1795 à 1800, une commune de cette taille n'a d'ailleurs plus de maire : la Constitution de l'an III (article 179) lui donne un agent municipal. Un acte de décès de 1799, transcrit par Philippe Cayez, en nomme un à Harnes, Pierre Joseph Dedourge. Enfin, aucun document d'époque ne dit que ce maire est bien le Louis Valentin né en 1726. *Le registre des délibérations de Harnes, de 1790 à 1795.*
+- **Le père de Maria : Petro Utach ou Jan Petrysiak ?** Son mariage de 1799 et trois baptêmes, en 1801, 1804 et 1805, disent Petro Utach. Celui de 1811 la dit née Utach. Seul le baptême de Daniel, en 1807, écrit « fille de Joannes Petrysiak ». *Retenu : Petro Utach, cinq actes contre un. « Petrysiak » veut dire « le fils de Petro » : le curé a pu noter son frère, Jan Utach.*
+- **La mère de Teodor : fille de Michał ou du meunier ?** Au baptême de Teodor, en 1786, sa mère Marianna est la fille de Michał Gi[?]lewicz. En 1791, 1801, 1804 et 1807, la femme d'Andrzej est la fille du meunier, Szymon. *Retenu : deux femmes. Marianna meurt en novembre 1787, à 30 ans. La seconde, morte en 1829 à 54 ans, n'aurait eu que onze ans à la naissance de Teodor.*
+- **Qui est le vieil Aleksander Bezyk, mort en 1812 ?** Un « Alexander Bedzyk » de 71 ans meurt au n° 23 le 20 juin 1812. Notre Aleksander, lui, y meurt en 1830 à 50 ans. Aucun autre acte ne cite ce vieil homme, et le décès de Michał n'est nulle part. *Retenu : c'est sans doute Michał, noté sous le prénom de son fils chez qui il vivait. Sinon, ce serait un aïeul ou un oncle inconnu.*

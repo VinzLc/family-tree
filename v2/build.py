@@ -318,7 +318,7 @@ class Arbre:
         for i in self.ancetres:
             f = self.F.get(i)
             if f and RANG[f["niveau"]] > 0 and all(RANG[self.F[c]["niveau"]] <= 0 for c in self.chaine(i)):
-                r.append({"p": i, "n": self.derriere(i)})
+                r.append({"p": i, "n": self.derriere(i), **({"s": f["suite"]} if f.get("suite") else {})})
         return sorted(r, key=lambda x: (-x["n"], x["p"]))
 
     # ----------------------------------------------------------- contrôle
